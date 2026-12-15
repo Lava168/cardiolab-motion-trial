@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8yjU6VTkzk3RN4ktTaOsAet8nE1Dev5jzXLeWUs6rT4=' 'sha256-wRsn4c0zbLoMX4It550YTmV1hYY5E7CVxMt+GAwrKBo=' 'sha256-xv6PtNbryUi6VXs1p+pO4ybJ5oKOfDesfF/5j9X0fwQ=' 'sha256-VuqJvG5Z5i6gLBMfEx32XpOnaNUxpXxFrWXMXwoCiEs=' 'sha256-9OzmIC9e6YQiHJ0P8eHEXBahRORWjJESMLjPxb7KOEw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8yjU6VTkzk3RN4ktTaOsAet8nE1Dev5jzXLeWUs6rT4=' 'sha256-wRsn4c0zbLoMX4It550YTmV1hYY5E7CVxMt+GAwrKBo=' 'sha256-xv6PtNbryUi6VXs1p+pO4ybJ5oKOfDesfF/5j9X0fwQ=' 'sha256-VuqJvG5Z5i6gLBMfEx32XpOnaNUxpXxFrWXMXwoCiEs=' 'sha256-CWNhSTbySCENE4Fniby6A9IdZrpee06uomboebRb8Fo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f5f6f8">
 <meta name="description" content="在这台设备上分析明场录像，查看心脏类器官八区的运动和缩短量。视频和结果均在本机处理。">
@@ -37,7 +37,7 @@ section{border:1px solid var(--rule);background:#fff;border-radius:18px;box-shad
 #drop.drag{border-color:var(--accent);background:#fff2ec}
 .fileicon{background:#ffebe4;color:var(--accent);width:51px;height:51px;display:grid;place-items:center;border-radius:15px;margin-bottom:14px}.fileicon svg{width:29px;height:29px;stroke-width:1.65}
 #filetitle{font-size:1.03rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#filehint{font-size:.88rem;margin-top:4px}#file{position:absolute;opacity:0;width:1px;height:1px}
+#filehint{font-size:.88rem;margin-top:4px}
 .primary,.run{font-size:1rem;min-height:45px;border:1px solid transparent}
 .pick{margin-top:21px;min-width:185px;padding:11px 24px;position:relative}
 .primary,.run.filled{background:var(--accent);color:#fff}.pick:hover,button.primary:not(:disabled):hover,.run.filled:not(:disabled):hover{background:#b4412c}
@@ -100,10 +100,37 @@ aside{min-width:0}.viewer{scroll-margin:10px}
 @media(max-width:950px){.block{padding:18px}.morph{gap:13px;grid-template-columns:115px repeat(3,minmax(0,1fr))}.feature strong{font-size:1.05rem}.block .split{flex-wrap:wrap}.viewmodes button{font-size:.8rem;padding:7px 3px}.viewmodes{gap:1px}#jumpLine{gap:6px}#jumpLine button{padding:6px;font-size:.82rem}}
 @media(max-width:750px){.block{margin-top:14px;padding:16px}.remarks{grid-template-columns:1fr;gap:14px;padding-top:14px}.maps{grid-template-columns:1fr;gap:14px;margin-top:14px}.morph{grid-template-columns:92px 1fr;gap:12px 15px;padding:15px 0}.thumb{grid-row:span 3;align-self:start}.feature strong{display:inline;margin-left:7px;font-size:.96rem}.block p,.feature span{font-size:.86rem}.block h2{font-size:1.08rem}#report .primary,.tools button{font-size:.83rem;min-height:36px;padding:6px 8px}.block svg{width:15px;height:15px}.tools{gap:5px}.block #scale{margin-top:16px;flex-wrap:wrap;font-size:.86rem;gap:9px}#scale>div{width:100%}#mapReading{text-align:left}.block th,.block td{font-size:.83rem;min-width:48px}#jumpLine strong{font-size:.81rem}.viewmodes button{font-size:.76rem;padding:7px 2px}#jumpLine{gap:4px}#jumpLine button{padding:5px;font-size:.78rem}}
 @media(max-width:430px){.viewmodes{display:grid;grid-template-columns:repeat(3,1fr)}.viewmodes button{font-size:.82rem}.morph{grid-template-columns:80px 1fr}.actions button{font-size:.83rem}#jumpLine strong{font-size:.78rem}#jumpLine button{font-size:.75rem;padding:5px 4px}.block .split{gap:6px}.block{padding:13px}.feature strong,.feature span{display:block;margin:0}}
+
+/* Keep the same picker available from the viewer, report, maps and charts. */
+html{scroll-padding-top:76px}
+header{position:sticky;top:0;z-index:8;box-shadow:0 2px 8px #17203105}
+.right #uploadTop{background:var(--accent);color:white;min-height:40px;padding:9px 16px;white-space:nowrap;font-size:.94rem}
+.right #uploadTop:hover:not(:disabled){background:#ad3926}
+#uploadTop:disabled,#uploadCard:disabled,#uploadNext:disabled{opacity:.6;cursor:progress}
+#uploadNext{display:flex;width:100%;padding:12px 8px;font-weight:650;gap:8px;color:#a33725;background:#fff6f2;border:1px solid #efc6b8;margin-bottom:14px}
+#uploadNext span{font-size:.84rem;font-weight:400;color:#70534d;margin-left:4px}
+#uploadNext:hover,#uploadNext.drag,#uploadTop.drag{border-color:var(--accent);box-shadow:0 0 0 2px #c54a3433}
+#fileNotice{padding:10px 15px;margin-top:14px;border-radius:10px;background:var(--soft);color:var(--teal)}
+#fileNotice.issue{color:#873c1e;background:#ffecdc}
+@media(max-width:750px){
+ html{scroll-padding-top:62px}
+ .right #uploadTop{padding:8px 10px;gap:5px;font-size:.88rem;min-height:38px}
+ .right #uploadTop svg{width:16px;height:16px}
+ .head,.right{gap:6px}
+}
+@media(max-width:415px){
+ .right #device svg{display:none}
+ .right #device{padding:6px 8px;font-size:.76rem;white-space:nowrap}
+ .right #methods{padding:7px 2px}
+ .right #uploadTop{padding:8px 9px}
+ .logo{font-size:1.22rem;gap:4px}.logo img{width:27px;height:27px}
+}
+@media(max-width:355px){.logo img,.right #uploadTop svg{display:none}.right{gap:4px}#uploadNext span{display:none}}
 </style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
+<symbol id="upload" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
 <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
 <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 .5c0 2-3 2.3-3 4.5m0 3h.01"/></symbol>
 <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
@@ -120,9 +147,13 @@ aside{min-width:0}.viewer{scroll-margin:10px}
  <div class="logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSI+PGcgc3Ryb2tlPSIjZGY2NTRmIiBzdHJva2Utd2lkdGg9IjIuMiI+PGVsbGlwc2UgY3g9IjIwIiBjeT0iMjAiIHJ4PSI3IiByeT0iMTciIHRyYW5zZm9ybT0icm90YXRlKDM1IDIwIDIwKSIvPjxlbGxpcHNlIGN4PSIyMCIgY3k9IjIwIiByeD0iNyIgcnk9IjE3IiB0cmFuc2Zvcm09InJvdGF0ZSg5NSAyMCAyMCkiLz48ZWxsaXBzZSBjeD0iMjAiIGN5PSIyMCIgcng9IjciIHJ5PSIxNyIgdHJhbnNmb3JtPSJyb3RhdGUoMTU1IDIwIDIwKSIvPjwvZz48Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIzLjMiIGZpbGw9IiNkNDUwM2QiLz48L3N2Zz4K" width="36" height="36" alt="">CardioLab</div>
  <span class="version">浏览器试用版</span>
  <div class="right"><button id="device" title="查看本机计算校验"><svg><use href="#chip"/></svg><span id="mode">检测设备</span></button>
- <button id="methods" aria-label="分析说明"><svg><use href="#help"/></svg><span>分析说明</span></button></div>
+ <button id="methods" aria-label="分析说明"><svg><use href="#help"/></svg><span>分析说明</span></button>
+ <button id="uploadTop" class="primary" type="button" title="选择本机录像，仅在本机处理"><svg><use href="#upload"/></svg>上传样本</button>
+ </div>
 </div></header>
 <main class="wrap">
+ <input type="file" accept="video/*,.mp4,.m4v,.mov,.webm,.avi" id="file" hidden aria-label="选择本机视频文件">
+ <div id="fileNotice" role="status" aria-live="polite" hidden></div>
  <div class="intro"><div><h1>心脏类器官运动分析</h1><p>检查成团形态，对比整体与八区运动，生成双图和分析报告。</p></div>
  <button id="clear" hidden>清除本次数据</button></div>
  <div class="layout">
@@ -148,7 +179,7 @@ aside{min-width:0}.viewer{scroll-margin:10px}
      <div class="fileicon"><svg><use href="#film"/></svg></div>
      <strong id="filetitle">将明场录像拖到这里</strong>
      <p id="filehint">推荐 MP4 格式，一次分析一个主体</p>
-     <label class="primary pick" for="file"><svg><use href="#plus"/></svg><span id="choose">选择本机录像</span><input type="file" accept="video/*,.mp4,.m4v,.mov,.webm,.avi" id="file"></label>
+     <button id="uploadCard" class="primary pick" type="button"><svg><use href="#plus"/></svg><span id="choose">选择本机录像</span></button>
     </div>
     <div id="problem" class="problem" role="alert" hidden></div>
     <div class="setting"><span>分析区间</span><div id="interval"><button data-s="6" aria-pressed="true">前 6 秒</button><button data-s="15">前 15 秒</button></div></div>
@@ -159,6 +190,7 @@ aside{min-width:0}.viewer{scroll-margin:10px}
    <section class="summary" id="summary" hidden>
     <div class="split"><h2>分析结果</h2><span class="tag" id="resultKind"></span></div>
     <p id="quality"></p>
+    <button type="button" id="uploadNext"><svg><use href="#upload"/></svg>上传新样本<span>或将录像拖到这里</span></button>
     <div id="verdictBox"><strong id="verdict"></strong><span id="quickRate"></span></div>
     <div class="metrics" id="metrics"></div>
     <div class="split"><h3>八区缩短幅度</h3><span class="unit">百分点</span></div>
@@ -1142,11 +1174,12 @@ const Panels=(()=>{
 })();
 </script><script>'use strict';
 const $=id=>document.getElementById(id),list=s=>Array.from(document.querySelectorAll(s)),M=Mechanics;
-const canvas=$('view'),ctx=canvas.getContext('2d'),vid=$('video'),raster=document.createElement('canvas'),pix=raster.getContext('2d',{willReadFrequently:true});
+const canvas=$('view'),ctx=canvas.getContext('2d'),raster=document.createElement('canvas'),pix=raster.getContext('2d',{willReadFrequently:true});
 const colors=['#287db2','#d55b48','#148878','#cb831e','#8060b8','#2394ae','#bf5082','#657084'];
 const marker=['#62bffc','#ff8371','#5adac0','#ffc55d','#bfa5ff','#65d9f7','#fa91c0','#c1cada'];
 const fmt=(n,k=2)=>Number.isFinite(n)?n.toFixed(k):'—',waitFrame=()=>new Promise(res=>requestAnimationFrame(res));
 let gpu=false,kind='demo',objectURL='',source,base,shape,box=null,rows=[],summary=null,idx=0,playing=false,ani=0,generation=0,seq=0,seconds=6,mode='regions',drag=null,selecting=false,selected=-2,busy=false,timeSource='',scaleFactor=1,engine='';
+let vid=$('video'),opening=false;
 let results=null,review='',still=0;
 const N=320,phantom=M.generate(N);
 function demoFrame(i){
@@ -1195,7 +1228,7 @@ function pause(){
  playing=false;cancelAnimationFrame(ani);$('playIcon').setAttribute('href','#triangle');$('play').title='播放';$('play').setAttribute('aria-label','播放')
 }
 function changeBusy(value){
- busy=value;$('setup').classList.toggle('inprogress',busy);$('running').hidden=!busy;
+ busy=value;pickerState();$('setup').classList.toggle('inprogress',busy);$('running').hidden=!busy;
  for(const b of [...list('[data-s]'),$('crop'),$('resetCrop'),$('file'),$('back'),$('seek'),$('play')])b.disabled=value;
  $('run').hidden=value;$('drop').hidden=value;$('interval').parentElement.hidden=value;$('back').hidden=value||kind==='demo';
  $('crop').disabled=value||!source;$('seek').disabled=$('play').disabled=value||(!rows.length&&kind==='user');
@@ -1252,7 +1285,7 @@ function readGray(){
 }
 function demo(){
  if(busy&&cancelFrames)cancelFrames();
- generation++;seq++;pause();clearVideo();changeBusy(false);kind='demo';$('file').value='';
+ generation++;seq++;opening=false;notice();pause();clearVideo();changeBusy(false);kind='demo';$('file').value='';
  source={w:N,h:N,duration:6,name:'模拟样本'};full=document.createElement('canvas');full.width=full.height=N;
  const c=full.getContext('2d'),im=c.createImageData(N,N);
  for(let i=0;i<N*N;i++){const k=i*4;im.data[k]=im.data[k+1]=im.data[k+2]=phantom[i];im.data[k+3]=255}
@@ -1264,39 +1297,58 @@ function toGray(frame){
  for(let i=0;i<frame.length;i++){let k=4*i;b.data[k]=b.data[k+1]=b.data[k+2]=frame[i];b.data[k+3]=255}
  pix.putImageData(b,0,0)
 }
-async function openVideo(file){
- if(!file||busy)return;const ticket=++seq;generation++;pause();clearVideo();clearResults();status('正在读取这台设备上的录像…');
- base=shape=source=full=null;canvas.width=canvas.width;$('clear').hidden=false;$('run').disabled=$('crop').disabled=$('play').disabled=$('seek').disabled=true;
- $('stamp').textContent='读取录像';$('label').textContent=file.name;$('kind').textContent='本机录像';$('filetitle').textContent='选择本机录像';
- $('resetCrop').hidden=$('tip').hidden=true;$('filehint').textContent='推荐 H.264 编码的 MP4 录像';
- selecting=false;drag=null;canvas.style.touchAction='auto';$('file').value='';
- objectURL=URL.createObjectURL(file);
- try{
-  vid.muted=true;
-  const ready=onVideo('loadeddata',12000);vid.src=objectURL;vid.load();await ready;
-  if(ticket!==seq)return;
-  const w=vid.videoWidth,h=vid.videoHeight;
-  if(!Number.isFinite(vid.duration)||vid.duration<=0||Math.min(w,h)<40||w*h>24000000)throw Error('不支持当前视频尺寸或时长，请选用常规明场短片。');
-  full=document.createElement('canvas');full.width=w;full.height=h;full.getContext('2d').drawImage(vid,0,0,w,h);
-  source={name:file.name,w,h,duration:vid.duration};kind='user';loadPreview(null);
- }catch(e){
-  if(ticket!==seq)return;
-  clearVideo();$('stamp').textContent='无法解码';$('label').textContent='请重新选择';$('back').hidden=false;
-  status('这里无法解码这段录像。请试试 H.264 编码的 MP4，或在系统浏览器打开。')
- }
+function notice(message='',error=false){
+ const el=$('fileNotice');el.textContent=message;el.hidden=!message;el.classList.toggle('issue',error)
 }
-function onVideo(type,ms){
+function pickerState(){
+ for(const id of ['file','uploadTop','uploadNext','uploadCard'])$(id).disabled=busy||opening;
+}
+function pickSample(){
+ if(!busy&&!opening){$('file').value='';$('file').click()}
+}
+// Stage a new local video until it has a decodable frame. Cancelling the
+// chooser or selecting a broken video must not clear a completed analysis.
+async function openVideo(file){
+ if(!file||busy||opening)return;
+ const ticket=++seq;pause();opening=true;pickerState();$('file').value='';
+ notice('正在本机读取录像…');window.scrollTo(0,0);
+ const next=vid.cloneNode(false),url=URL.createObjectURL(file);
+ let nextFrame,w,h;
+ next.muted=true;next.playsInline=true;
+ try{
+  const ready=onVideo('loadeddata',12000,next);next.src=url;next.load();await ready;
+  if(ticket!==seq)return;
+  w=next.videoWidth;h=next.videoHeight;
+  if(!Number.isFinite(next.duration)||next.duration<=0||Math.min(w,h)<40||w*h>24000000)throw Error('视频尺寸或时长不受支持');
+  nextFrame=document.createElement('canvas');nextFrame.width=w;nextFrame.height=h;
+  nextFrame.getContext('2d').drawImage(next,0,0,w,h);
+ }catch(e){
+  nextFrame=null;if(ticket===seq)notice('未能打开新录像，原样本已保留。请尝试 H.264 编码的 MP4 文件。',true);
+  return
+ }finally{
+  if(ticket!==seq||!nextFrame){next.removeAttribute('src');next.load();URL.revokeObjectURL(url)}
+  if(ticket===seq){opening=false;pickerState()}
+ }
+ generation++;clearVideo();vid.replaceWith(next);vid=next;objectURL=url;full=nextFrame;
+ source={name:file.name,w,h,duration:vid.duration};kind='user';notice();loadPreview(null);
+ // A picker on the report may be several screens below the viewer.
+ $('player').scrollIntoView({block:'start'});
+}
+function onVideo(type,ms,el=vid){
  return new Promise((resolve,reject)=>{
-  const stop=()=>{clearTimeout(timer);vid.removeEventListener(type,done);vid.removeEventListener('error',failed)};
+  const stop=()=>{clearTimeout(timer);el.removeEventListener(type,done);el.removeEventListener('error',failed)};
   const done=()=>{stop();resolve()},failed=()=>{stop();reject(Error('无法读取视频画面'))};
-  const timer=setTimeout(failed,ms);vid.addEventListener(type,done);vid.addEventListener('error',failed);
+  const timer=setTimeout(failed,ms);el.addEventListener(type,done);el.addEventListener('error',failed);
  })
 }
+for(const id of ['uploadTop','uploadCard','uploadNext'])$(id).onclick=pickSample;
 $('file').onchange=e=>openVideo(e.target.files[0]);
 for(const ev of ['dragover','drop'])document.addEventListener(ev,e=>e.preventDefault());
-$('drop').ondragover=()=>$('drop').classList.add('drag');
-$('drop').ondragleave=()=>$('drop').classList.remove('drag');
-$('drop').ondrop=e=>{$('drop').classList.remove('drag');openVideo(e.dataTransfer.files[0])};
+for(const target of [$('drop'),$('uploadNext'),$('uploadTop')]){
+ target.ondragover=()=>{if(!busy&&!opening)target.classList.add('drag')};
+ target.ondragleave=()=>target.classList.remove('drag');
+ target.ondrop=e=>{target.classList.remove('drag');openVideo(e.dataTransfer.files[0])}
+}
 list('[data-s]').forEach(b=>b.onclick=()=>{seconds=+b.dataset.s;list('[data-s]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
 function prepareCrop(){
  if(!base||busy)return;
@@ -1554,7 +1606,7 @@ async function readVideo(process,limit,token){
  }
 }
 async function run(){
- if(busy||!base||selecting)return;
+ if(busy||opening||!base||selecting)return;
  pause();const ticket=++generation,active=()=>ticket===generation;changeBusy(true);progress(0);status();clearResults();paint();
  let track;const useCPU=()=>{track?.release?.();track=M.cpu(base.a,base.w,base.h,shape.pts);engine='本机 CPU';$('phase').textContent='CPU · 八区跟踪'};
  if(!shape){engine='本机 CPU';$('phase').textContent='检查各时刻的轮廓'}else if(gpu){
@@ -1694,7 +1746,7 @@ $('png').onclick=()=>{
  c.drawImage($('chart'),4,h+183,1400,365);a.toBlob(b=>save(b,'png'),'image/png')
 };
 window.addEventListener('resize',size);
-if('ResizeObserver' in window)new ResizeObserver(size).observe($('stage'));window.addEventListener('pagehide',()=>{pause();vid.pause();generation++;clearVideo();clearResults();source=shape=base=full=null;canvas.width=canvas.width});
+if('ResizeObserver' in window)new ResizeObserver(size).observe($('stage'));window.addEventListener('pagehide',()=>{pause();vid.pause();generation++;seq++;clearVideo();clearResults();source=shape=base=full=null;canvas.width=canvas.width});
 window.addEventListener('pageshow',e=>{if(e.persisted)demo()});
 
 function moveTo(id){
