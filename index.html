@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oVBs2JPaHxpbSq3IbtTZUdG7NSCMkLXdvbThNUIg1nQ=' 'sha256-wRsn4c0zbLoMX4It550YTmV1hYY5E7CVxMt+GAwrKBo=' 'sha256-b09V/2wD1EAdM2s/KGUDkW4vQ2A+cyNWMO3pEquyI+8=' 'sha256-OUjfXDb3AkmZ6g43uvxtXmsJowj712pLaCj1/U0mgtI=' 'sha256-rA2IGn2/QXXxY8aeE7hyQj3dV0ECPNiSJbq2k2lWV8w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oVBs2JPaHxpbSq3IbtTZUdG7NSCMkLXdvbThNUIg1nQ=' 'sha256-wRsn4c0zbLoMX4It550YTmV1hYY5E7CVxMt+GAwrKBo=' 'sha256-b09V/2wD1EAdM2s/KGUDkW4vQ2A+cyNWMO3pEquyI+8=' 'sha256-vNcEXrqyKNTyDfRirraz5Qj60aL+wTcO9DcjGAJwkq8=' 'sha256-rA2IGn2/QXXxY8aeE7hyQj3dV0ECPNiSJbq2k2lWV8w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f5f6f8">
 <meta name="description" content="在这台设备上分析明场录像，查看心脏类器官八区的运动和缩短量。视频和结果均在本机处理。">
@@ -15,10 +15,10 @@ button:not(:disabled):hover,.pick:hover{background:#ebeeef}button:disabled{curso
 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;flex:none}
 .wrap{width:min(1156px,calc(100% - 7.6vw));margin:auto}
 header{background:white;border-bottom:1px solid var(--rule)}
-.head,.logo,.right,.intro,.split,.topline,.transport,.viewmodes,.setting,.actions,.privacy,footer{display:flex;align-items:center}
+.head,.logo,.right,.intro,.split,.topline,.transport,.viewmodes,.setting,.actions,.privacy{display:flex;align-items:center}
 .head{min-height:72px;gap:18px}.logo{gap:9px;letter-spacing:-1.1px;font:700 1.65rem/1.1 -apple-system,BlinkMacSystemFont,"Avenir Next",sans-serif}.version{border-left:1px solid #d4d7d8;padding-left:18px;font-size:.9rem;color:var(--sub)}
 .right{margin-left:auto;gap:12px}.right button{padding:9px 10px;color:#48535e}.right #device{color:var(--teal);font-weight:570;background:var(--soft);border-radius:30px;font-size:.88rem;padding:7px 13px}.right #device.cpu{background:#f0f1f3;color:#4b565e}.right #device svg{width:17px}
-.intro,.split,.setting,footer{justify-content:space-between;gap:10px}
+.intro,.split,.setting{justify-content:space-between;gap:10px}
 .intro{padding:32px 0 24px}.intro p{margin-top:7px}#clear{border:1px solid var(--rule);background:#fff;flex:none}
 .layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(352px,1fr);gap:22px;align-items:start}
 section{border:1px solid var(--rule);background:#fff;border-radius:18px;box-shadow:0 3px 9px #13213503;min-width:0}
@@ -52,10 +52,10 @@ section{border:1px solid var(--rule);background:#fff;border-radius:18px;box-shad
 #bars div{flex:1;min-width:0;text-align:center;font:.8rem/1.5 var(--mono);display:flex;flex-direction:column;justify-content:flex-end}#bars i{display:block;width:70%;margin:3px auto 5px;border-radius:3px 3px 0 0}
 .actions{gap:8px;flex-wrap:wrap}.actions button{flex:1;font-size:.9rem;padding:9px 7px;border:1px solid var(--rule);white-space:nowrap;min-height:42px}
 #traces{margin-top:22px}#series{display:flex;gap:5px;flex-wrap:wrap;margin:16px 0}#series button{font-size:.88rem;padding:5px 12px;border:1px solid var(--rule)}#series button[aria-pressed=true]{background:#edf0f1;border-color:#9dabb5}#series i{height:9px;width:9px;border-radius:10px}#chart{width:100%;height:265px;cursor:crosshair}
-footer{border-top:1px solid var(--rule);margin:28px 0 24px;padding-top:17px;color:#626d77;font-size:.84rem}
+main.wrap{padding-bottom:18px}
 dialog{background:#fff;max-width:min(580px,92vw);color:var(--ink);padding:24px 26px;border:none;border-radius:16px;max-height:83vh}dialog::backdrop{background:#121d2b6b}dialog h3{margin:20px 0 7px}dialog p{margin-bottom:8px;font-size:.95rem}
 @media(max-width:950px){.wrap{width:94%}.layout{gap:15px;grid-template-columns:minmax(0,1.3fr) minmax(310px,1fr)}.setup,.summary,#traces{padding:19px}.stage{aspect-ratio:1.08}.viewer{padding:0 13px 14px}.viewmodes button{font-size:.85rem}.privacy{padding:14px}.actions{gap:5px}#bars{gap:4px}}
-@media(max-width:750px){.wrap{width:min(94%,600px)}.layout{display:flex;flex-direction:column;align-items:stretch;gap:14px}.head{min-height:59px;gap:10px}.logo{font-size:1.38rem;gap:5px}.logo img{width:31px;height:31px}.version,#methods span{display:none}.right{gap:4px}.right #device{font-size:.81rem;padding:6px 10px}.right button{padding:7px 5px}.intro{padding:21px 1px 16px;align-items:flex-start;flex-wrap:wrap}.intro p{font-size:.9rem;margin-top:4px}.intro h1{font-size:1.45rem}.stage{aspect-ratio:1.36;max-height:48vh}.viewer{padding:0 11px 11px}.topline{min-height:49px;gap:7px}.legend{font-size:.81rem;margin-top:6px}.transport{gap:8px;padding:8px 0}.viewmodes button{font-size:.81rem}.setup,.summary,#traces{padding:16px}.setup h2,.fileicon{display:none}#drop{padding:12px;margin:0 0 14px;gap:0}#filetitle{font-size:.96rem}#filehint{font-size:.85rem}.pick{width:100%;margin-top:12px;min-height:42px;padding:9px}.setting{margin:0 0 13px}.intro #clear{font-size:.81rem;padding:6px 8px}.privacy{margin-top:12px}footer{display:grid;gap:5px}.stamp{font-size:.75rem;left:7px;bottom:7px}.split{flex-wrap:wrap}#traces{margin-top:15px}#series button{padding:6px 9px}#chart{height:230px}dialog{padding:19px}.setup.inprogress #drop,.setup.inprogress .setting,.setup.inprogress .run{display:none}}
+@media(max-width:750px){.wrap{width:min(94%,600px)}.layout{display:flex;flex-direction:column;align-items:stretch;gap:14px}.head{min-height:59px;gap:10px}.logo{font-size:1.38rem;gap:5px}.logo img{width:31px;height:31px}.version,#methods span{display:none}.right{gap:4px}.right #device{font-size:.81rem;padding:6px 10px}.right button{padding:7px 5px}.intro{padding:21px 1px 16px;align-items:flex-start;flex-wrap:wrap}.intro p{font-size:.9rem;margin-top:4px}.intro h1{font-size:1.45rem}.stage{aspect-ratio:1.36;max-height:48vh}.viewer{padding:0 11px 11px}.topline{min-height:49px;gap:7px}.legend{font-size:.81rem;margin-top:6px}.transport{gap:8px;padding:8px 0}.viewmodes button{font-size:.81rem}.setup,.summary,#traces{padding:16px}.setup h2,.fileicon{display:none}#drop{padding:12px;margin:0 0 14px;gap:0}#filetitle{font-size:.96rem}#filehint{font-size:.85rem}.pick{width:100%;margin-top:12px;min-height:42px;padding:9px}.setting{margin:0 0 13px}.intro #clear{font-size:.81rem;padding:6px 8px}.privacy{margin-top:12px}.stamp{font-size:.75rem;left:7px;bottom:7px}.split{flex-wrap:wrap}#traces{margin-top:15px}#series button{padding:6px 9px}#chart{height:230px}dialog{padding:19px}.setup.inprogress #drop,.setup.inprogress .setting,.setup.inprogress .run{display:none}}
 @media(max-width:390px){.transport span{font-size:.76rem}.viewmodes button{font-size:.78rem}.layout{gap:12px}.stage{aspect-ratio:1.2}.right #device{padding:7px}#label{font-size:.84rem}.setup,.summary,#traces{padding:13px}.tag{padding:3px 6px}#bars div{font-size:.75rem}}
 
 @media(max-width:450px){#bars div{font:.76rem/1.4 var(--mono)}#quality{font-size:.83rem}.topline button{font-size:.85rem}.topline svg{width:16px}.intro{gap:7px}.stamp{font-size:.75rem}}
@@ -317,7 +317,6 @@ header{position:sticky;top:0;z-index:8;box-shadow:0 2px 8px #17203105}
   <canvas id="chart" width="1280" height="320" aria-label="八区及整体缩短量，纵轴单位为百分点，横轴为时间（秒）"></canvas>
   <p>正值表示相对参考帧缩短，负值表示伸长。空缺处为跟踪支持不足，点击曲线区域可定位回放。</p>
  </section>
- <footer><span>CardioLab · 科研试用</span><span>仅描述明场中的面内运动，不能据此判断组织存活或收缩力。</span></footer>
 </main>
 <dialog id="info">
  <div class="split"><h2>分析说明</h2><button id="dismiss" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
@@ -1591,7 +1590,7 @@ const Panels=(()=>{
   const perWindow=a.windows.map(w=>w.note).join('');
   const context=perWindow?'整段判读为“'+a.label+'”。'+a.detail+' '+perWindow+(perWindow.includes('R =')?'R 表示跨区相位集中度。':''):a.detail+' '+a.basis;
   paragraph(context+' '+a.guidance,72,2362,1656,28,3);
-  text('CardioLab    /    仅供科研试用',72,2490,25,false,teal);
+  text('CardioLab',72,2490,25,false,teal);
   text('本机计算    ·    1 / 1',1728,2490,25,false,dark,560,'right');
   return pdf(page)
  }
