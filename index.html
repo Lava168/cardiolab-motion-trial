@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8yjU6VTkzk3RN4ktTaOsAet8nE1Dev5jzXLeWUs6rT4=' 'sha256-wRsn4c0zbLoMX4It550YTmV1hYY5E7CVxMt+GAwrKBo=' 'sha256-anWSm/MV5scNaNv/gEcsNCXdvmuj/UrYAPm2BdzJhNU=' 'sha256-3x/R2kuUqiTNJiftAUcT7kbesCQTP8VvL+1BVtBQV9Q=' 'sha256-2H4cUOKyHbxsDXQF/TJVLQ1OqcN33HEh4LVbHSeEASo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oVBs2JPaHxpbSq3IbtTZUdG7NSCMkLXdvbThNUIg1nQ=' 'sha256-wRsn4c0zbLoMX4It550YTmV1hYY5E7CVxMt+GAwrKBo=' 'sha256-cexiajHoMtxhMErCJqM6eoelYhmCn0kAGPSBgWLlZBY=' 'sha256-OUjfXDb3AkmZ6g43uvxtXmsJowj712pLaCj1/U0mgtI=' 'sha256-rP3ZGrvh6uMXSqFFPHVtBS6+9TyLYZdPYGeieuzCENM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f5f6f8">
 <meta name="description" content="在这台设备上分析明场录像，查看心脏类器官八区的运动和缩短量。视频和结果均在本机处理。">
@@ -151,6 +151,11 @@ header{position:sticky;top:0;z-index:8;box-shadow:0 2px 8px #17203105}
 .interpretation strong{font-size:1.14rem}
 .interpretation p{font-size:.94rem;margin-top:3px}
 @media(max-width:750px){.interpretation{grid-template-columns:1fr;padding:14px;gap:12px;margin-top:13px}#functionResult{padding:12px}#fnLabel{font-size:1.08rem}}
+#prepInfo{margin:0 0 14px;padding:10px 12px;color:#175e57;background:#eff7f5;border-radius:9px;font-size:.88rem}
+.refLine{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:15px;font-size:.9rem;color:var(--sub)}
+#refLabel{padding:6px 10px;font-size:.88rem;color:var(--teal);background:var(--soft);font-weight:600}
+#refLabel:hover{background:#deefea}
+@media(max-width:750px){.refLine{font-size:.85rem;gap:7px;margin-top:12px}}
 </style>
 </head>
 <body>
@@ -206,6 +211,7 @@ header{position:sticky;top:0;z-index:8;box-shadow:0 2px 8px #17203105}
      <p id="filehint">推荐 MP4 格式，一次分析一个主体</p>
      <button id="uploadCard" class="primary pick" type="button"><svg><use href="#plus"/></svg><span id="choose">选择本机录像</span></button>
     </div>
+    <div id="prepInfo" hidden role="status"></div>
     <div id="problem" class="problem" role="alert" hidden></div>
     <div class="setting"><span>分析区间</span><div id="interval"><button data-s="6" aria-pressed="true">前 6 秒</button><button data-s="15">前 15 秒</button></div></div>
     <button class="run" id="run"><svg><use href="#wave"/></svg><span id="startLabel">试跑模拟样本</span></button>
@@ -238,6 +244,7 @@ header{position:sticky;top:0;z-index:8;box-shadow:0 2px 8px #17203105}
    <div><h3>功能判断</h3><strong id="reportLabel"></strong><p id="reportBeat"></p></div>
    <div><h3>判断依据</h3><p id="reportBasis"></p><p id="reportNext"></p></div>
   </div>
+  <div class="refLine"><button id="refLabel" type="button" title="定位分割参考帧"></button><span id="refInfo"></span></div>
   <div class="morph">
    <div class="thumb"><canvas id="outline" role="img" aria-label="参考帧的主体轮廓"></canvas></div>
    <div class="feature"><span>成团情况</span><strong id="group"></strong><p id="evidence"></p></div>
@@ -275,7 +282,7 @@ header{position:sticky;top:0;z-index:8;box-shadow:0 2px 8px #17203105}
  <div class="split"><h2>分析说明</h2><button id="dismiss" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
  <h3>本机计算</h3><p id="testInfo"></p>
  <h3>怎样选择录像</h3><p>选一个轮廓清楚、背景较亮的主体。多个组织同框时，先点「框选主体」再拖动。手机上如无法选择或解码文件，可在系统浏览器打开，试用 H.264 编码的 MP4 文件。</p>
- <h3>运动怎样测量</h3><p>对首帧作灰度分割，固定八个 45° 分区，每区选取至多 30 个纹理点。以双向光流追踪，保留局部相关不低于 0.80、往返偏差不超过 0.35 个分析像素的点。整体和分区分别作加权仿射拟合，缩短量为 100 × (1 − 两个主伸长比的均值)。刚体平移和旋转不会产生理论缩短量。</p>
+ <h3>运动怎样测量</h3><p>以选中的参考帧分割主体，固定八个 45° 分区，每区选取至多 30 个纹理点。以双向光流追踪，保留局部相关不低于 0.80、往返偏差不超过 0.35 个分析像素的点。整体和分区分别作加权仿射拟合，缩短量为 100 × (1 − 两个主伸长比的均值)。刚体平移和旋转不会产生理论缩短量。</p>
  <p>每区至少需要 6 个有效点并通过空间覆盖与形变检查。区域覆盖需达到 80%，整体与至少三区的共同可读时刻也需达到 80% 且不少于 20 个。幅度取共同时间点去线性趋势后的第 95 与第 5 百分位之差。局部取各区幅度中位数，变异系数为样本标准差除以均值，区域相关取两两相关系数中位数。</p>
  <h3>功能判断怎样得出</h3>
  <p>依据整段录像中整体和八区的二维缩短曲线，分别寻找重复的机械节律。候选频率至少覆盖 3 个周期，整体在 0.15–2.5 Hz、局部在 0.1–3 Hz 内搜索，每周期至少采样 8 次。局部取拟合较好的至多 4 区的平均拟合优度来选共同频率。结果按录像时间换算，变速视频会改变读数。</p>
@@ -283,8 +290,10 @@ header{position:sticky;top:0;z-index:8;box-shadow:0 2px 8px #17203105}
  <p>区域对需共同通过至少 3 个周期，且相位差的集中度不低于 0.80。至少 4 区、其中至少一半区域对能复核时才判断协调性。跨区相位集中度 R 越接近 1，各区节律的起伏越同步。R ≥ 0.80 且无明确时差为近同相。R ≤ 0.60 且有可重复时差为相位分离。时差须在扣除两倍相位离散度后仍超过 30° 和两帧对应的相角，并与整段估计一致。</p>
  <p>新载入的录像默认分析前 15 秒，短片依实际时长。可选只看前 6 秒。读到至少 10 秒时，再分别复核前 6 秒及其余片段。两段分类不同或整体节律相差超过较高值的 15%，会提示分段复核。短窗口可能因可见周期少而无法确认节律。分段对照不增加独立样本数。</p>
  <p>这些是试用版的影像筛查规则。整体与局部独立估计，读数略有不同很常见。机械相位不能直接判断电传导、组织损伤或可否续培。主体截断、多团混入或时间戳不可靠时，先复核录像。</p>
+ <h3>怎样找主体</h3><p>先检查灰度和轮廓。低对比度或照明不均时，在定位用的副本上校正亮度梯度，用两种范围估计局部背景，再按图像灰度分布分割。多个预览时刻确认同一个小主体时，保留周围背景并从原录像放大选区。可点「全视野」还原或手动框选。</p>
+ <p>正式分析最多抽查 12 个时刻，用轮廓位置、面积的一致性及原始纹理的分布选择参考帧。首帧质量接近最佳时优先保留。所有取样时刻按原时间顺序保留。若开头有不可读帧，从首次得到缩短读数的时刻开始核对周期，覆盖率仍按完整分析时段计算。增强图只用于定位，跟踪使用未增强的灰度画面。参考帧确定分区坐标，代表帧展示选定时刻的力学读数，两者可以不同。</p>
  <h3>形态与边界</h3><p>均匀抽查最多 12 个时刻，将灰度阈值上下各调整对比范围的 6%。主团占前景至少 82%、无较大次团为单团候选。至少两个主要团块且主团占比不超过 72% 为多团候选。三种阈值需一致，主体掩膜交并比至少 0.80，时刻一致率至少 80%。面积指填孔后的二维轮廓占选区比例。边界检查包含浅色外缘。</p>
- <h3>主缩短率与主缩短轴</h3><p>双图的周期拟合针对单个位置。局部能拟合到周期成分时，整体仍可能缺少稳定节律。在同一区域内选最多 10 个连线不出组织的邻近点，用加权仿射拟合得到形变梯度。按实际采样时间计算格林应变张量的变化率。最小特征值的负值取正部并乘 100，得到主缩短率（%/s）。主轴没有箭头。蓝箭头用五点时间窗求去刚体运动后的速度，长度正比于速度。两图定位在同一首帧轮廓上。</p>
+ <h3>主缩短率与主缩短轴</h3><p>双图的周期拟合针对单个位置。局部能拟合到周期成分时，整体仍可能缺少稳定节律。在同一区域内选最多 10 个连线不出组织的邻近点，用加权仿射拟合得到形变梯度。按实际采样时间计算格林应变张量的变化率。最小特征值的负值取正部并乘 100，得到主缩短率（%/s）。主轴没有箭头。蓝箭头用五点时间窗求去刚体运动后的速度，长度正比于速度。两图定位在同一参考帧轮廓上。</p>
  <p>至少 96 个有效时刻才做去趋势周期拟合，拟合优度需达到 0.20。主轴另需偏应变拟合达标、至少 92 个可求导时刻和轴向集中度 ≥ 0.30。若周期覆盖不足，改用 5 与 7 个时刻双窗复核，缩短率须连续三次通过噪声和一致性检查，轴间夹角不超过 15°，各向异性不低于 0.30。</p>
  <h3>代表帧</h3><p>从中间 80% 采样时刻中选择。周期拟合取至少 20 个有效位置且中位主缩短率最高的时刻。短时或稀疏读数取覆盖最多的时刻，均无读数时仅定位便于复核的时刻。编号按分析实际取样顺序排列。两图只在同区邻近的受支持位置着色。手动切换双图不改变自动报告。</p>
  <h3>结果范围</h3><p>试用版按浏览器解码时刻取样，最长分析开头 15 秒。图像长边最多 448 像素。方向箭头表示扣除刚体运动后的面内位移。形变色图与三维图采用同区相邻点距的缩短中位数。三维图的高度编码缩短量，空间定位限于原始成像平面。这里不运行完整版 CS-4DGS 训练、SURD 预测或培养结局判定。</p>
@@ -331,12 +340,20 @@ const Mechanics=(()=>{
   }
   return out
  }
- function outline(a,w,h,bias=0){
-  const n=w*h,gray=new Uint8Array(n),hist=new Uint32Array(256),border=[];
+ function soften(a,w,h){
+  const gray=new Uint8Array(w*h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const k=y*w+x;
+   gray[k]=(x&&y&&x<w-1&&y<h-1)?Math.round((4*a[k]+2*(a[k-1]+a[k+1]+a[k-w]+a[k+w])+a[k-w-1]+a[k-w+1]+a[k+w-1]+a[k+w+1])/16):a[k];
+  }
+  return gray
+ }
+ function outline(a,w,h,bias=0,minArea=.04){
+  const n=w*h,gray=soften(a,w,h),hist=new Uint32Array(256),border=[];
   let tot=0;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-   const k=y*w+x,v=(x&&y&&x<w-1&&y<h-1)?Math.round((4*a[k]+2*(a[k-1]+a[k+1]+a[k-w]+a[k+w])+a[k-w-1]+a[k-w+1]+a[k+w-1]+a[k+w+1])/16):a[k];
-   tot+=v;hist[v]++;gray[k]=v;
+   const k=y*w+x,v=gray[k];
+   tot+=v;hist[v]++;
    if(x*y===0||x===w-1||y===h-1)border.push(v);
   }
   let weight=0,s=0,threshold=-1,max=0;
@@ -348,7 +365,7 @@ const Mechanics=(()=>{
   if(max<9*n*n||threshold<0)throw Error('画面对比度不足，试试更清晰的明场片段。');
   if(quant(border)<threshold+5)throw Error('未能分离背景，请在单个主体周围留出一圈浅色背景。');
   let lo=0,hi=255,bottom=0,top=0;
-  while(lo<255&&(bottom+=hist[lo])<.02*n)lo++;
+  while(lo<255&&(bottom+=hist[lo])<Math.min(.02,minArea*.6)*n)lo++;
   while(hi>0&&(top+=hist[hi])<.05*n)hi--;
   threshold+=Math.round(bias*(hi-lo));
   const visit=new Int32Array(n),queue=new Int32Array(n);
@@ -369,7 +386,7 @@ const Mechanics=(()=>{
    if(num>=.0025*n){total+=num;parts.push(num);ids.push(cnt)}
    if(num>size){next=size;size=num;main=cnt}else if(num>next)next=num;
   }
-  if(size<.04*n)throw Error('主体占画面太小，请框选单个类器官后再分析。');
+  if(size<Math.max(75,minArea*n))throw Error('主体占画面太小，请框选单个类器官后再分析。');
 
   const secondary=[],marks=new Set(ids.filter((id,i)=>id!==main&&parts[i]>=.15*size));
   if(marks.size)for(let k=0;k<n;k++){
@@ -390,8 +407,69 @@ const Mechanics=(()=>{
   const major=parts.filter(v=>v>=.15*size).length;
   return {w,h,cx,cy,edge,secondary,area,mask,clipped,share:size/total,major,multiple:next>.15*size,gray,contrast:hi-lo};
  }
- function segment(a,w,h){
-  const {cx,cy,edge,area,mask,clipped,multiple,gray}=outline(a,w,h);
+ // A sliding maximum/minimum in two passes. Its radius is in analysis pixels.
+ function extrema(a,w,h,r,sgn){
+  const temp=new Uint8Array(a.length),out=new Uint8Array(a.length);
+  const q=new Int32Array(Math.max(w,h));
+  function axis(src,dst,n,lines,stride,step){
+   for(let line=0;line<lines;line++){
+    let l=0,k=0,u=0;const off=line*step;
+    for(let j=0;j<n;j++){
+     while(u<n&&u<=j+r){
+      const v=src[off+u*stride]*sgn;
+      while(k>l&&src[off+q[k-1]*stride]*sgn<=v)k--;
+      q[k++]=u++
+     }
+     while(q[l]<j-r)l++;
+     dst[off+j*stride]=src[off+q[l]*stride]
+    }
+   }
+  }
+  axis(a,temp,w,h,1,w);axis(temp,out,h,w,h,1);return out
+ }
+ // Dark objects on bright field. A closing estimates the local bright
+ // background at each scale. Only the segmentation copy gets contrast gain.
+ function adaptiveImages(a,w,h){
+  const n=a.length,sm=soften(a,w,h),out=[],noise=[];
+  let low=255,high=0;
+  for(let i=0;i<n;i++){
+   low=Math.min(low,sm[i]);high=Math.max(high,sm[i]);
+   if(i%11===0)noise.push(Math.abs(sm[i]-a[i]));
+  }
+  if(high-low<4)return out;
+  const speckle=quant(noise,.6),side=Math.min(w,h);
+  // Flatten the luminance plane first. Otherwise a broad illumination
+  // gradient can leave a spurious dark band at the edge after closing.
+  const margin=Math.max(1,Math.round(side*.035)),dx=[],dy=[];
+  for(let y=margin;y<h-margin;y++)dx.push(sm[y*w+w-1-margin]-sm[y*w+margin]);
+  for(let x=margin;x<w-margin;x++)dy.push(sm[(h-1-margin)*w+x]-sm[margin*w+x]);
+  const sx=quant(dx)/(w-1-2*margin),sy=quant(dy)/(h-1-2*margin);
+  const mid=(high+low)*.5;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const i=y*w+x;
+   sm[i]=clamp(Math.round(128+sm[i]-mid-sx*(x-w*.5)-sy*(y-h*.5)),0,255)
+  }
+  const scratch=new Uint8Array(n),hist=new Uint32Array(256);
+  for(const scale of [.46,.14]){
+   const r=Math.max(6,Math.round(side*scale));
+   const bg=extrema(extrema(sm,w,h,r,1),w,h,r,-1);
+   hist.fill(0);
+   for(let i=0;i<n;i++){const v=Math.max(0,bg[i]-sm[i]);scratch[i]=v;hist[v]++}
+   const pct=q=>{let s=0;for(let i=0;i<256;i++){s+=hist[i];if(s>=q*n)return i}return 255};
+   const floor=Math.max(0,Math.min(pct(.40),pct(.05)+2*speckle)),cap=pct(.9975);
+   if(cap-floor<Math.max(4,3.5*speckle))continue;
+   const lut=Uint8Array.from(hist,(_,v)=>Math.round(228-194*clamp((v-floor)/(cap-floor),0,1)**.75));
+   const image=new Uint8Array(n);
+   for(let j=0;j<n;j++)image[j]=lut[scratch[j]];
+   out.push({image,method:scale>.3?'wide':'local',range:cap-floor,noise:speckle})
+  }
+  return out
+ }
+ function segment(a,w,h,maskSource=null){
+  const found=maskSource||outline(a,w,h);
+  const {cx,cy,edge,area,mask,clipped,multiple}=found;
+  // Even feature selection uses the original texture, never a boosted copy.
+  const gray=maskSource?soften(a,w,h):found.gray;
   if(multiple)throw Error('检测到多个团块，请框选其中一个主体。');
   if(!mask[Math.round(cy)*w+Math.round(cx)])throw Error('主体中心落在轮廓外，请重新框选。');
   const groups=Array.from({length:8},()=>[]),pts=[];
@@ -542,7 +620,7 @@ const Mechanics=(()=>{
   if(pairs.length>=3)out.rho=quant(pairs);
   return out
  }
- return {generate,deform,segment,outline,affine,cpu,metrics,compare,sector,quant}
+ return {generate,deform,segment,outline,adaptiveImages,affine,cpu,metrics,compare,sector,quant}
 })();
 if(typeof module!=='undefined')module.exports=Mechanics;
 </script><script>'use strict';
@@ -682,13 +760,14 @@ const Readout=((M)=>{
  const median=a=>a.length?M.quant(a):null, hypot=Math.hypot;
  const indices=n=>Array.from({length:n},(_,i)=>i);
  const label=['上','下','左','右'];
- function frameShape(im,w,h){
+ function probeShape(im,w,h,method='plain'){
   let main;
-  try{main=M.outline(im,w,h)}catch(e){return {reason:e.message,code:'uncertain'}}
+  const minArea=method==='plain' ? .04 : .0025;
+  try{main=M.outline(im,w,h,0,minArea)}catch(e){return {reason:e.message,code:'uncertain',method}}
   const {contrast,edge,gray,share,major,area}=main;
   const variants=[main];let unstable=false;
   if(contrast>=20)for(const bias of [-.06,.06]){
-   try{variants.push(M.outline(im,w,h,bias))}catch{unstable=true}
+   try{variants.push(M.outline(im,w,h,bias,minArea))}catch{unstable=true}
   }
   const sides=outline=>{
    let mask=0;
@@ -717,12 +796,33 @@ const Readout=((M)=>{
   else if(sharp<.042){code='uncertain';reason='轮廓较模糊，请核对焦平面'}
   if(edgeFlag||outer)reason=edgeFlag?'主体轮廓接触选区边缘':'纳入浅色边缘时可能触边';
   // The area is the enclosed projected footprint, not tissue density or viability.
-  return {code,reason,edgeFlag,outer,share,major,area,edge,secondary:main.secondary,contrast,sharp};
+  return {code,reason,edgeFlag,outer,share,major,area,edge,secondary:main.secondary,contrast,sharp,method,
+   mask:main.mask,cx:main.cx,cy:main.cy,clipped:main.clipped,multiple:main.multiple};
  }
- function morphology(rows,base){
+ function frameShape(im,w,h){
+  const raw=probeShape(im,w,h);
+  if(raw.code==='many'||raw.code==='one'&&!raw.edgeFlag)return raw;
+  // A genuinely cut-off main subject stays cut off. Do not recover a smaller
+  // dark core by silently dropping its attached tissue.
+  if(raw.edgeFlag&&raw.contrast>=20&&raw.sharp>=.042&&raw.code==='one')return raw;
+  const attempts=[];
+  for(const {image,method} of M.adaptiveImages(im,w,h)){
+   const v=probeShape(image,w,h,method);
+   if(v.code==='uncertain'||v.edgeFlag||v.area>.84*w*h||v.edge.length**2>110*v.area)continue;
+   const xs=[],ys=[];
+   for(const k of v.edge){xs.push(k%w);ys.push(k/w|0)}
+   const bw=Math.max(...xs)-Math.min(...xs)+1,bh=Math.max(...ys)-Math.min(...ys)+1;
+   if(Math.min(bw,bh)<10||v.area<.28*bw*bh||Math.max(bw,bh)>4*Math.min(bw,bh))continue;
+   if(v.code==='many')return v;
+   attempts.push(v)
+  }
+  if(!attempts.length)return raw;
+  return attempts[0];
+ }
+ function morphology(rows,base,prepared=null){
   const {w,h}=base,m=Math.min(rows.length,12);
   const checkpoints=indices(m).map(j=>Math.round((rows.length-1)*j/Math.max(1,m-1)));
-  const samples=checkpoints.map(i=>({...frameShape(rows[i].image,w,h),i}));
+  const samples=prepared||checkpoints.map(i=>({...frameShape(rows[i].image,w,h),i}));
   const n=samples.length,one=samples.filter(a=>a.code==='one').length,many=samples.filter(a=>a.code==='many').length;
   const same=one>=.8*n?'one':many>=.8*n?'many':'uncertain';
   const found=samples.filter(a=>a.area), clipped=samples.filter(a=>a.edgeFlag).length, partial=samples.filter(a=>a.outer).length;
@@ -736,9 +836,49 @@ const Readout=((M)=>{
   const contour=same==='uncertain'||portion===null?'轮廓面积待核实':'占视野 '+portion.toFixed(1)+'%';
   const caption=found.length+'/'+n+' 次检出主体轮廓'+(same!=='uncertain'&&share!==null?'，主团约占前景 '+Math.round(share*100)+'%':'');
   const boundEvidence=partial?'常规触边 '+clipped+' 次，浅色外缘 '+partial+' 次':'三种阈值下稳定且未触边 '+stable.length+'/'+n+' 次';
-  const reason=samples.find(a=>a.reason)?.reason||'样本外观随时间变化';
+  const issues=samples.filter(a=>a.code==='uncertain'&&a.reason).map(a=>a.reason);
+  const counts=new Map();
+  for(const issue of issues)counts.set(issue,(counts.get(issue)||0)+1);
+  const common=[...counts].sort((a,b)=>b[1]-a[1])[0];
+  const reason=common&&common[1]>n/2
+   ?(common[0].includes('对比度')?common[1]+'/'+n+' 个时刻主体与背景灰度过于接近，请框选主体并保留一圈背景':common[0])
+   :'不同取样时刻的主体轮廓不一致';
   let advice= n<3?'取样时刻不足，建议使用更长片段。':clipped?'扩大选区或换用完整视野，复核主体外缘。':partial?'先检查与主体相连的浅色组织，必要时扩大选区。':same==='many'?'先区分同框个体与组织碎片，再框选单个主体分析。':!complete?reason.replace(/[。.]$/,'')+'。建议复核原始视野。':'主团轮廓清楚，适合继续做影像比较。';
-  return {samples,n,one,many,complete,partial,clipped,group,boundary,contour,same,evidence,caption,boundEvidence,advice};
+  const enhanced=samples.filter(s=>s.area&&s.method!=='plain').length;
+  return {samples,n,one,many,complete,partial,clipped,group,boundary,contour,same,evidence,caption,boundEvidence,advice,enhanced};
+ }
+ // Rank reference frames by contour agreement and native feature coverage
+ // only. Motion, frequency, treatment and estimated shortening are not used.
+ function chooseReference(rows,base,prepared=null){
+  const {w,h}=base,morph=morphology(rows,base,prepared),samples=morph.samples;
+  const single=samples.filter(v=>v.code==='one'&&!v.multiple);
+  let picked=single[0]||samples.find(q=>q.area)||samples[0],shape=null;
+  let reason='多帧复核未找到稳定的主体轮廓。请检查焦平面或框选主体并保留一圈背景。';
+  if(morph.many>=2||samples.some(s=>s.multiple&&s.code!=='uncertain')){
+   reason='检测到多个团块，请框选其中一个主体。';
+   picked=samples.find(s=>s.multiple)||picked
+  }else if(single.length>=Math.max(2,Math.ceil(.6*samples.length))){
+   const candidates=[];
+   for(const s of single){
+    const votes=single.filter(v=>v.area>=s.area*.6&&v.area<=s.area/.6&&hypot(v.cx-s.cx,v.cy-s.cy)<.45*Math.sqrt(s.area)).length;
+    if(votes<Math.max(2,Math.ceil(.6*samples.length)))continue;
+    let sh;
+    try{sh=M.segment(rows[s.i].image,w,h,s)}catch(e){reason=e.message;continue}
+    const counts=new Uint8Array(8);
+    sh.pts.forEach(p=>counts[p.k]++);
+    const coverage=counts.filter(n=>n>=6).length;
+    const score=(s.edgeFlag?0:20)+5*coverage+sh.pts.length/12+votes+Math.min(1,s.sharp)*10+(s.method==='plain'?1:0);
+    candidates.push({s,sh,score})
+   }
+   candidates.sort((a,b)=>b.score-a.score||a.s.i-b.s.i);
+   if(candidates.length){
+    const best=candidates[0],initial=candidates.find(c=>c.s.i===0);
+    const match=initial&&initial.score>=best.score-2&&initial.s.sharp>=.75*best.s.sharp?initial:best;
+    picked=match.s;shape=match.sh;reason=''
+   }
+  }
+  morph.reference=picked;
+  return {morph,i:picked.i,t:rows[picked.i].t,image:rows[picked.i].image,method:picked.method,shape,reason}
  }
  function connects(a,b,sh){
   const steps=Math.ceil(hypot(a.x-b.x,a.y-b.y));
@@ -901,7 +1041,7 @@ const Readout=((M)=>{
   const top=values.length?Math.max(.05,Math.ceil(Math.max(...values)*20)/20):0;
   // Per-sector rates and motion have separate eligibility. A track can resolve
   // velocity even if local strain cannot be distinguished from measurement noise.
-  if(!sh)rep=0;
+  if(!sh)rep=base.refIndex||0;
   const details=rows.map((r,i)=>{
    const active=field[i];
    const region=indices(8).map(k=>{
@@ -996,15 +1136,21 @@ const Readout=((M)=>{
  function assess(rows,m,reason='',approx=false){
   const base={wholeBpm:null,regionalBpm:null,wholeCycles:null,regions:[],pairs:null,separated:null,R:null,caution:true};
   const stop=(detail,next)=>({...base,code:'unreadable',label:'暂时无法判断搏动',detail,next,basis:'功能判读需要一个可稳定追踪的主体和可靠的采样时间。'});
-  if(m.same==='many')return stop('视野中有多个团块，合并后无法判断单个样本的搏动。','框选一个主体，保留相连的透明组织和一圈背景。');
+  if(m.same==='many'||reason.includes('多个团块'))return stop(m.same==='many'?'视野中有多个团块，合并后无法判断单个样本的搏动。':'部分时刻出现多个团块，需确认跟踪的是同一主体。','框选一个主体，保留相连的透明组织和一圈背景。');
   if(m.clipped)return stop('主体轮廓触边，局部运动可能被截断。','扩大选区或选择主体完整的录像。');
+  if(reason&&m.same==='one'&&reason.includes('纹理'))return stop('已识别主体轮廓，原始画面的内部纹理不足以跟踪运动。','请查看形态结果。可框选主体或使用更清晰的原始录像。');
   if(reason||m.same!=='one')return stop('未能持续辨认同一个主团块。','复核主体轮廓与清晰度，重新框选后分析。');
   if(approx)return stop('浏览器只提供近似取帧时间，无法排除重复帧。','保留形变图供复核，换用能读取视频时间戳的浏览器再试。');
   const n=rows.length,t=rows.map(r=>r.t),span=t[n-1]-t[0];
   const short=()=>stop('连续可读的时间不足，或每个周期的有效采样过少。','优先尝试前 15 秒，检查帧率和区域跟踪覆盖。');
   if(n<24||t.some((v,i)=>!finite(v)||i>0&&v<=t[i-1]))return short();
   const dt=median(t.slice(1).map((x,i)=>x-t[i]));
-  const low=Math.max(.1,3/span),high=Math.min(3,1/(8*dt));
+  // Opaque title frames or a black first frame cannot anchor a cycle.
+  // Keep them in the coverage denominator and preserve every source timestamp.
+  const observed=rows.filter(r=>finite(r.all)||r.v.some(finite));
+  if(observed.length<24)return short();
+  const origin=observed[0].t,usableSpan=observed[observed.length-1].t-origin;
+  const low=Math.max(.1,3/usableSpan),high=Math.min(3,1/(8*dt));
   if(low>high)return short();
   const curve=k=>rows.map(r=>[r.t,k<0?r.all:r.v[k]]).filter(p=>finite(p[1]));
   const supported=a=>a.length>=Math.max(24,n*.8)&&a[a.length-1][0]-a[0][0]>=.8*span;
@@ -1013,10 +1159,10 @@ const Readout=((M)=>{
   if(!wholeOK&&!local.length)return short();
   const wf=wholeOK?rhythmPeak([whole],Math.max(.15,low),Math.min(2.5,high)):null;
   const rf=rhythmPeak(local.map(v=>v.a),low,high);
-  const cycles=f=>Math.floor(f*span+1e-7);
-  const beat=checkRhythm(whole,wf,t[0],cycles(wf),true);
+  const cycles=f=>Math.floor(f*usableSpan+1e-7);
+  const beat=checkRhythm(whole,wf,origin,cycles(wf),true);
   const valid=local.map(({id,a})=>{
-   const q=checkRhythm(a,rf,t[0],cycles(rf));return q&&{id,...q}
+   const q=checkRhythm(a,rf,origin,cycles(rf));return q&&{id,...q}
   }).filter(Boolean);
   const sz=valid.length,ids=valid.map(q=>q.id);
   const wholeBpm=beat?Math.round(60*wf):null,regionalBpm=sz>=2?Math.round(60*rf):null;
@@ -1110,16 +1256,20 @@ const Readout=((M)=>{
    '整体缩短幅度 '+r.global.toFixed(3)+' 个百分点，局部中位幅度 '+r.local.toFixed(3)+' 个百分点。'+
    (Math.max(...readable)-Math.min(...readable)<.001?'各区幅度接近。':'R'+(r.amps.indexOf(Math.max(...readable))+1)+' 幅度最大。');
   let advice=m.advice;
-  if(reason){if(m.same!=='many'&&!advice.includes(reason.replace(/[。.]$/,'')))advice+=' '+reason;}
-  else if(r.local===null)advice+=' 建议检查清晰度和跟踪覆盖。';
+  if(reason){
+   if(m.complete)advice=reason.includes('纹理')?'主团轮廓可用于形态比较。'+reason:reason;
+   else if(m.same!=='many'&&!advice.includes(reason.replace(/[。.]$/,'')))advice+=' '+reason;
+  }
+  else if(r.local===null)advice=(m.complete?'轮廓可用于形态比较。':advice)+' 建议检查清晰度和跟踪覆盖。';
+  else if(m.complete&&m.enhanced)advice='轮廓经增强定位。原片中的微小波动可能受照明或压缩影响，请对照回放。';
   if(approx)advice+=' 时间为近似采样，速率仅供参考。';
   const rate=rep.median===null?'主缩短率未通过时序检查，无法确定主缩短轴。':
     '代表帧上 '+rep.active.length+' 个位置有主缩短率读数，中位数 '+rep.median.toFixed(2)+' %/s。'+
     (rep.axes?rep.axes+' 个位置可估计主缩短轴。':'没有通过方向检查的主缩短轴。');
   const evidence=data.mode==='short'?'局部短时变化可读，周期证据有限。':data.mode==='sparse'?'周期性读数较稀疏，仅标测点。':'';
-  return {verdict,advice,conclusion:reason?m.evidence+'。未获得单一主体的可靠轨迹，暂不报告机械读数。':amps+evidence+rate,limit:'成团外观与运动仅反映拍摄时的表现。存活、收缩力和续培结局需结合独立记录判断。'}
+  return {verdict,advice,conclusion:reason?m.evidence+'。'+(m.same==='one'?'轮廓可见，原片未提供足够稳定的跟踪证据。':'未获得单一主体的可靠轨迹。')+'暂不报告机械读数。':amps+evidence+rate,limit:'成团外观与运动仅反映拍摄时的表现。存活、收缩力和续培结局需结合独立记录判断。'}
  }
- return {assess,assessClip,measure,methods,narrative,morphology,frameShape,eig};
+ return {assess,assessClip,measure,methods,narrative,morphology,frameShape,chooseReference,eig};
 })(typeof Mechanics!=='undefined'?Mechanics:require('./mechanics.js'));
 if(typeof module!=='undefined')module.exports=Readout;
 </script><script>'use strict';
@@ -1148,22 +1298,22 @@ const Panels=(()=>{
   const {w,h}=base,k=Math.min(512/w,440/h);
   target.width=Math.round(w*k);target.height=Math.round(h*k);
   const c=target.getContext('2d');c.scale(k,k);c.drawImage(grayscale(base.a,w,h),0,0);
-  c.fillStyle=m.samples[0].outer?'#fc8136':'#00bc8a';
+  c.fillStyle=m.reference.outer?'#fc8136':'#00bc8a';
   const unit=Math.max(w,h)/180;
   if(!sh){
    c.save();c.fillStyle='#d36b28';
-   for(const i of m.samples[0].secondary||[])c.fillRect(i%w-unit/2,(i/w|0)-unit/2,unit+1,unit+1);
+   for(const i of m.reference.secondary||[])c.fillRect(i%w-unit/2,(i/w|0)-unit/2,unit+1,unit+1);
    c.restore();
   }
-  for(const i of (sh?.edge||m.samples[0].edge||[]))c.fillRect(i%w-unit/2,(i/w|0)-unit/2,unit+1,unit+1);
+  for(const i of (sh?.edge||m.reference.edge||[]))c.fillRect(i%w-unit/2,(i/w|0)-unit/2,unit+1,unit+1);
  }
  function maps(base,sh,m,result){
   const {w,h,kx,ky}=base,p=sh?.pts||[],d=sh?2*Math.sqrt(sh.area/Math.PI):Math.min(w,h);
-  const bg=grayscale(base.a,w,h),edge=sh?.edge||m.samples[0].edge||[],line=sheet(w,h),lc=line.getContext('2d');
-  lc.fillStyle=m.samples[0].outer?'#ed792d':'#14a27a';
+  const bg=grayscale(base.a,w,h),edge=sh?.edge||m.reference.edge||[],line=sheet(w,h),lc=line.getContext('2d');
+  lc.fillStyle=m.reference.outer?'#ed792d':'#14a27a';
   for(const i of edge)lc.fillRect(i%w,i/w|0,1.3,1.3);
   if(!sh){
-   lc.fillStyle='#d36b28';for(const i of m.samples[0].secondary||[])lc.fillRect(i%w,i/w|0,1.5,1.5)
+   lc.fillStyle='#d36b28';for(const i of m.reference.secondary||[])lc.fillRect(i%w,i/w|0,1.5,1.5)
   }
   const colors=sheet(w,h),hc=colors.getContext('2d'),tot=new Float32Array(w*h),weights=new Float32Array(w*h),num=new Uint8Array(w*h);
   const sectors=new Uint8Array(w*h);
@@ -1266,7 +1416,7 @@ const Panels=(()=>{
     }
    }
    c.drawImage(line,0,0);
-   if(sh&&!sh.clipped&&!m.samples[0].outer){
+   if(sh&&!sh.clipped&&!m.reference.outer){
     const x=.04*w,y=.955*h;
     c.lineCap='butt';c.font='600 '+(Math.min(w,h)*.028)+'px sans-serif';c.lineJoin='round';
     c.lineWidth=2.6*u;c.strokeStyle='#fffe';c.strokeText('0.2 D',x,y-6*u);
@@ -1347,12 +1497,13 @@ const Panels=(()=>{
     paragraph(b,x,341,420,26,2)
    });
    rule(410);
-   text('分析结论',72,465,32,true);text('类器官质量提示',931,465,32,true);
+   text('分析结论',72,465,32,true);
+   text('参考帧 '+fmt(base.refTime,3)+' s · '+(m.enhanced?'增强定位 '+m.enhanced+'/'+m.n:'原灰度定位')+(base.auto?' · 自动放大':''),240,465,24,false,teal,634);text('类器官质量提示',931,465,32,true);
    paragraph(words.conclusion,72,513,797,28,4);paragraph(words.advice+' '+words.limit,931,513,795,28,4);
    rule(682);
   }
   const label=reason?'参考帧与轮廓复核':(i===data.rep?(data.mode==='none'?'复核帧':'自动代表帧'):'手动选帧');
-  text(reason?label+'   /   首帧':label+'   /   第 '+(i+1)+' 个采样时刻   ·   '+t+' s',72,222+inc,34,true,teal);
+  text(reason?label+'   /   '+fmt(base.refTime,3)+' s':label+'   /   第 '+(i+1)+' 个采样时刻   ·   '+t+' s',72,222+inc,34,true,teal);
   text(reason?'无单一主体的可靠轨迹':Readout.methods[data.mode]+'   ·   可读 '+d.active.length+'/'+data.points+'   ·   主轴 '+d.axes,1728,221+inc,26,false,dark,740,'right');
   for(let j=0;j<2;j++){
    const x=72+j*848,y=309+inc;
@@ -1372,7 +1523,7 @@ const Panels=(()=>{
    colorbar(c,385,1129+inc,945,22,data.top);
    text('中位数 '+fmt(d.median)+' %/s',1728,1153+inc,28,true,teal,340,'right')
   }else text('缩短率不可判定，保留可见的图像证据。',72,1153+inc,28,true,teal);
-  const note=reason?reason:('两图共用首帧坐标。'+(o.shape.clipped||m.samples[0].outer?'外缘可能触边。':'D 为轮廓等效直径。'))+(!d.active.length?'未着色不代表静止。':d.active.length<20?'仅显示合格测点，未估计连续热图。':'未着色区域缺少可靠支持。')+(o.approx?'采样时刻近似，速率仅作参考。':'');
+  const note=reason?reason:('共用 '+fmt(base.refTime,3)+' 秒的参考帧。'+(o.shape.clipped||m.reference.outer?'外缘可能触边。':'D 为轮廓等效直径。'))+(!d.active.length?'未着色不代表静止。':d.active.length<20?'仅显示合格测点，未估计连续热图。':'未着色区域缺少可靠支持。')+(o.approx?'采样时刻近似，速率仅作参考。':'');
   text(note,72,1244+inc,26,false,dark);
   if(!full){
    rule(1291);text(words.limit,72,1350,27,false,dark);return pdf(page)
@@ -1443,7 +1594,7 @@ function clearResults(){
  rows=[];summary=null;idx=0;selected=-2;results=null;still=0;neighbours=null;
  for(const id of ['pair','report','jumpLine','saveProblem'])$(id).hidden=true;
  for(const id of ['outline','directionMap','axisMap'])$(id).width=1;
- for(const id of ['fnLabel','fnStatus','fnDetail','fnNext','reportLabel','reportBeat','reportBasis','reportNext','cursorFrame','verdict','quickRate','group','contour','boundary','evidence','caption','boundEvidence','conclusion','advice','limit','pairInfo','mapReading','dirNote','axisNote','regionsTable','rateSummary','ticks'])$(id).replaceChildren();
+ for(const id of ['refLabel','refInfo','fnLabel','fnStatus','fnDetail','fnNext','reportLabel','reportBeat','reportBasis','reportNext','cursorFrame','verdict','quickRate','group','contour','boundary','evidence','caption','boundEvidence','conclusion','advice','limit','pairInfo','mapReading','dirNote','axisNote','regionsTable','rateSummary','ticks'])$(id).replaceChildren();
  $('fnWindows').replaceChildren();$('fnWindows').hidden=true;
  $('summary').hidden=$('traces').hidden=true;$('setup').hidden=false;
  $('metrics').replaceChildren();$('bars').replaceChildren();$('series').replaceChildren();$('chart').width=$('chart').width;
@@ -1492,17 +1643,30 @@ function loadPreview(rect){
  const {x,y,w,h}=box||{x:0,y:0,w:source.w,h:source.h};
  const f=Math.min(1,448/Math.max(w,h)),W=Math.floor(w*f/4)*4,H=Math.floor(h*f/4)*4;
  if(W<32||H<32){status('选区太小，请重新框选。');return}
- base={x,y,nw:w,nh:h,w:W,h:H,kx:w/W,ky:h/H};
+ base={x,y,nw:w,nh:h,w:W,h:H,kx:w/W,ky:h/H,auto:!!rect?.auto};
  raster.width=W;raster.height=H;
  pix.drawImage(full,x,y,w,h,0,0,W,H);base.a=readGray();
  review='';
- try{shape=M.segment(base.a,W,H);shape.layer=regionColors()}catch(e){shape=null;review=e.message;status(e.message+' 也可先运行形态复核。')}
+ const preview=Readout.frameShape(base.a,W,H),tips=[];
+ if(rect?.auto)tips.push('已自动放大小主体，点「全视野」可还原。');
+ if(source.previewTime>0)tips.push('开头轮廓不清，预览已换到约 '+fmt(source.previewTime)+' 秒。');
+ if(preview.area&&preview.method!=='plain')tips.push('已增强轮廓，运动仍用原始灰度计算。');
+ try{
+  if(preview.code==='uncertain')throw Error(preview.reason);
+  shape=M.segment(base.a,W,H,preview);shape.layer=regionColors()
+ }catch(e){
+  shape=null;review=e.message;
+  if(preview.code==='many'||preview.multiple)status('检测到多个团块，请框选其中一个主体并保留一圈背景。');
+  else if(preview.code==='one')tips.push('已找到轮廓，将在分析时从多帧中寻找可跟踪的纹理。');
+  else tips.push('预览帧的轮廓不稳定。开始分析后会复核多个时刻，也可先框选一个主体。')
+ }
+ $('prepInfo').textContent=tips.join('');$('prepInfo').hidden=!tips.length;
  $('run').disabled=false;
  $('resetCrop').hidden=!box;$('kind').textContent=kind==='demo'?'模拟样本':'本机录像';$('kind').classList.toggle('actual',kind==='user');
- $('stamp').textContent=kind==='demo'?'模拟纹理 · 非实验数据':(box?'已框选 · ':'')+w+' × '+h+' px';
+ $('stamp').textContent=kind==='demo'?'模拟纹理 · 非实验数据':(box?.auto?'自动放大 · ':box?'已框选 · ':'')+w+' × '+h+' px';
  $('clear').hidden=kind==='demo';
  $('choose').textContent=kind==='demo'?'选择本机录像':'更换录像';
- $('startLabel').textContent=review?'运行形态复核':kind==='demo'?'试跑模拟样本':'开始本机分析';
+ $('startLabel').textContent=preview.code==='many'||preview.multiple?'运行形态复核':kind==='demo'?'试跑模拟样本':'开始本机分析';
  $('run').classList.toggle('filled',kind==='user');
  $('play').disabled=$('seek').disabled=kind!=='demo'||!!box;$('seek').max=kind==='demo'?95:0;$('seek').value=0;
  $('end').textContent=kind==='demo'?'5.94 s':fmt(source.duration)+' s';
@@ -1539,6 +1703,53 @@ function pickerState(){
 function pickSample(){
  if(!busy&&!opening){$('file').value='';$('file').click()}
 }
+// Preview probes only choose a view, never populate the tracked time series.
+// A manual box always overrides auto zoom. Keep enough context for pale rims.
+async function inspectPreview(video,fullFrame,ticket){
+ const W=fullFrame.width,H=fullFrame.height,f=Math.min(1,448/Math.max(W,H));
+ const w=Math.floor(W*f/4)*4,h=Math.floor(H*f/4)*4;
+ if(Math.min(w,h)<32)return {time:0,rect:null};
+ const thumb=document.createElement('canvas');thumb.width=w;thumb.height=h;
+ const c=thumb.getContext('2d',{willReadFrequently:true});
+ function probe(from){
+  c.drawImage(from,0,0,w,h);
+  const rgb=c.getImageData(0,0,w,h).data,im=new Uint8Array(w*h);
+  for(let i=0;i<im.length;i++)im[i]=(rgb[4*i]*77+rgb[4*i+1]*150+rgb[4*i+2]*29+128)>>8;
+  return Readout.frameShape(im,w,h)
+ }
+ const first=probe(fullFrame),small=p=>p.code==='one'&&!p.edgeFlag&&!p.multiple&&p.area<.09*w*h;
+ const out={time:0,rect:null};
+ if(first.code==='many'||first.code==='one'&&!small(first)||video.duration<.2)return out;
+ notice('正在本机查找稳定的轮廓…');
+ const seen=[first];let have=first.code==='one';
+ for(const f of [.15,.46,.84]){
+  const t=f*Math.min(5.8,video.duration);
+  try{
+   const ready=onVideo('seeked',1700,video);video.currentTime=t;await ready;
+    if(ticket!==seq)return out;
+   const p=probe(video);seen.push(p);
+   if(p.code!=='uncertain'&&!have){
+    fullFrame.getContext('2d').drawImage(video,0,0,W,H);out.time=t;have=true
+   }
+   if(p.code==='many'||p.multiple||p.code==='one'&&!small(p))return out
+  }catch{return out}
+ }
+ const targets=seen.filter(small);
+ if(targets.length<3||seen.some(s=>s.multiple||s.code==='many'||s.edgeFlag))return out;
+ const q=targets[0];
+ if(targets.some(s=>Math.hypot(s.cx-q.cx,s.cy-q.cy)>.45*Math.sqrt(q.area)||s.area<.6*q.area||s.area>1.65*q.area))return out;
+ let x0=w,x1=0,y0=h,y1=0;
+ for(const s of targets)for(const i of s.edge){
+  const x=i%w,y=i/w|0;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)
+ }
+ const margin=.52*Math.max(x1-x0+1,y1-y0+1);
+ const left=Math.max(0,Math.floor((x0-margin)*W/w)),top=Math.max(0,Math.floor((y0-margin)*H/h));
+ const right=Math.min(W,Math.ceil((x1+1+margin)*W/w)),bottom=Math.min(H,Math.ceil((y1+1+margin)*H/h));
+ if(Math.min(right-left,bottom-top)>=64&&Math.max(right-left,bottom-top)<.86*Math.max(W,H)){
+  out.rect={x:left,y:top,w:right-left,h:bottom-top,auto:true}
+ }
+ return out
+}
 // Stage a new local video until it has a decodable frame. Cancelling the
 // chooser or selecting a broken video must not clear a completed analysis.
 async function openVideo(file){
@@ -1546,7 +1757,7 @@ async function openVideo(file){
  const ticket=++seq;pause();opening=true;pickerState();$('file').value='';
  notice('正在本机读取录像…');window.scrollTo(0,0);
  const next=vid.cloneNode(false),url=URL.createObjectURL(file);
- let nextFrame,w,h;
+ let nextFrame,w,h,preview={time:0,rect:null};
  next.muted=true;next.playsInline=true;
  try{
   const ready=onVideo('loadeddata',12000,next);next.src=url;next.load();await ready;
@@ -1555,6 +1766,8 @@ async function openVideo(file){
   if(!Number.isFinite(next.duration)||next.duration<=0||Math.min(w,h)<40||w*h>24000000)throw Error('视频尺寸或时长不受支持');
   nextFrame=document.createElement('canvas');nextFrame.width=w;nextFrame.height=h;
   nextFrame.getContext('2d').drawImage(next,0,0,w,h);
+  try{preview=await inspectPreview(next,nextFrame,ticket)}catch{ /* Native review remains available. */ }
+  if(ticket!==seq)return;
  }catch(e){
   nextFrame=null;if(ticket===seq)notice('未能打开新录像，原样本已保留。请尝试 H.264 编码的 MP4 文件。',true);
   return
@@ -1563,7 +1776,7 @@ async function openVideo(file){
   if(ticket===seq){opening=false;pickerState()}
  }
  generation++;clearVideo();vid.replaceWith(next);vid=next;objectURL=url;full=nextFrame;
- source={name:file.name,w,h,duration:vid.duration};kind='user';setDuration(vid.duration>6?15:6);notice();loadPreview(null);
+ source={name:file.name,w,h,duration:vid.duration,previewTime:preview.time};kind='user';setDuration(vid.duration>6?15:6);notice();loadPreview(preview.rect);
  // A picker on the report may be several screens below the viewer.
  $('player').scrollIntoView({block:'start'});
 }
@@ -1740,7 +1953,7 @@ function paint(){
   ctx.fillRect(x/base.kx,y/base.ky,(u-x)/base.kx,(v-y)/base.ky);
   ctx.strokeRect(x/base.kx,y/base.ky,(u-x)/base.kx,(v-y)/base.ky)
  }
- ctx.restore();$('clock').textContent=fmt(row?row.t:idx/16)+' s';$('seek').value=idx;
+ ctx.restore();$('clock').textContent=fmt(row?row.t:(source.previewTime||idx/16))+' s';$('seek').value=idx;
  if(summary)chart()
 }
 let neighbours,scaleHeat=1;
@@ -1806,7 +2019,7 @@ async function readVideo(process,limit,token){
  const sampleStep=Math.max(1/24,limit/280);
  if(typeof vid.requestVideoFrameCallback==='function'){
   timeSource='解码时刻';
-  process(0,base.a);
+  take(0);
   try{
    await new Promise((resolve,reject)=>{
     let id,watch,stopped=false;
@@ -1841,18 +2054,13 @@ async function readVideo(process,limit,token){
 }
 async function run(){
  if(busy||opening||!base||selecting)return;
- pause();const ticket=++generation,active=()=>ticket===generation;changeBusy(true);progress(0);status();clearResults();paint();
+ pause();const ticket=++generation,active=()=>ticket===generation;changeBusy(true);progress(0);status();clearResults();
+ $('prepInfo').hidden=true;shape=null;setView('raw');$('phase').textContent='读取原始画面';
+ for(const b of list('[data-view]'))b.disabled=b.dataset.view!=='raw';
  let track;const useCPU=()=>{track?.release?.();track=M.cpu(base.a,base.w,base.h,shape.pts);engine='本机 CPU';$('phase').textContent='CPU · 八区跟踪'};
- if(!shape){engine='本机 CPU';$('phase').textContent='检查各时刻的轮廓'}else if(gpu){
-  try{track=Acceleration.tracker(base.a,base.w,base.h,shape.pts);engine='本机 GPU';$('phase').textContent='GPU · 八区跟踪'}
-  catch(e){useCPU()}
- }else useCPU();
  const limit=kind==='demo'?seconds:Math.min(seconds,source.duration);
  function frame(t,image){
-  let tracks;
-  if(!shape)tracks=[];else try{tracks=track(image)}catch(e){useCPU();tracks=track(image)}
-  const m=M.metrics(shape?.pts||[],tracks,base.kx,base.ky);
-  rows.push({...m,t,image});idx=rows.length-1;progress(80*t/limit);
+  rows.push({t,image});idx=rows.length-1;progress(55*t/limit);
   if(idx%4===0)paint()
  }
  try{
@@ -1865,8 +2073,29 @@ async function run(){
   }else await readVideo(frame,limit,ticket);
   if(!active())return;
   if(rows.length<2)throw Error('解码得到的时刻不足，请尝试其他短片。');
-  $('phase').textContent='复核成团和边界';progress(81);await waitFrame();if(!active())return;
-  const morph=Readout.morphology(rows,base);
+  $('phase').textContent='多帧分割与参考帧选择';progress(55);await waitFrame();if(!active())return;
+  const checks=[],nChecks=Math.min(12,rows.length);
+  for(let j=0;j<nChecks;j++){
+   const i=Math.round((rows.length-1)*j/(nChecks-1));
+   checks.push({...Readout.frameShape(rows[i].image,base.w,base.h),i});
+   progress(55+10*(j+1)/nChecks);
+   if(j%2){await waitFrame();if(!active())return}
+  }
+  const pick=Readout.chooseReference(rows,base,checks),morph=pick.morph;
+  base.refIndex=pick.i;base.refTime=pick.t;base.a=pick.image;base.method=pick.method;
+  shape=pick.shape;review=pick.reason;
+  if(shape)shape.layer=regionColors();
+  idx=pick.i;paint();
+  if(!shape){engine='本机 CPU';$('phase').textContent='整理形态复核结果'}else if(gpu){
+   try{track=Acceleration.tracker(base.a,base.w,base.h,shape.pts);engine='本机 GPU';$('phase').textContent='GPU · 八区跟踪'}
+   catch(e){useCPU()}
+  }else useCPU();
+  for(let j=0;j<rows.length;j++){
+   const row=rows[j];let tracks=[];
+   if(shape)try{tracks=track(row.image)}catch(e){useCPU();tracks=track(row.image)}
+   Object.assign(row,M.metrics(shape?.pts||[],tracks,base.kx,base.ky));
+   if(j%8===0){progress(65+19*(j+1)/rows.length);await waitFrame();if(!active())return}
+  }
   const comparison=M.compare(rows);if(shape)fieldScale();
   $('phase').textContent='计算局部缩短率与主轴';progress(85);await waitFrame();if(!active())return;
   const data=await Readout.measure(rows,shape,base,async f=>{if(!active())return false;progress(85+12*f);await waitFrame();return active()});
@@ -1965,10 +2194,11 @@ $('csv').onclick=()=>{
  fields.push('clip_function','clip_whole_bpm','clip_whole_cycles','clip_regional_bpm','clip_periodic_regions','clip_phase_regions','clip_phase_R','clip_repeat_pairs','clip_separated_pairs','clip_review');
  const clip=[a.code,a.wholeBpm,a.wholeCycles,a.regionalBpm,a.regions.map(i=>'R'+i).join('|'),(a.phaseRegions||[]).map(i=>'R'+i).join('|'),a.R,a.pairs,a.separated,Number(a.caution)];
  fields.push('clip_summary','clip_window_check','window','window_function','window_whole_bpm','window_regional_bpm','window_phase_R','window_repeat_pairs','window_separated_pairs');
+ fields.push('outline_reference','reference_time_s','reference_mask_method','check_mask_method','crop_source','roi_x','roi_y','roi_width','roi_height');
  const data=rows.map((r,i)=>{
   const d=results.data.details[i],obs=results.m.samples.find(a=>a.i===i);
   const win=a.windows.length?a.windows[i<a.windows[1].index?0:1]:null;
-  return [kind==='demo'?'simulation':'video',engine,timeSource,r.t,r.all,...r.v,r.n,...r.counts,i+1,Number(i===results.data.rep),results.data.mode,d.median,d.active.length,d.axes,obs?.code,obs?.outer===undefined?'':Number(!!obs.outer),review?'review':'',...d.region.flatMap(a=>[a.rate,a.vx,a.vy,a.count,a.axisCount]),...clip,a.title,a.scope,win?.span,win?.code,win?.wholeBpm,win?.regionalBpm,win?.R,win?.pairs,win?.separated].join(',')
+  return [kind==='demo'?'simulation':'video',engine,timeSource,r.t,r.all,...r.v,r.n,...r.counts,i+1,Number(i===results.data.rep),results.data.mode,d.median,d.active.length,d.axes,obs?.code,obs?.outer===undefined?'':Number(!!obs.outer),review?'review':'',...d.region.flatMap(a=>[a.rate,a.vx,a.vy,a.count,a.axisCount]),...clip,a.title,a.scope,win?.span,win?.code,win?.wholeBpm,win?.regionalBpm,win?.R,win?.pairs,win?.separated,Number(i===base.refIndex),base.refTime,base.method,obs?.method,box?.auto?'auto':box?'manual':'full',base.x,base.y,base.nw,base.nh].join(',')
  });
  save(new Blob(['\ufeff'+[fields.join(','),...data].join('\r\n')],{type:'text/csv;charset=utf-8'}),'csv');
 };
@@ -2001,7 +2231,7 @@ function updatePair(i){
  if(!results)return;
  const {data,renderer}=results,entry=data.details[i],t=fmt(rows[i].t,3);
  still=i;const auto=i===data.rep;
- $('pairInfo').textContent=!shape?'首帧 · 仅形态复核':(auto?(data.mode==='none'?'复核帧':'代表帧'):'手动选帧')+' · 采样 '+(i+1)+' · '+t+' s · '+Readout.methods[data.mode]+(results.approx?' · 近似时间':'');
+ $('pairInfo').textContent=!shape?'参考帧 '+fmt(base.refTime,3)+' s · 仅形态复核':(auto?(data.mode==='none'?'复核帧':'代表帧'):'手动选帧')+' · 采样 '+(i+1)+' · '+t+' s · '+Readout.methods[data.mode]+(results.approx?' · 近似时间':'');
  $('restore').hidden=auto;$('rateTable').hidden=!shape;
  $('pairTitle').textContent=shape?'静态双图':'静态双图 · 轮廓复核';
  $('pairSave').lastChild.textContent='双图 PDF';
@@ -2016,14 +2246,14 @@ function updatePair(i){
   target.getContext('2d').drawImage(Panels.grayscale(base.a,base.w,base.h),0,0,target.width,target.height)
  }
  const peak=renderer.maxSpeed(entry);
- $('dirNote').textContent=!shape?'展示首帧供复核。':peak>.0001?'蓝点为起点，箭头越长速度越大。最长箭头 '+fmt(peak,3)+' px/s。':'当前时刻没有可辨的速度箭头。';
+ $('dirNote').textContent=!shape?'展示参考帧供复核。':peak>.0001?'蓝点为起点，箭头越长速度越大。最长箭头 '+fmt(peak,3)+' px/s。':'当前时刻没有可辨的速度箭头。';
  $('axisNote').textContent=!shape?review:entry.axes?'黑色短线表示主缩短轴，'+entry.axes+' 个位置通过方向检查。':'没有可靠的主缩短轴，未绘制短线。';
  $('scale').hidden=!entry.active.length;
  $('ticks').replaceChildren();
  for(let k=0;k<5;k++){const tick=document.createElement('span');tick.textContent=fmt(data.top*k/4,data.top<.1?3:2);$('ticks').append(tick)}
  const info=!entry.active.length?'主缩短率暂不可判定，未着色不能判作静止。':entry.active.length<20?'仅标出通过检查的测点，未补全连续热区。':'颜色仅覆盖可靠测点及同区邻近位置。灰底不能判作静止。';
  $('mapReading').textContent=!shape?'未获得单一主体的有效轨迹，未生成力学热图。请复核选区后重试。':
-   '两图叠加在同一首帧。'+(shape.clipped||results.m.samples[0].outer?'轮廓可能触边。':'D 为主体等效直径。')+info;
+   '两图叠加在 '+fmt(base.refTime,3)+' 秒的参考帧。'+(shape.clipped||results.m.reference.outer?'轮廓可能触边。':'D 为主体等效直径。')+info;
  $('rateSummary').textContent=entry.active.length?'主缩短率中位数 '+fmt(entry.median)+' %/s · '+entry.active.length+'/'+data.points+' 个测点可读':'仅显示有跟踪支持的读数';
  const table=$('regionsTable');table.replaceChildren();
  const add=(name,values,header=false)=>{
@@ -2066,6 +2296,8 @@ function showReport(){
  $('functionResult').classList.toggle('review',!results.sim&&a.caution);
  $('reportBasis').textContent=a.basis+a.windows.map(w=>w.note).join('');
  $('reportNext').textContent=a.guidance;
+ $('refLabel').textContent='参考帧 '+fmt(base.refTime,3)+' 秒';
+ $('refInfo').textContent='抽查 '+m.n+' 个时刻，'+(m.enhanced?m.enhanced+' 个时刻使用局部增强定位。':'采用原始灰度定位。')+(box?.auto?'已自动放大主体。':'')+(shape?'运动用未增强画面计算。':'本次仅复核形态。');
  $('report').hidden=$('pair').hidden=$('jumpLine').hidden=false;
  $('locate').textContent=(data.mode==='none'?'定位复核帧':'定位代表帧')+' '+fmt(rows[i].t,3)+' s';
  $('setStill').hidden=!shape;$('pairJump').hidden=!shape;
@@ -2080,6 +2312,7 @@ $('goReport').onclick=()=>moveTo('report');
 $('goPair').onclick=()=>moveTo('pair');
 $('goChart').onclick=()=>moveTo('traces');
 $('locate').onclick=()=>jump(results.data.rep,false);
+$('refLabel').onclick=()=>{jump(base.refIndex);setView(shape?'regions':'raw')};
 $('pairJump').onclick=()=>jump(still);
 $('setStill').onclick=()=>{pause();updatePair(idx);moveTo('pair')};
 $('restore').onclick=()=>updatePair(results.data.rep);
