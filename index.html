@@ -1,0 +1,1037 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pcYZI8GfXgVeVgFWieZ108UFGzK6EjZEKCd2pqhHUg8=' 'sha256-wRsn4c0zbLoMX4It550YTmV1hYY5E7CVxMt+GAwrKBo=' 'sha256-DM0gNPJvUx/8SL0eTuL6+7csvKAk60phw58dBu2qVFY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f5f6f8">
+<meta name="description" content="在这台设备上分析明场录像，查看心脏类器官八区的运动和缩短量。视频和结果均在本机处理。">
+<title>CardioLab · 心脏类器官运动分析</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSI+PGcgc3Ryb2tlPSIjZGY2NTRmIiBzdHJva2Utd2lkdGg9IjIuMiI+PGVsbGlwc2UgY3g9IjIwIiBjeT0iMjAiIHJ4PSI3IiByeT0iMTciIHRyYW5zZm9ybT0icm90YXRlKDM1IDIwIDIwKSIvPjxlbGxpcHNlIGN4PSIyMCIgY3k9IjIwIiByeD0iNyIgcnk9IjE3IiB0cmFuc2Zvcm09InJvdGF0ZSg5NSAyMCAyMCkiLz48ZWxsaXBzZSBjeD0iMjAiIGN5PSIyMCIgcng9IjciIHJ5PSIxNyIgdHJhbnNmb3JtPSJyb3RhdGUoMTU1IDIwIDIwKSIvPjwvZz48Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIzLjMiIGZpbGw9IiNkNDUwM2QiLz48L3N2Zz4K"><style>:root{--paper:#f6f6f4;--ink:#202832;--sub:#59646f;--rule:#dfe2e4;--accent:#c54a34;--teal:#146c65;--soft:#edf5f2;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}h1,h2,h3,strong,p{margin:0}h1{font-size:clamp(1.6rem,2.5vw,2rem);line-height:1.3;letter-spacing:-.03em;font-weight:670}h2{font-size:1.22rem;letter-spacing:-.02em}h3{font-size:1rem}p{color:var(--sub)}button,.pick{display:inline-flex;align-items:center;justify-content:center;gap:8px;color:inherit;cursor:pointer;line-height:1.4;font-family:inherit;font-size:.925rem;font-weight:550;background:none;border:0;padding:9px 12px;border-radius:9px;transition:background .15s;touch-action:manipulation}
+button:not(:disabled):hover,.pick:hover{background:#ebeeef}button:disabled{cursor:default;color:#979fa6}button:focus-visible,.pick:focus-within,input:focus-visible{outline:3px solid #4e94be;outline-offset:3px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;flex:none}
+.wrap{width:min(1156px,calc(100% - 7.6vw));margin:auto}
+header{background:white;border-bottom:1px solid var(--rule)}
+.head,.logo,.right,.intro,.split,.topline,.transport,.viewmodes,.setting,.actions,.privacy,footer{display:flex;align-items:center}
+.head{min-height:72px;gap:18px}.logo{gap:9px;letter-spacing:-1.1px;font:700 1.65rem/1.1 -apple-system,BlinkMacSystemFont,"Avenir Next",sans-serif}.version{border-left:1px solid #d4d7d8;padding-left:18px;font-size:.9rem;color:var(--sub)}
+.right{margin-left:auto;gap:12px}.right button{padding:9px 10px;color:#48535e}.right #device{color:var(--teal);font-weight:570;background:var(--soft);border-radius:30px;font-size:.88rem;padding:7px 13px}.right #device.cpu{background:#f0f1f3;color:#4b565e}.right #device svg{width:17px}
+.intro,.split,.setting,footer{justify-content:space-between;gap:10px}
+.intro{padding:32px 0 24px}.intro p{margin-top:7px}#clear{border:1px solid var(--rule);background:#fff;flex:none}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(352px,1fr);gap:22px;align-items:start}
+section{border:1px solid var(--rule);background:#fff;border-radius:18px;box-shadow:0 3px 9px #13213503;min-width:0}
+.viewer{padding:0 19px 14px;overflow:hidden}.topline{min-height:60px;gap:12px;font-size:.94rem}.topline button{font-size:.88rem;padding:7px 5px;gap:6px;white-space:nowrap}.topline svg{width:17px}
+.tag{border-radius:6px;background:#fff0e9;color:#a7432e;padding:3px 9px;font-size:.82rem;font-weight:620;white-space:nowrap}.tag.actual{color:var(--teal);background:var(--soft)}
+#label{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600;margin-right:auto}
+.stage{position:relative;background:#26323b;color:white;aspect-ratio:1.55;overflow:hidden;border-radius:11px;isolation:isolate;display:flex;justify-content:center;align-items:center}
+#view{width:100%;height:100%;display:block;position:relative;z-index:1}
+#video{position:absolute;bottom:0;left:0;width:4px;height:4px;pointer-events:none;z-index:0}
+.stamp,.tip{position:absolute;z-index:2;pointer-events:none;bottom:13px;left:14px;background:#161f2cc9;color:#f5f8f9;padding:4px 9px;border-radius:6px;font-size:.8rem}.tip{top:12px;bottom:auto;left:50%;transform:translateX(-50%);white-space:nowrap}
+.transport{gap:13px;padding:11px 0}.transport button{border-radius:50%;width:34px;height:34px;padding:5px;color:white;background:#25313d}.transport button:not(:disabled):hover{background:#465469}.transport span{font:.84rem var(--mono);white-space:nowrap}#end{color:var(--sub)}#seek{flex:1;min-width:40px;height:20px;accent-color:var(--accent);cursor:pointer}
+.viewmodes,#interval{padding:4px;gap:3px;background:#f1f3f4;border-radius:10px;display:flex}.viewmodes button,#interval button{flex:1;padding:8px 5px;white-space:nowrap;font-size:.9rem;color:#515e69}.viewmodes button:disabled{color:#818990}.viewmodes button[aria-pressed=true],#interval button[aria-pressed=true]{background:white;color:#1f2933;font-weight:650;box-shadow:0 1px 4px #1724331c;border-radius:7px}
+.legend{font-size:.875rem;text-align:center;margin-top:10px;min-height:22px}
+.setup,.summary,#traces{padding:24px 26px}
+#drop{margin:18px 0 20px;text-align:center;display:flex;align-items:center;flex-direction:column;padding:28px 14px 25px;border:1.5px dashed #c3cbd0;border-radius:13px;background:#fafbfb}
+#drop.drag{border-color:var(--accent);background:#fff2ec}
+.fileicon{background:#ffebe4;color:var(--accent);width:51px;height:51px;display:grid;place-items:center;border-radius:15px;margin-bottom:14px}.fileicon svg{width:29px;height:29px;stroke-width:1.65}
+#filetitle{font-size:1.03rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#filehint{font-size:.88rem;margin-top:4px}#file{position:absolute;opacity:0;width:1px;height:1px}
+.primary,.run{font-size:1rem;min-height:45px;border:1px solid transparent}
+.pick{margin-top:21px;min-width:185px;padding:11px 24px;position:relative}
+.primary,.run.filled{background:var(--accent);color:#fff}.pick:hover,button.primary:not(:disabled):hover,.run.filled:not(:disabled):hover{background:#b4412c}
+.setting{margin-bottom:20px;font-weight:550}.setting>span{font-size:.94rem}#interval{width:min(61%,198px)}#interval button{padding:6px 4px;font-size:.875rem}
+.run{width:100%;border:1px solid #cfd4d8}.quiet{width:100%;margin-top:7px;color:var(--sub);font-size:.875rem}
+.privacy{margin-top:15px;gap:14px;background:#e9efed;border-radius:14px;align-items:flex-start;padding:18px 22px;color:#244741}
+.privacy svg{margin-top:2px}.privacy p{font-size:.89rem;color:#455d59;margin-top:4px;line-height:1.65}.privacy strong{font-size:.95rem}
+.problem{font-size:.94rem;padding:12px 15px;border-radius:9px;background:#fff3e6;color:#8d401c;margin:12px 0}
+#running progress{width:100%;height:12px;accent-color:var(--teal)}#stop{display:block;margin:8px auto 0}#pct{font:600 .9rem var(--mono)}
+#quality,#reading,#traces p{font-size:.9rem;margin:12px 0}#quality{margin:6px 0 15px}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}.metric{padding:12px 14px;background:#f5f6f7;border-radius:10px;min-width:0}.metric span,.unit{font-size:.84rem;color:#5c6670}.metric strong{display:block;font:600 1.45rem/1.45 var(--mono);letter-spacing:-.04em}
+#bars{display:flex;align-items:stretch;justify-content:space-between;height:113px;padding-top:8px;gap:4px}
+#bars div{flex:1;min-width:0;text-align:center;font:.8rem/1.5 var(--mono);display:flex;flex-direction:column;justify-content:flex-end}#bars i{display:block;width:70%;margin:3px auto 5px;border-radius:3px 3px 0 0}
+.actions{gap:8px;flex-wrap:wrap}.actions button{flex:1;font-size:.9rem;padding:9px 7px;border:1px solid var(--rule);white-space:nowrap;min-height:42px}
+#traces{margin-top:22px}#series{display:flex;gap:5px;flex-wrap:wrap;margin:16px 0}#series button{font-size:.88rem;padding:5px 12px;border:1px solid var(--rule)}#series button[aria-pressed=true]{background:#edf0f1;border-color:#9dabb5}#series i{height:9px;width:9px;border-radius:10px}#chart{width:100%;height:265px;cursor:crosshair}
+footer{border-top:1px solid var(--rule);margin:28px 0 24px;padding-top:17px;color:#626d77;font-size:.84rem}
+dialog{background:#fff;max-width:min(580px,92vw);color:var(--ink);padding:24px 26px;border:none;border-radius:16px;max-height:83vh}dialog::backdrop{background:#121d2b6b}dialog h3{margin:20px 0 7px}dialog p{margin-bottom:8px;font-size:.95rem}
+@media(max-width:950px){.wrap{width:94%}.layout{gap:15px;grid-template-columns:minmax(0,1.3fr) minmax(310px,1fr)}.setup,.summary,#traces{padding:19px}.stage{aspect-ratio:1.08}.viewer{padding:0 13px 14px}.viewmodes button{font-size:.85rem}.privacy{padding:14px}.actions{gap:5px}#bars{gap:4px}}
+@media(max-width:750px){.wrap{width:min(94%,600px)}.layout{display:flex;flex-direction:column;align-items:stretch;gap:14px}.head{min-height:59px;gap:10px}.logo{font-size:1.38rem;gap:5px}.logo img{width:31px;height:31px}.version,#methods span{display:none}.right{gap:4px}.right #device{font-size:.81rem;padding:6px 10px}.right button{padding:7px 5px}.intro{padding:21px 1px 16px;align-items:flex-start;flex-wrap:wrap}.intro p{font-size:.9rem;margin-top:4px}.intro h1{font-size:1.45rem}.stage{aspect-ratio:1.36;max-height:48vh}.viewer{padding:0 11px 11px}.topline{min-height:49px;gap:7px}.legend{font-size:.81rem;margin-top:6px}.transport{gap:8px;padding:8px 0}.viewmodes button{font-size:.81rem}.setup,.summary,#traces{padding:16px}.setup h2,.fileicon{display:none}#drop{padding:12px;margin:0 0 14px;gap:0}#filetitle{font-size:.96rem}#filehint{font-size:.85rem}.pick{width:100%;margin-top:12px;min-height:42px;padding:9px}.setting{margin:0 0 13px}.intro #clear{font-size:.81rem;padding:6px 8px}.privacy{margin-top:12px}footer{display:grid;gap:5px}.stamp{font-size:.75rem;left:7px;bottom:7px}.split{flex-wrap:wrap}#traces{margin-top:15px}#series button{padding:6px 9px}#chart{height:230px}dialog{padding:19px}.setup.inprogress #drop,.setup.inprogress .setting,.setup.inprogress .run{display:none}}
+@media(max-width:390px){.transport span{font-size:.76rem}.viewmodes button{font-size:.78rem}.layout{gap:12px}.stage{aspect-ratio:1.2}.right #device{padding:7px}#label{font-size:.84rem}.setup,.summary,#traces{padding:13px}.tag{padding:3px 6px}#bars div{font-size:.75rem}}
+
+@media(max-width:450px){#bars div{font:.76rem/1.4 var(--mono)}#quality{font-size:.83rem}.topline button{font-size:.85rem}.topline svg{width:16px}.intro{gap:7px}.stamp{font-size:.75rem}}
+@media(max-width:360px){#bars div{font:.7rem/1.4 var(--mono)}.viewmodes button{font-size:.75rem;padding:6px 3px}.metric{padding:10px 8px}.metric strong{font-size:1.21rem}.metric span{font-size:.77rem}}
+
+@media(max-width:450px){.viewmodes{padding:3px;gap:1px}.viewmodes button{padding:8px 1px;font-size:.80rem}.viewmodes button:first-child{flex:.72}.viewmodes button:last-child{flex:.9}}
+@media(max-width:360px){.viewmodes button{font-size:.75rem}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 .5c0 2-3 2.3-3 4.5m0 3h.01"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+<symbol id="chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3m6-3v3m4 4h3m-3 6h3M9 19v3m6-3v3M2 9h3m-3 6h3"/></symbol>
+<symbol id="film" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m10 9 5 3-5 3z"/></symbol>
+<symbol id="clip" viewBox="0 0 24 24"><path d="M5 2v16a1 1 0 0 0 1 1h16M2 5h16a1 1 0 0 1 1 1v16"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="wave" viewBox="0 0 24 24"><path d="M1 12h5l3-8 4.5 16 3.3-12 2.3 4H23"/></symbol>
+<symbol id="triangle" viewBox="0 0 24 24"><path d="M7 5v14l12-7Z" fill="currentColor"/></symbol>
+<symbol id="pauseIcon" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14" stroke-width="3.5"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+</svg>
+<header><div class="wrap head">
+ <div class="logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSI+PGcgc3Ryb2tlPSIjZGY2NTRmIiBzdHJva2Utd2lkdGg9IjIuMiI+PGVsbGlwc2UgY3g9IjIwIiBjeT0iMjAiIHJ4PSI3IiByeT0iMTciIHRyYW5zZm9ybT0icm90YXRlKDM1IDIwIDIwKSIvPjxlbGxpcHNlIGN4PSIyMCIgY3k9IjIwIiByeD0iNyIgcnk9IjE3IiB0cmFuc2Zvcm09InJvdGF0ZSg5NSAyMCAyMCkiLz48ZWxsaXBzZSBjeD0iMjAiIGN5PSIyMCIgcng9IjciIHJ5PSIxNyIgdHJhbnNmb3JtPSJyb3RhdGUoMTU1IDIwIDIwKSIvPjwvZz48Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIzLjMiIGZpbGw9IiNkNDUwM2QiLz48L3N2Zz4K" width="36" height="36" alt="">CardioLab</div>
+ <span class="version">浏览器试用版</span>
+ <div class="right"><button id="device" title="查看本机计算校验"><svg><use href="#chip"/></svg><span id="mode">检测设备</span></button>
+ <button id="methods" aria-label="分析说明"><svg><use href="#help"/></svg><span>分析说明</span></button></div>
+</div></header>
+<main class="wrap">
+ <div class="intro"><div><h1>心脏类器官运动分析</h1><p>用明场录像比较整体形变与八个区域的机械活动。</p></div>
+ <button id="clear" hidden>清除本次数据</button></div>
+ <div class="layout">
+  <section class="viewer">
+   <div class="topline"><div class="tag" id="kind">模拟样本</div><span id="label">明场视野</span><button id="crop"><svg><use href="#clip"/></svg>框选主体</button><button id="resetCrop" hidden>全视野</button></div>
+   <div class="stage" id="stage">
+    <canvas id="view" width="840" height="640" aria-label="明场与八区运动预览"></canvas>
+    <span class="stamp" id="stamp">模拟纹理 · 非实验数据</span>
+    <span class="tip" id="tip" hidden>拖动框选，保留一圈背景</span>
+    <video id="video" aria-hidden="true" muted playsinline webkit-playsinline x5-playsinline preload="auto" disablepictureinpicture></video>
+   </div>
+   <div class="transport"><button id="play" title="播放" aria-label="播放"><svg><use id="playIcon" href="#triangle"/></svg></button><span id="clock">0.00 s</span><input type="range" id="seek" aria-label="选择回放时刻" min="0" max="95" value="0"><span id="end">5.94 s</span></div>
+   <div class="viewmodes" role="group" aria-label="查看方式">
+    <button data-view="raw">明场</button><button data-view="regions" aria-pressed="true">八区分布</button><button data-view="motion" disabled>位移方向</button><button data-view="field" disabled>局部形变</button><button data-view="space" disabled>三维图</button>
+   </div>
+   <p id="key" class="legend">以主体中心划分八区，从画面右侧顺时针编号。</p>
+  </section>
+  <aside>
+   <section class="setup" id="setup">
+    <h2>载入录像</h2>
+    <div id="drop">
+     <div class="fileicon"><svg><use href="#film"/></svg></div>
+     <strong id="filetitle">将明场录像拖到这里</strong>
+     <p id="filehint">推荐 MP4 格式，一次分析一个主体</p>
+     <label class="primary pick" for="file"><svg><use href="#plus"/></svg><span id="choose">选择本机录像</span><input type="file" accept="video/*,.mp4,.m4v,.mov,.webm,.avi" id="file"></label>
+    </div>
+    <div id="problem" class="problem" role="alert" hidden></div>
+    <div class="setting"><span>分析区间</span><div id="interval"><button data-s="6" aria-pressed="true">前 6 秒</button><button data-s="15">前 15 秒</button></div></div>
+    <button class="run" id="run"><svg><use href="#wave"/></svg><span id="startLabel">试跑模拟样本</span></button>
+    <button id="back" class="quiet" hidden>切回模拟样本</button>
+    <div id="running" hidden aria-live="polite"><div class="split"><strong id="phase">提取区域轨迹</strong><b id="pct"></b></div><progress id="bar" max="100" value="0"></progress><button id="stop">取消分析</button></div>
+   </section>
+   <section class="summary" id="summary" hidden>
+    <div class="split"><h2>分析结果</h2><span class="tag" id="resultKind"></span></div>
+    <p id="quality"></p>
+    <div class="metrics" id="metrics"></div>
+    <div class="split"><h3>八区缩短幅度</h3><span class="unit">百分点</span></div>
+    <div id="bars"></div>
+    <p id="reading"></p>
+    <div class="actions"><button class="primary" id="csv">导出 CSV</button><button id="png">保存图像</button><button id="again">重新分析</button></div>
+   </section>
+   <div class="privacy"><svg><use href="#lock"/></svg><div><strong>仅在你的设备上运行</strong><p>录像和结果不上传。关闭页面后不保留记录，需要留存时请先导出。</p></div></div>
+  </aside>
+ </div>
+ <section id="traces" hidden>
+  <div class="split"><h2>八区缩短量随时间的变化</h2><span id="timeInfo" class="unit"></span></div>
+  <div id="series"></div>
+  <canvas id="chart" width="1280" height="320" aria-label="八区及整体缩短量，纵轴单位为百分点，横轴为时间（秒）"></canvas>
+  <p>正值表示相对参考帧缩短，负值表示伸长。空缺处为跟踪支持不足，点击曲线区域可定位回放。</p>
+ </section>
+ <footer><span>CardioLab · 科研试用</span><span>仅描述明场中的面内运动，不能据此判断组织存活或收缩力。</span></footer>
+</main>
+<dialog id="info">
+ <div class="split"><h2>分析说明</h2><button id="dismiss" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+ <h3>本机计算</h3><p id="testInfo"></p>
+ <h3>怎样选择录像</h3><p>选一个轮廓清楚、背景较亮的主体。多个组织同框时，先点「框选主体」再拖动。手机上如无法选择或解码文件，可在系统浏览器打开，试用 H.264 编码的 MP4 文件。</p>
+ <h3>运动怎样测量</h3><p>对首帧作灰度分割，固定八个 45° 分区，每区选取至多 30 个纹理点。以双向光流追踪，保留局部相关不低于 0.80、往返偏差不超过 0.35 个分析像素的点。整体和分区分别作加权仿射拟合，缩短量为 100 × (1 − 两个主伸长比的均值)。刚体平移和旋转不会产生理论缩短量。</p>
+ <p>每区至少需要 6 个有效点并通过空间覆盖与形变检查。区域覆盖需达到 80%，整体与至少三区的共同可读时刻也需达到 80% 且不少于 20 个。幅度取共同时间点去线性趋势后的第 95 与第 5 百分位之差。局部取各区幅度中位数，变异系数为样本标准差除以均值，协调性取区域间相关系数中位数。</p>
+ <h3>结果范围</h3><p>试用版按浏览器解码时刻取样，最长分析开头 15 秒。图像长边最多 448 像素。方向箭头表示扣除刚体运动后的面内位移。形变色图与三维图采用同区相邻点距的缩短中位数。三维图的高度编码缩短量，空间定位限于原始成像平面。这里不运行完整版 CS-4DGS 训练、SURD 预测或培养结局判定。</p>
+</dialog>
+<noscript>请启用浏览器脚本以在本机分析录像。</noscript>
+<script>'use strict';
+const Mechanics=(()=>{
+ const PI=Math.PI, clamp=(x,l,h)=>Math.max(l,Math.min(h,x)), mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+ const quant=(a,q=.5)=>{const b=a.slice().sort((x,y)=>x-y),i=(b.length-1)*q,j=Math.floor(i);return b[j]+(b[Math.ceil(i)]-b[j])*(i-j)};
+ const sector=(x,y)=>Math.floor(((Math.atan2(y,x)+2*PI)%(2*PI))*4/PI);
+ // A deterministic textured phantom, generated wholly on-device.
+ function generate(n){
+  const a=new Uint8ClampedArray(n*n);let r=9413;
+  const rand=()=>((r=Math.imul(r,1664525)+1013904223>>>0)/4294967296);
+  const grids=[5,13,27,60,121,239].map(k=>[k,Float32Array.from({length:(k+2)**2},()=>rand()-.5)]);
+  function noise(m,x,y){
+   let [s,t]=grids[m];x*=s;y*=s;
+   let i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,z=j*(s+2)+i;
+   f*=f*(3-2*f);g*=g*(3-2*g);
+   return (1-g)*((1-f)*t[z]+f*t[z+1])+g*((1-f)*t[z+s+2]+f*t[z+s+3]);
+  }
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+   const u=i/n,v=j/n,x=u-.5,y=v-.5,b=Math.atan2(y,x);
+   const d=Math.hypot(x,y*1.048)/(.393+.023*Math.sin(3*b-.25)+.017*Math.cos(5*b)+.009*Math.sin(8*b)+.021*noise(2,u,v)+.007*noise(3,u,v));
+   const fog=12*noise(0,u,v)+6*noise(1,u,v)+3*(rand()-.5);
+   let intensity=201+fog-26*Math.exp(-((d-1.035)**2)*640)+32*Math.exp(-((d-1.012)**2)*1200);
+   if(d<1){
+    const texture=65*noise(1,u,v)+54*noise(2,u,v)+76*noise(3,u,v)+73*noise(4,u,v)+46*noise(5,u,v);
+    intensity=38+fog+24*noise(0,u,v)+74*d*d+texture*(.47+.73*d)+16*(x-y)-53*Math.exp(-((d-.986)**2)*2800)+31*Math.exp(-((d-.936)**2)*1100);
+   }
+   a[j*n+i]=intensity;
+  }
+  return new Uint8Array(a.buffer)
+ }
+ function sample(a,w,h,x,y){
+  x=clamp(x,0,w-1.001);y=clamp(y,0,h-1.001);const i=x|0,j=y|0,t=j*w+i,f=x-i,g=y-j;
+  return (1-g)*((1-f)*a[t]+f*a[t+1])+g*((1-f)*a[t+w]+f*a[t+w+1])
+ }
+ function deform(a,n,s,asym=0,tx=0,ty=0){
+  const out=new Uint8Array(a.length),c=n/2;
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+   const x=i-c-tx,y=j-c-ty,q=1/(1-s-asym*(x+.38*y)/n);
+   out[j*n+i]=Math.round(sample(a,n,n,c+x*q,c+y*q))
+  }
+  return out
+ }
+ function segment(a,w,h){
+  const n=w*h,gray=new Uint8Array(n),hist=new Uint32Array(256),border=[];
+  let tot=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const k=y*w+x,v=(x&&y&&x<w-1&&y<h-1)?Math.round((4*a[k]+2*(a[k-1]+a[k+1]+a[k-w]+a[k+w])+a[k-w-1]+a[k-w+1]+a[k+w-1]+a[k+w+1])/16):a[k];
+   tot+=v;hist[v]++;gray[k]=v;
+   if(x*y===0||x===w-1||y===h-1)border.push(v);
+  }
+  let weight=0,s=0,threshold=-1,max=0;
+  for(let i=0;i<256;i++){
+   weight+=hist[i];s+=i*hist[i];if(!weight||weight===n)continue;
+   const score=(s*n-tot*weight)**2/(weight*(n-weight));
+   if(score>max){max=score;threshold=i}
+  }
+  if(max<9*n*n||threshold<0)throw Error('画面对比度不足，试试更清晰的明场片段。');
+  if(quant(border)<threshold+5)throw Error('未能分离背景，请在单个主体周围留出一圈浅色背景。');
+  const visit=new Int32Array(n),queue=new Int32Array(n);
+  function flood(start,mark,background){
+   let head=0,tail=1;queue[0]=start;visit[start]=mark;
+   while(head<tail){
+    const k=queue[head++],x=k%w;
+    for(const j of [x?k-1:-1,x<w-1?k+1:-1,k-w,k+w]){
+     if(j<0||j>=n||visit[j]!==0||(!background&&gray[j]>threshold))continue;
+     visit[j]=mark;queue[tail++]=j;
+    }
+   }
+   return tail
+  }
+  let cnt=0,main=0,size=0,next=0;
+  for(let i=0;i<n;i++)if(gray[i]<=threshold&&!visit[i]){
+   const num=flood(i,++cnt,false);
+   if(num>size){next=size;size=num;main=cnt}else if(num>next)next=num;
+  }
+  if(size<.04*n)throw Error('主体占画面太小，请框选单个类器官后再分析。');
+  if(next>.15*size)throw Error('检测到多个团块，请框选其中一个主体。');
+  for(let k=0;k<n;k++)visit[k]=visit[k]===main?2:0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const i=y*w+x;if((!x||!y||x===w-1||y===h-1)&&!visit[i])flood(i,1,true)
+  }
+  const mask=new Uint8Array(n),edge=[];let area=0,cx=0,cy=0,clipped=false;
+  for(let k=0;k<n;k++)if(visit[k]!==1){
+   const x=k%w,y=k/w|0;mask[k]=1;cx+=x;cy+=y;area++;
+   if(!x||!y||x===w-1||y===h-1)clipped=true;
+   if(visit[k-1]===1||visit[k+1]===1||visit[k-w]===1||visit[k+w]===1)edge.push(k)
+  }
+  cx/=area;cy/=area;
+  if(!mask[Math.round(cy)*w+Math.round(cx)])throw Error('主体中心落在轮廓外，请重新框选。');
+  const groups=Array.from({length:8},()=>[]),pts=[];
+  for(let y=6;y<h-6;y+=2)for(let x=6;x<w-6;x+=2){
+   const i=y*w+x;if(!mask[i]||!mask[i-4]||!mask[i+4]||!mask[i-4*w]||!mask[i+4*w])continue;
+   let A=0,B=0,C=0;
+   for(let j=-2;j<=2;j++)for(let t=-2;t<=2;t++){
+    const z=i+j*w+t,u=gray[z+1]-gray[z-1],v=gray[z+w]-gray[z-w];
+    A+=u*u;B+=u*v;C+=v*v;
+   }
+   const e=(A+C-Math.hypot(A-C,2*B))/2;
+   if(e<75)continue;
+   const k=sector(x-cx,y-cy);
+   groups[k].push({x,y,k,quality:e**.25,score:e**.25,d:Infinity})
+  }
+  for(const group of groups)for(let round=0;round<30;round++){
+   let best;for(const p of group)if(p.score>0&&(!best||p.score>best.score))best=p;
+   if(!best)break;
+   pts.push({x:best.x,y:best.y,k:best.k});
+   for(const p of group){p.d=Math.min(p.d,(p.x-best.x)**2+(p.y-best.y)**2);p.score=p.d>=10?p.quality*p.d:0}
+  }
+  if(pts.length<8)throw Error('内部纹理不足，无法稳定跟踪组织。请换一个更清晰的视野。');
+  return {cx,cy,mask,edge,area,pts,clipped,w,h};
+ }
+ // Pyramidal, brightness-compensated Lucas–Kanade, in both directions.
+ function pyramid(a,w,h){
+  const levels=[{a,w,h}];
+  for(let i=1;i<=2;i++){
+   const b=new Float32Array(w*h/4);
+   for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){const k=y*w+x;b[(y*w/2+x)/2]=(a[k]+a[k+1]+a[k+w]+a[k+w+1])*.25}
+   w/=2;h/=2;a=b;levels.push({a,w,h})
+  }
+  return levels
+ }
+ function cpu(base,w,h,points){
+  const ref=pyramid(base,w,h);
+  const a=new Float64Array(81),dxs=new Float64Array(81),dys=new Float64Array(81);
+  function lk(A,B,x,y){
+   let u=0,v=0;
+   for(let l=2;l>=0;l--){
+    const {a:im,w:W,h:H}=A[l],b=B[l].a,r=(x+.5)/(1<<l)-.5,s=(y+.5)/(1<<l)-.5;
+    u*=2;v*=2;
+    if(l&&(r<5||s<5||r>=W-5||s>=H-5))continue;
+    let xx=0,xy=0,yy=0,sx=0,sy=0,k=0;
+    for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++,k++){
+     const f=r+i,g=s+j,dx=(sample(im,W,H,f+1,g)-sample(im,W,H,f-1,g))*.5,dy=(sample(im,W,H,f,g+1)-sample(im,W,H,f,g-1))*.5;
+     dxs[k]=dx;dys[k]=dy;a[k]=sample(im,W,H,f,g);
+     sx+=dx;sy+=dy;xx+=dx*dx;xy+=dx*dy;yy+=dy*dy;
+    }
+    xx-=sx*sx/81;yy-=sy*sy/81;xy-=sx*sy/81;
+    const det=xx*yy-xy*xy;
+    if(det<.0001)continue;
+    for(let it=0;it<8;it++){
+     let ex=0,ey=0,e=0;k=0;
+     for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++,k++){
+      const t=a[k]-sample(b,W,H,r+i+u,s+j+v);
+      ex+=t*dxs[k];ey+=t*dys[k];e+=t;
+     }
+     ex-=e*sx/81;ey-=e*sy/81;
+     const du=clamp((yy*ex-xy*ey)/det,-2,2),dv=clamp((xx*ey-xy*ex)/det,-2,2);
+     u+=du;v+=dv;if(du*du+dv*dv<.0001)break;
+    }
+   }
+   return [x+u,y+v]
+  }
+  return frame=>{
+   const obs=pyramid(frame,w,h);
+   return points.map(({x,y})=>{
+    const [u,v]=lk(ref,obs,x,y);
+    if(u<4||v<4||u>=w-4||v>=h-4)return null;
+    const [x1,y1]=lk(obs,ref,u,v),fb=Math.hypot(x1-x,y1-y);
+    if(fb>.35)return null;
+    let A=0,B=0,S=0,T=0,C=0;
+    for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++){
+     const aa=base[(y+j)*w+x+i],bb=sample(frame,w,h,u+i,v+j);
+     A+=aa;B+=bb;S+=aa*aa;T+=bb*bb;C+=aa*bb
+    }
+    const corr=(C-A*B/81)/Math.sqrt(Math.max(1e-12,(S-A*A/81)*(T-B*B/81)));
+    return corr>=.8?[u,v,Math.max(.05,clamp(5*(corr-.8),0,1)*Math.exp(-((fb/.35)**2)))]:null;
+   })
+  }
+ }
+ // Weighted affine strain and rigid-invariant shortening, in native pixel units.
+ function metrics(points,tracks,kx,ky){
+  const p=points.map(({x,y,k},i)=>[x*kx,y*ky,k,tracks[i]?.[0]*kx,tracks[i]?.[1]*ky,tracks[i]?.[2]||0]);
+  const ok=p.filter(a=>a[5]>0&&Number.isFinite(a[3]+a[4]));
+  function fit(part){
+   const use=part.filter(a=>a[5]>0&&Number.isFinite(a[3]+a[4]));
+   if(use.length<6)return null;
+   let w=0,w2=0,x=0,y=0,u=0,v=0,xx=0,xy=0,yy=0,xu=0,yu=0,xv=0,yv=0;
+   for(const a of use){let b=a[5];w+=b;w2+=b*b;x+=a[0]*b;y+=a[1]*b;u+=a[3]*b;v+=a[4]*b}
+   if(w*w/w2<5.999999)return null;
+   x/=w;y/=w;u/=w;v/=w;
+   for(const a of use){
+    const X=a[0]-x,Y=a[1]-y,U=a[3]-u,V=a[4]-v,t=a[5]/w;
+    xx+=t*X*X;xy+=t*X*Y;yy+=t*Y*Y;
+    xu+=t*X*U;yu+=t*Y*U;xv+=t*X*V;yv+=t*Y*V;
+   }
+   const det=xx*yy-xy*xy;
+   if((xx+yy-Math.hypot(xx-yy,2*xy))/2<16)return null;
+   const ox=mean(part.map(a=>a[0])),oy=mean(part.map(a=>a[1]));
+   const det0=mean(part.map(a=>(a[0]-ox)**2))*mean(part.map(a=>(a[1]-oy)**2))-mean(part.map(a=>(a[0]-ox)*(a[1]-oy)))**2;
+   if(det0<=0||det<.0225*det0)return null;
+   const a=(yy*xu-xy*yu)/det,b=(xx*yu-xy*xu)/det,c=(yy*xv-xy*yv)/det,d=(xx*yv-xy*xv)/det;
+   const s=Math.hypot(a+d,b-c),g=Math.hypot(a-d,b+c);
+   if(a*d-b*c<=0||s-g<=1||s+g>=3)return null;
+   return 100*(1-s/2)
+  }
+  const all=fit(p),v=[],vec=[],counts=[];
+  const x=mean(ok.map(a=>a[0])),y=mean(ok.map(a=>a[1])),u=mean(ok.map(a=>a[3])),z=mean(ok.map(a=>a[4]));
+  let dot=0,cross=0;
+  for(const a of ok){dot+=(a[0]-x)*(a[3]-u)+(a[1]-y)*(a[4]-z);cross+=(a[0]-x)*(a[4]-z)-(a[1]-y)*(a[3]-u)}
+  const r=Math.atan2(cross,dot),c=Math.cos(r),s=Math.sin(r);
+  const residual=a=>[(c*(a[3]-u)+s*(a[4]-z)-(a[0]-x))/kx,(-s*(a[3]-u)+c*(a[4]-z)-(a[1]-y))/ky];
+  for(let k=0;k<8;k++){
+   const part=p.filter(a=>a[2]===k),use=ok.filter(a=>a[2]===k),m=fit(part);v.push(m);counts.push(use.length);
+   if(m===null){vec.push(null);continue}
+   const b=use.map(residual);
+   vec.push([mean(part.map(a=>a[0]))/kx,mean(part.map(a=>a[1]))/ky,quant(b.map(a=>a[0])),quant(b.map(a=>a[1]))]);
+  }
+  return {all,v,vec,counts,n:ok.length,tracks,pose:[x,y,u,z,c,s]}
+ }
+ function compare(rows){
+  const n=rows.length,keep=[],coverage=[],amps=Array(8).fill(null);
+  for(let k=0;k<8;k++){
+   let cnt=rows.filter(r=>Number.isFinite(r.v[k])).length;coverage.push(cnt);
+   if(cnt>=Math.max(20,.8*n))keep.push(k)
+  }
+  const valid=keep.length<3?[]:rows.filter(r=>Number.isFinite(r.all)&&keep.every(k=>Number.isFinite(r.v[k])));
+  const out={n:valid.length,total:n,usable:keep.length,coverage,amps,global:null,local:null,cv:null,rho:null};
+  if(valid.length<Math.max(20,.8*n))return out;
+  const T=valid.map(a=>a.t),center=mean(T),dt=T.map(t=>t-center),dot=(x,y)=>x.reduce((v,t,i)=>v+t*y[i],0);
+  const curves=keep.concat([-1]).map(k=>{
+   const y=valid.map(a=>k<0?a.all:a.v[k]),b=mean(y),m=dot(y,dt)/Math.max(1e-12,dot(dt,dt));
+   const z=y.map((a,i)=>a-b-dt[i]*m),amp=quant(z,.95)-quant(z,.05);
+   if(k===-1)out.global=amp;else amps[k]=amp;
+   return z
+  });
+  curves.pop();
+  const a=amps.filter(Number.isFinite),avg=mean(a);out.local=quant(a);
+  if(avg>1e-8)out.cv=Math.sqrt(a.reduce((sum,x)=>sum+(x-avg)**2,0)/(a.length-1))/avg;
+  const pairs=[];for(let i=0;i<curves.length;i++)for(let j=0;j<i;j++){
+   if(amps[keep[i]]<=1e-8||amps[keep[j]]<=1e-8)continue;
+   const a=curves[i],b=curves[j],norm=Math.sqrt(dot(a,a)*dot(b,b));if(norm>1e-12)pairs.push(clamp(dot(a,b)/norm,-1,1));
+  }
+  if(pairs.length>=3)out.rho=quant(pairs);
+  return out
+ }
+ return {generate,deform,segment,cpu,metrics,compare,sector,quant}
+})();
+if(typeof module!=='undefined')module.exports=Mechanics;
+</script><script>'use strict';
+// Each output pixel corresponds to one feature. Features run in parallel on the device.
+const Acceleration=(()=>{
+ const vertex=`#version 300 es
+ void main(){
+  float x=(gl_VertexID==1)?3.0:-1.0;
+  float y=(gl_VertexID==2)?3.0:-1.0;
+  gl_Position=vec4(x,y,0.0,1.0);
+ }`;
+ const fragment=`#version 300 es
+ precision highp float;
+ precision highp int;
+ precision highp sampler2D;
+ uniform sampler2D reference;
+ uniform sampler2D movie;
+ uniform sampler2D corners;
+ uniform vec2 size;
+ out vec4 result;
+ float px(sampler2D im,vec2 p,vec2 inv,int l){
+  return textureLod(im,(p+.5)*inv,float(l)).r*255.0;
+ }
+ vec2 lk(sampler2D A,sampler2D B,vec2 point){
+  vec2 d=vec2(0.);
+  for(int l=2;l>=0;l--){
+   vec2 dims=size/float(1<<l);
+   vec2 inv=1./dims;
+   vec2 p=(point+.5)/float(1<<l)-.5; d*=2.;
+   if(l>0&&(any(lessThan(p,vec2(5.)))||any(greaterThanEqual(p,dims-5.))))continue;
+   vec3 sums=vec3(0.);vec2 grad=vec2(0.);
+   for(int j=-4;j<=4;j++)for(int i=-4;i<=4;i++){
+    vec2 f=p+vec2(i,j);
+    vec2 g=.5*vec2(px(A,f+vec2(1.,0.),inv,l)-px(A,f-vec2(1.,0.),inv,l),px(A,f+vec2(0.,1.),inv,l)-px(A,f-vec2(0.,1.),inv,l));
+    grad+=g;sums+=g.xxy*g.xyy;
+   }
+   sums-=grad.xxy*grad.xyy/81.;
+   float det=sums.x*sums.z-sums.y*sums.y;
+   if(det<.0001)continue;
+   mat2 rev=mat2(sums.z,-sums.y,-sums.y,sums.x)/det;
+   for(int it=0;it<8;it++){
+    vec2 rhs=vec2(0.);
+    for(int j=-4;j<=4;j++)for(int i=-4;i<=4;i++){
+     vec2 f=p+vec2(i,j);
+     float delta=px(A,f,inv,l)-px(B,f+d,inv,l);
+     vec2 g=.5*vec2(px(A,f+vec2(1.,0.),inv,l)-px(A,f-vec2(1.,0.),inv,l),px(A,f+vec2(0.,1.),inv,l)-px(A,f-vec2(0.,1.),inv,l));
+     rhs+=delta*(g-grad/81.);
+    }
+    vec2 stepv=clamp(rev*rhs,vec2(-2.),vec2(2.));d+=stepv;
+    if(dot(stepv,stepv)<.0001)break;
+   }
+  }
+  return point+d;
+ }
+ void main(){
+  result=vec4(0.);
+  vec2 p=texelFetch(corners,ivec2(int(gl_FragCoord.x),0),0).rg;
+  vec2 q=lk(reference,movie,p);
+  if(any(lessThan(q,vec2(4.)))||any(greaterThanEqual(q,size-4.)))return;
+  float fb=length(lk(movie,reference,q)-p);if(fb>.35)return;
+  vec2 sum=vec2(0.);vec3 cov=vec3(0.);vec2 inv=1./size;
+  for(int j=-4;j<=4;j++)for(int i=-4;i<=4;i++){
+   vec2 f=vec2(i,j);vec2 t=vec2(px(reference,p+f,inv,0),px(movie,q+f,inv,0))-128.;
+   sum+=t;cov+=t.xxy*t.xyy;
+  }
+  cov-=sum.xxy*sum.xyy/81.;
+  float ncc=cov.y*inversesqrt(max(1.e-12,cov.x*cov.z));
+  if(ncc>=.80)result=vec4(q,max(.05,clamp(5.*(ncc-.8),0.,1.)*exp(-fb*fb/.1225)),1.);
+ }`;
+ let g,program;
+ function setup(){
+  if(g&&program&&!g.isContextLost())return g;
+  const el=document.createElement('canvas');el.width=240;el.height=1;
+  const gl=el.getContext('webgl2',{antialias:false,depth:false,stencil:false,powerPreference:'high-performance',failIfMajorPerformanceCaveat:true});
+  if(!gl||!gl.getExtension('EXT_color_buffer_float'))throw Error('WebGL 2 浮点计算不可用');
+  const ext=gl.getExtension('WEBGL_debug_renderer_info');
+  if(ext&&/SwiftShader|llvmpipe|software rasterizer/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)))throw Error('图形驱动为软件渲染');
+  const p=gl.createProgram();
+  for(const [type,code] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){
+   const shader=gl.createShader(type);gl.shaderSource(shader,code);gl.compileShader(shader);
+   if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
+   gl.attachShader(p,shader);gl.deleteShader(shader);
+  }
+  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+  gl.useProgram(p);
+  for(const [i,name] of ['reference','movie','corners'].entries())gl.uniform1i(gl.getUniformLocation(p,name),i);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);g=gl;program=p;return g;
+ }
+ function tracker(base,w,h,pts){
+  const gl=setup(),textures=[],n=pts.length,read=new Float32Array(n*4),inPts=new Float32Array(n*4);
+  pts.forEach(({x,y},i)=>{inPts[i*4]=x;inPts[i*4+1]=y});
+  gl.uniform2f(gl.getUniformLocation(program,'size'),w,h);
+  gl.viewport(0,0,n,1);
+  function texture(i,data){
+   const t=gl.createTexture();textures.push(t);gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);
+   const set=(k,v)=>gl.texParameteri(gl.TEXTURE_2D,k,v);
+   set(gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);set(gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+   set(gl.TEXTURE_MIN_FILTER,i<2?gl.LINEAR_MIPMAP_NEAREST:gl.NEAREST);
+   set(gl.TEXTURE_MAG_FILTER,i<2?gl.LINEAR:gl.NEAREST);
+   if(i<2){
+    set(gl.TEXTURE_MAX_LEVEL,2);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,w,h,0,gl.RED,gl.UNSIGNED_BYTE,data);
+    gl.generateMipmap(gl.TEXTURE_2D);
+   }else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,n,1,0,gl.RGBA,gl.FLOAT,data);
+   return t
+  }
+  texture(0,base);texture(1,base);texture(2,inPts);
+  const output=texture(3,null),fb=gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,output,0);
+  const release=()=>{textures.forEach(t=>gl.deleteTexture(t));gl.deleteFramebuffer(fb)};
+  if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){release();throw Error('GPU 输出不可读')}
+  function run(frame){
+   gl.activeTexture(gl.TEXTURE1);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,w,h,gl.RED,gl.UNSIGNED_BYTE,frame);
+   gl.generateMipmap(gl.TEXTURE_2D);gl.drawArrays(gl.TRIANGLES,0,3);
+   gl.readPixels(0,0,n,1,gl.RGBA,gl.FLOAT,read);
+   if(gl.getError()||gl.isContextLost())throw Error('显卡连接中断');
+   return pts.map((p,i)=>{const j=i*4;return read[j+3]>.5&&Number.isFinite(read[j]+read[j+1]+read[j+2])?[read[j],read[j+1],read[j+2]]:null})
+  }
+  run.release=release;return run
+ }
+ function test(){
+  const w=144,a=Mechanics.generate(w),pts=Mechanics.segment(a,w,w).pts,t=tracker(a,w,w,pts);
+  try{
+   const fixed=Mechanics.metrics(pts,t(a),1,1);
+   const warped=Mechanics.metrics(pts,t(Mechanics.deform(a,w,.03)),1,1);
+   const rigid=Mechanics.metrics(pts,t(Mechanics.deform(a,w,0,0,2,2)),1,1);
+   if(![fixed.all,warped.all,rigid.all].every(Number.isFinite)||Math.abs(fixed.all)>.03||Math.abs(warped.all-3)>.55||Math.abs(rigid.all)>.25)throw Error('图形计算未通过校验');
+   return [fixed.all,warped.all,rigid.all]
+  }finally{t.release()}
+ }
+ return {test,tracker};
+})();
+</script><script>'use strict';
+const $=id=>document.getElementById(id),list=s=>Array.from(document.querySelectorAll(s)),M=Mechanics;
+const canvas=$('view'),ctx=canvas.getContext('2d'),vid=$('video'),raster=document.createElement('canvas'),pix=raster.getContext('2d',{willReadFrequently:true});
+const colors=['#287db2','#d55b48','#148878','#cb831e','#8060b8','#2394ae','#bf5082','#657084'];
+const marker=['#62bffc','#ff8371','#5adac0','#ffc55d','#bfa5ff','#65d9f7','#fa91c0','#c1cada'];
+const fmt=(n,k=2)=>Number.isFinite(n)?n.toFixed(k):'—',waitFrame=()=>new Promise(res=>requestAnimationFrame(res));
+let gpu=false,kind='demo',objectURL='',source,base,shape,box=null,rows=[],summary=null,idx=0,playing=false,ani=0,generation=0,seq=0,seconds=6,mode='regions',drag=null,selecting=false,selected=-2,busy=false,timeSource='',scaleFactor=1,engine='';
+const N=320,phantom=M.generate(N);
+function demoFrame(i){
+ const a=i/16*2*Math.PI*1.17;
+ return M.deform(phantom,N,.033*(1-Math.cos(a))*.5,.026*Math.sin(a*.97),Math.sin(a*.59),.7*Math.sin(a*.86));
+}
+function status(message=''){
+ $('problem').hidden=!message;$('problem').textContent=message;
+}
+function noteDevice(){
+ try{
+  const [s,w,r]=Acceleration.test();
+  gpu=true;$('mode').textContent='本机 GPU';
+  $('testInfo').textContent='WebGL 2 光流计算已通过模拟校验。已知缩短 3% 时读到 '+fmt(w,3)+'%，静止时 '+fmt(s,3)+'%，仅平移时 '+fmt(r,3)+'%。跟踪使用浏览器图形计算，分割、拟合与统计使用本机 CPU。';
+ }catch(e){
+  gpu=false;$('mode').textContent='本机 CPU';$('device').classList.add('cpu');
+  $('testInfo').textContent='当前浏览器不支持所需的图形计算，或显卡未通过本机数值校验。已切换到本机 CPU 的双向光流计算。视频不会传给其他设备。';
+ }
+}
+function methods(){const el=$('info');if(el.showModal)el.showModal();else el.setAttribute('open','')}
+$('methods').onclick=$('device').onclick=methods;
+$('dismiss').onclick=()=>$('info').close?$('info').close():$('info').removeAttribute('open');
+$('info').onclick=e=>{if(e.target===e.currentTarget)$('dismiss').click()};
+function clearVideo(){
+ vid.pause();vid.removeAttribute('src');vid.load();
+ if(objectURL)URL.revokeObjectURL(objectURL);objectURL='';
+}
+function clearResults(){
+ rows=[];summary=null;idx=0;selected=-2;
+ $('summary').hidden=$('traces').hidden=true;$('setup').hidden=false;
+ $('metrics').replaceChildren();$('bars').replaceChildren();$('series').replaceChildren();$('chart').width=$('chart').width;
+ $('quality').textContent=$('reading').textContent=$('timeInfo').textContent='';
+ for(const b of list('[data-view]'))b.disabled=['motion','field','space'].includes(b.dataset.view);
+}
+function setView(name){
+ mode=name;spin=null;canvas.style.cursor=mode==='space'?'grab':'default';canvas.style.touchAction=mode==='space'?'none':'auto';
+ for(const b of list('[data-view]'))b.setAttribute('aria-pressed',String(name===b.dataset.view));
+ $('key').textContent={space:'高度表示局部点距变化',raw:'当前取样时刻的明场灰度图。',regions:'以参考帧主体中心划分八区，从画面右侧顺时针编号。',motion:'圆点为参考位置，箭头为去刚体运动后的区域中位位移，显示放大 '+fmt(scaleFactor,1)+' 倍。',field:'参考帧上的局部缩短量。橙色为缩短，蓝色为伸长，灰色为无读数。'}[name];
+ paint()
+}
+list('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+function pause(){
+ playing=false;cancelAnimationFrame(ani);$('playIcon').setAttribute('href','#triangle');$('play').title='播放';$('play').setAttribute('aria-label','播放')
+}
+function changeBusy(value){
+ busy=value;$('setup').classList.toggle('inprogress',busy);$('running').hidden=!busy;
+ for(const b of [...list('[data-s]'),$('crop'),$('resetCrop'),$('file'),$('back'),$('seek'),$('play')])b.disabled=value;
+ $('run').hidden=value;$('drop').hidden=value;$('interval').parentElement.hidden=value;$('back').hidden=value||kind==='demo';
+ $('crop').disabled=value||!source;$('seek').disabled=$('play').disabled=value||(!rows.length&&kind==='user');
+}
+function bounds(){
+ const {w,h}=base;const z=Math.min(canvas.width/w,canvas.height/h);
+ return {left:(canvas.width-z*w)/2,top:(canvas.height-z*h)/2,z};
+}
+function size(){
+ const rect=$('stage').getBoundingClientRect(),ratio=Math.min(2,window.devicePixelRatio||1);
+ canvas.width=Math.round(rect.width*ratio);canvas.height=Math.round(rect.height*ratio);paint();if(summary)chart()
+}
+let full=null;
+function regionColors(){
+ const layer=document.createElement('canvas');layer.width=shape.w;layer.height=shape.h;
+ const c=layer.getContext('2d'),dst=c.createImageData(shape.w,shape.h);
+ const rgb=colors.map(v=>v.slice(1).match(/../g).map(n=>parseInt(n,16)));
+ for(let i=0;i<shape.mask.length;i++){
+  if(!shape.mask[i])continue;
+  const id=M.sector(i%shape.w-shape.cx,(i/shape.w|0)-shape.cy);
+  dst.data.set(rgb[id],4*i);dst.data[4*i+3]=83
+ }
+ c.putImageData(dst,0,0);return layer
+}
+function loadPreview(rect){
+ pause();clearResults();status();box=rect;selecting=false;drag=null;$('tip').hidden=true;
+ $('crop').innerHTML='<svg><use href="#clip"/></svg>框选主体';canvas.style.touchAction='auto';canvas.style.cursor='default';
+ const {x,y,w,h}=box||{x:0,y:0,w:source.w,h:source.h};
+ const f=Math.min(1,448/Math.max(w,h)),W=Math.floor(w*f/4)*4,H=Math.floor(h*f/4)*4;
+ if(W<32||H<32){status('选区太小，请重新框选。');return}
+ base={x,y,nw:w,nh:h,w:W,h:H,kx:w/W,ky:h/H};
+ raster.width=W;raster.height=H;
+ pix.drawImage(full,x,y,w,h,0,0,W,H);base.a=readGray();
+ try{shape=M.segment(base.a,W,H);shape.layer=regionColors()}catch(e){shape=null;status(e.message)}
+ $('run').disabled=!shape;
+ $('resetCrop').hidden=!box;$('kind').textContent=kind==='demo'?'模拟样本':'本机录像';$('kind').classList.toggle('actual',kind==='user');
+ $('stamp').textContent=kind==='demo'?'模拟纹理 · 非实验数据':(box?'已框选 · ':'')+w+' × '+h+' px';
+ $('clear').hidden=kind==='demo';
+ $('choose').textContent=kind==='demo'?'选择本机录像':'更换录像';
+ $('startLabel').textContent=kind==='demo'?'试跑模拟样本':'开始本机分析';
+ $('run').classList.toggle('filled',kind==='user');
+ $('play').disabled=$('seek').disabled=kind!=='demo'||!!box;$('seek').max=kind==='demo'?95:0;$('seek').value=0;
+ $('end').textContent=kind==='demo'?'5.94 s':fmt(source.duration)+' s';
+ $('filetitle').textContent=kind==='demo'?(matchMedia('(max-width: 750px)').matches?'选择一段明场录像':'将明场录像拖到这里'):source.name;
+ $('filehint').textContent=kind==='demo'?'推荐 MP4 格式，一次分析一个主体':source.w+' × '+source.h+' px · '+fmt(source.duration)+' 秒';
+ $('label').textContent=kind==='demo'?'明场视野':source.name;
+ $('back').hidden=kind==='demo';$('crop').disabled=false;
+ setView('regions')
+}
+function readGray(){
+ const {w,h}=base,raw=pix.getImageData(0,0,w,h).data,y=new Uint8Array(w*h);
+ for(let i=0;i<y.length;i++)y[i]=(raw[i*4]*77+raw[i*4+1]*150+raw[i*4+2]*29+128)>>8;return y;
+}
+function demo(){
+ generation++;seq++;pause();clearVideo();changeBusy(false);kind='demo';$('file').value='';
+ source={w:N,h:N,duration:6,name:'模拟样本'};full=document.createElement('canvas');full.width=full.height=N;
+ const c=full.getContext('2d'),im=c.createImageData(N,N);
+ for(let i=0;i<N*N;i++){const k=i*4;im.data[k]=im.data[k+1]=im.data[k+2]=phantom[i];im.data[k+3]=255}
+ c.putImageData(im,0,0);loadPreview(null)
+}
+$('clear').onclick=$('back').onclick=demo;
+function toGray(frame){
+ const {w,h}=base,b=pix.createImageData(w,h);
+ for(let i=0;i<frame.length;i++){let k=4*i;b.data[k]=b.data[k+1]=b.data[k+2]=frame[i];b.data[k+3]=255}
+ pix.putImageData(b,0,0)
+}
+async function openVideo(file){
+ if(!file||busy)return;const ticket=++seq;generation++;pause();clearVideo();clearResults();status('正在读取这台设备上的录像…');
+ base=shape=source=full=null;canvas.width=canvas.width;$('clear').hidden=false;$('run').disabled=$('crop').disabled=$('play').disabled=$('seek').disabled=true;
+ $('stamp').textContent='读取录像';$('label').textContent=file.name;$('kind').textContent='本机录像';$('filetitle').textContent='选择本机录像';
+ $('resetCrop').hidden=$('tip').hidden=true;$('filehint').textContent='推荐 H.264 编码的 MP4 录像';
+ selecting=false;drag=null;canvas.style.touchAction='auto';$('file').value='';
+ objectURL=URL.createObjectURL(file);
+ try{
+  vid.muted=true;
+  const ready=onVideo('loadeddata',12000);vid.src=objectURL;vid.load();await ready;
+  if(ticket!==seq)return;
+  const w=vid.videoWidth,h=vid.videoHeight;
+  if(!Number.isFinite(vid.duration)||vid.duration<=0||Math.min(w,h)<40||w*h>24000000)throw Error('不支持当前视频尺寸或时长，请选用常规明场短片。');
+  full=document.createElement('canvas');full.width=w;full.height=h;full.getContext('2d').drawImage(vid,0,0,w,h);
+  source={name:file.name,w,h,duration:vid.duration};kind='user';loadPreview(null);
+ }catch(e){
+  if(ticket!==seq)return;
+  clearVideo();$('stamp').textContent='无法解码';$('label').textContent='请重新选择';$('back').hidden=false;
+  status('这里无法解码这段录像。请试试 H.264 编码的 MP4，或在系统浏览器打开。')
+ }
+}
+function onVideo(type,ms){
+ return new Promise((resolve,reject)=>{
+  const stop=()=>{clearTimeout(timer);vid.removeEventListener(type,done);vid.removeEventListener('error',failed)};
+  const done=()=>{stop();resolve()},failed=()=>{stop();reject(Error('无法读取视频画面'))};
+  const timer=setTimeout(failed,ms);vid.addEventListener(type,done);vid.addEventListener('error',failed);
+ })
+}
+$('file').onchange=e=>openVideo(e.target.files[0]);
+for(const ev of ['dragover','drop'])document.addEventListener(ev,e=>e.preventDefault());
+$('drop').ondragover=()=>$('drop').classList.add('drag');
+$('drop').ondragleave=()=>$('drop').classList.remove('drag');
+$('drop').ondrop=e=>{$('drop').classList.remove('drag');openVideo(e.dataTransfer.files[0])};
+list('[data-s]').forEach(b=>b.onclick=()=>{seconds=+b.dataset.s;list('[data-s]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+function prepareCrop(){
+ if(!base||busy)return;
+ if(summary){$('again').click()}
+ if(box)loadPreview(null);pause();idx=0;setView('raw');
+ selecting=!selecting;$('tip').hidden=!selecting;canvas.style.touchAction=selecting?'none':'auto';canvas.style.cursor=selecting?'crosshair':'default';
+ $('crop').textContent=selecting?'取消框选':'框选主体';$('run').disabled=selecting||!shape;
+ if(!selecting)setView('regions')
+}
+$('crop').onclick=prepareCrop;$('resetCrop').onclick=()=>loadPreview(null);
+function point(e){
+ const r=canvas.getBoundingClientRect(),{left,top,z}=bounds();
+ return [Math.round(Math.max(0,Math.min(base.nw,((e.clientX-r.left)*canvas.width/r.width-left)/z*base.kx))),Math.round(Math.max(0,Math.min(base.nh,((e.clientY-r.top)*canvas.height/r.height-top)/z*base.ky)))];
+}
+canvas.onpointerdown=e=>{
+ if(mode==='space'&&summary){spin=[e.clientX,angle];canvas.setPointerCapture(e.pointerId);return}
+ if(selecting){const p=point(e);drag=[p,p];canvas.setPointerCapture(e.pointerId)}};
+canvas.onpointermove=e=>{if(spin){angle=spin[1]+(e.clientX-spin[0])*.012;paint();return}if(drag){drag[1]=point(e);paint()}};
+canvas.onpointercancel=()=>{spin=drag=null;paint()};
+canvas.onpointerup=e=>{
+ spin=null;
+ if(!drag)return;let [[x,y]]=drag,[u,v]=point(e);drag=null;
+ const b={x:Math.min(x,u),y:Math.min(y,v),w:Math.abs(u-x),h:Math.abs(v-y)};
+ if(Math.min(b.w,b.h)<40||Math.max(b.w,b.h)>12*Math.min(b.w,b.h)){status('请拖动框选一个较大的完整主体。');paint();return}
+ loadPreview(b)
+};
+function demoAt(i){
+ if(!box)return demoFrame(i);
+ const a=demoFrame(i),{x,y,w,h}=base,b=new Uint8Array(w*h);for(let j=0;j<h;j++)b.set(a.subarray((y+j)*N+x,(y+j)*N+x+w),j*w);
+ return b;
+}
+let angle=-.49,spin=null;
+function drawSpace(row){
+ const W=canvas.width,H=canvas.height,scale=Math.min(W,H),s=scale/355;
+ const {cx,cy,area}=shape,ca=Math.cos(angle),sa=Math.sin(angle);
+ const ratio=.363*scale/Math.sqrt(area/Math.PI);
+ const project=(x,y,z)=>{
+  const a=(x-cx)*ratio,b=(y-cy)*ratio,m=a*ca-b*sa,n=b*ca+a*sa;
+  return [W/2+m,H*.52+n*.61-z*.175*scale,n]
+ };
+ ctx.fillStyle='#182731';ctx.fillRect(0,0,W,H);
+ function line(a,b,color,strength){
+  ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle=color;ctx.lineWidth=s*strength;ctx.stroke()
+ }
+ function circle(pt,r,col){
+  ctx.beginPath();ctx.arc(pt[0],pt[1],r*s,0,2*Math.PI);ctx.fillStyle=col;ctx.fill()
+ }
+ for(const i of shape.edge)circle(project(i%base.w,i/base.w|0,0),.9,'#93b6bbba');
+ const R=Math.sqrt(shape.area/Math.PI);
+ for(let k=0;k<8;k++){
+  const a=k*Math.PI/4,mid=a+Math.PI/8;
+  line(project(cx,cy,0),project(cx+R*1.08*Math.cos(a),cy+R*1.08*Math.sin(a),0),'#c5dad544',1);
+  const p=project(cx+R*1.2*Math.cos(mid),cy+R*1.2*Math.sin(mid),0);
+  ctx.fillStyle=marker[k];ctx.font='bold '+Math.max(12*devicePixelRatio,s*12)+'px sans-serif';ctx.textAlign='center';ctx.fillText('R'+(k+1),p[0],p[1]);
+ }
+ const pts=localMap(row).map(({p,v})=>{const q=Math.min(1,Math.max(-1,v/scaleHeat));return {base:project(p.x,p.y,0),top:project(p.x,p.y,q),q}});
+ pts.sort((a,b)=>a.base[2]-b.base[2]);
+ for(const p of pts){
+  const a=Math.abs(p.q),col=p.q>0?[254,123,74]:[70,176,255];
+  const color='rgb('+col.map(x=>Math.round(203+(x-203)*a)).join(',')+')';
+  line(p.base,p.top,p.q>0?'#f69b7a8c':'#74bde894',1.24);
+  circle(p.top,2.2+a*1.25,color)
+ }
+ ctx.textAlign='left';ctx.font='500 '+(13*s)+'px sans-serif';ctx.fillStyle='#e9f4f7';
+ ctx.fillText('高度 = 局部缩短量',13*s,23*s);
+ ctx.fillStyle='#ffa280';ctx.fillText('缩短',W-84*s,23*s);
+ ctx.fillStyle='#73c0f2';ctx.fillText('伸长',W-44*s,23*s);
+ if(!pts.length){ctx.textAlign='center';ctx.fillStyle='white';ctx.fillText('当前时刻点对不足',W/2,H/2)}
+ $('key').textContent='拖动旋转 · 高度和颜色表示点距变化，显示范围 ±'+fmt(scaleHeat)+' 个百分点。高度不代表组织厚度。';
+}
+
+function paint(){
+ if(!base||!canvas.width||!canvas.height)return;
+ const row=rows[idx],{w,h}=base,{left,top,z}=bounds(),W=canvas.width,H=canvas.height;
+ if(mode==='space'&&row){
+  ctx.save();drawSpace(row);ctx.restore();$('clock').textContent=fmt(row.t)+' s';$('seek').value=idx;if(summary)chart();return
+ }
+ const img=(mode==='field'||mode==='motion')?base.a:row?row.image:kind==='demo'&&idx?demoAt(idx):base.a;
+ toGray(img);ctx.save();ctx.fillStyle='#202d36';ctx.fillRect(0,0,W,H);
+ ctx.translate(left,top);ctx.scale(z,z);ctx.imageSmoothingEnabled=true;
+ // Fill the flanking viewing area with the neutral colour of the microscope background only in the phantom.
+ if(kind==='demo'&&!box){
+  const grad=ctx.createLinearGradient(-left/z,0,w+left/z,h);
+  grad.addColorStop(0,'#bfc3c5');grad.addColorStop(.57,'#cbcbcb');grad.addColorStop(1,'#bfc3c5');
+  ctx.fillStyle=grad;ctx.fillRect(-left/z,-top/z,W/z,H/z);
+ }
+ ctx.drawImage(raster,0,0);
+ const line=(a,b,x,y,c,width=1)=>{ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(x,y);ctx.strokeStyle=c;ctx.lineWidth=width;ctx.stroke()};
+ const dot=(x,y,r,c)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill()};
+ const unit=Math.min(w,h)/320;
+ if(shape&&mode!=='raw'){
+  const {cx,cy,edge,pts}=shape,R=Math.sqrt(shape.area/Math.PI);
+  if(mode==='regions'){
+   ctx.save();
+   if(row&&row.n>=6){
+    const [x,y,u,v,c,s]=row.pose;
+    ctx.translate(u/base.kx,v/base.ky);ctx.rotate(Math.atan2(s,c));ctx.translate(-x/base.kx,-y/base.ky)
+   }
+   ctx.drawImage(shape.layer,0,0);
+   for(let k=0;k<8;k++){
+    const a=k*Math.PI/4;
+    line(cx,cy,cx+R*1.08*Math.cos(a),cy+R*1.08*Math.sin(a),'#ffffff9c',.78*unit);
+   }
+   for(let i=0;i<pts.length;i++){
+    const p=pts[i];if(row)continue;
+    dot(p.x,p.y,1.32*unit,marker[p.k]+'cc')
+   }
+   for(let k=0;k<8;k++){
+    const a=(k+.5)*Math.PI/4,x=cx+.77*R*Math.cos(a),y=cy+.77*R*Math.sin(a);
+    dot(x,y,10.7*unit,'#142333e8');ctx.strokeStyle=marker[k];ctx.lineWidth=1.15*unit;ctx.stroke();
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='600 '+(10*unit)+'px sans-serif';ctx.fillStyle='white';ctx.fillText('R'+(k+1),x,y+.5*unit);
+   }
+   dot(cx,cy,2.4*unit,'white');ctx.restore();
+   if(row)row.tracks.forEach((p,i)=>{if(p)dot(p[0],p[1],1.32*unit,marker[pts[i].k]+'cc')})
+  }else{
+   ctx.fillStyle='#68f5ccc9';for(const i of edge)ctx.fillRect(i%w,i/w|0,1,1);
+   for(const p of pts)dot(p.x,p.y,1.03*unit,'#efefefa8');
+  }
+  if(mode==='field'&&row){
+   const field=localMap(row);
+   for(const {p,v} of field){
+    const a=Math.min(1,Math.abs(v)/scaleHeat),r=unit*10;
+    const grad=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r);
+    const rgb=v>=0?'255,108,42':'62,166,255';
+    grad.addColorStop(0,'rgba('+rgb+','+a*.98+')');grad.addColorStop(.54,'rgba('+rgb+','+a*.65+')');grad.addColorStop(1,'rgba('+rgb+',0)');
+    ctx.fillStyle=grad;ctx.fillRect(p.x-r,p.y-r,2*r,2*r);
+   }
+   $('key').textContent='局部点距缩短量 · 蓝色伸长，橙色缩短，色阶 ±'+fmt(scaleHeat)+' 个百分点。灰底未着色处请结合有效点复核。';
+  }
+  if(mode==='motion'&&row){
+   row.vec.forEach((q,k)=>{
+    if(!q)return;
+    const [x,y,dx,dy]=q,u=x+dx*scaleFactor,v=y+dy*scaleFactor,a=Math.atan2(dy,dx),r=Math.min(7*unit,Math.hypot(dx,dy)*scaleFactor*.45);
+    ctx.lineCap='round';
+    for(const [color,t] of [['#18222a',4.5],['#fafafa',2.1]]){
+     line(x,y,u,v,color,t*unit);if(r>unit)for(const b of [a+.52,a-.52])line(u,v,u-r*Math.cos(b),v-r*Math.sin(b),color,t*unit);
+    }
+    dot(x,y,4.1*unit,'#172028');dot(x,y,2.75*unit,marker[k])
+   });
+  }
+ }
+ if(drag){
+  const [[x,y],[u,v]]=drag;ctx.fillStyle='#ffffff30';ctx.strokeStyle='white';ctx.lineWidth=2/z;
+  ctx.fillRect(x/base.kx,y/base.ky,(u-x)/base.kx,(v-y)/base.ky);
+  ctx.strokeRect(x/base.kx,y/base.ky,(u-x)/base.kx,(v-y)/base.ky)
+ }
+ ctx.restore();$('clock').textContent=fmt(row?row.t:idx/16)+' s';$('seek').value=idx;
+ if(summary)chart()
+}
+let neighbours,scaleHeat=1;
+function localMap(row){
+ if(row.field)return row.field;
+ const values=[];
+ for(let i=0;i<shape.pts.length;i++){
+  const a=row.tracks[i];if(!a)continue;
+  const diffs=[];
+  for(const [j,d] of neighbours[i]){
+   const b=row.tracks[j];if(b)diffs.push((1-Math.hypot((a[0]-b[0])*base.kx,(a[1]-b[1])*base.ky)/d)*100)
+  }
+  if(diffs.length>=3)values.push({p:shape.pts[i],v:M.quant(diffs)})
+ }
+ row.field=values;return values
+}
+function fieldScale(){
+ neighbours=shape.pts.map((a,i)=>shape.pts.map((b,j)=>[j,Math.hypot((a.x-b.x)*base.kx,(a.y-b.y)*base.ky)])
+  .filter(([j,d])=>j!==i&&d>=4&&a.k===shape.pts[j].k&&d<Math.sqrt(shape.area/Math.PI)*.48*base.kx)
+  .sort((a,b)=>a[1]-b[1]).slice(0,6));
+ const data=rows.flatMap(row=>localMap(row).map(d=>Math.abs(d.v)));
+ scaleHeat=Math.max(.05,M.quant(data.length?data:[1],.95));
+ const len=rows.flatMap(row=>row.vec.filter(Boolean).map(v=>Math.hypot(v[2],v[3])));
+ scaleFactor=Math.max(1,Math.min(25,Math.min(base.w,base.h)*.092/Math.max(.01,...len)));
+}
+function toggle(){
+ if(playing){pause();return}if(selecting||busy||!source)return;
+ const end=rows.length?rows[rows.length-1].t:5.9375;
+ if(idx===+$('seek').max)idx=0;
+ const start=performance.now()-1000*(rows.length?rows[idx].t:idx/16);
+ playing=true;$('playIcon').setAttribute('href','#pauseIcon');$('play').title='暂停';$('play').setAttribute('aria-label','暂停');
+ function tick(now){
+  if(!playing)return;
+  const t=((now-start)/1000)%(end+.063);
+  const next=rows.length?nearest(t):Math.min(95,Math.floor(t*16));
+  if(next!==idx){idx=next;paint()}
+  ani=requestAnimationFrame(tick)
+ }
+ ani=requestAnimationFrame(tick)
+}
+function nearest(t){
+ let i=0;while(i+1<rows.length&&(rows[i].t+rows[i+1].t)/2<t)i++;return i;
+}
+$('play').onclick=toggle;$('seek').oninput=()=>{pause();idx=+$('seek').value;paint()};
+function progress(n){
+ $('bar').value=Math.min(100,n);$('pct').textContent=Math.min(100,Math.round(n))+'%';
+}
+let cancelFrames=null;
+function cancel(){
+ generation++;vid.pause();if(cancelFrames)cancelFrames();pause();changeBusy(false);
+ if(base){rows=[];idx=0;loadPreview(box)}
+}
+$('stop').onclick=cancel;
+async function readVideo(process,limit,token){
+ const active=()=>token===generation;
+ if(vid.currentTime>.0001||vid.ended){const ready=onVideo('seeked',5000);vid.currentTime=0;await ready}
+ if(!active())return;
+ function take(t){
+  if(!active()||t>=limit||t<0||!Number.isFinite(t)||(rows.length&&t-rows[rows.length-1].t<1/24-.0001))return;
+  pix.drawImage(vid,base.x,base.y,base.nw,base.nh,0,0,base.w,base.h);
+  process(t,readGray());
+ }
+ const sampleStep=Math.max(1/24,limit/280);
+ if(typeof vid.requestVideoFrameCallback==='function'){
+  timeSource='解码时刻';
+  process(0,base.a);
+  try{
+   await new Promise((resolve,reject)=>{
+    let id,watch,stopped=false;
+    function end(err){
+     if(stopped)return;stopped=true;clearTimeout(watch);if(id!=null)vid.cancelVideoFrameCallback?.(id);
+     vid.removeEventListener('ended',done);vid.removeEventListener('error',fail);
+     vid.pause();cancelFrames=null;err?reject(err):resolve();
+    }
+    const done=()=>end(),fail=()=>end(Error('录像播放中断'));
+    const timeout=()=>{clearTimeout(watch);watch=setTimeout(fail,4500)};
+    function frame(now,meta){
+     if(!active()||meta.mediaTime>=limit||stopped){end();return}
+     try{
+      if(meta.mediaTime-rows[rows.length-1].t>=sampleStep-.0001)take(meta.mediaTime);
+      timeout();id=vid.requestVideoFrameCallback(frame)
+     }catch(e){end(e)}
+    }
+    cancelFrames=done;vid.addEventListener('ended',done);vid.addEventListener('error',fail);
+    id=vid.requestVideoFrameCallback(frame);timeout();vid.play().catch(fail)
+   });
+   if(!active()||(rows.length>=Math.min(12,limit*5)&&rows[rows.length-1].t>=limit*.86))return;
+  }catch(e){if(!active())return}
+  rows=[];
+ }
+ timeSource='近似定位采样';
+ if(!active())return;
+ for(let n=0;n/16<limit&&active();n++){
+  const t=n/16;
+  if(Math.abs(vid.currentTime-t)>.0001){const ready=onVideo('seeked',4500);vid.currentTime=t;await ready}
+  take(t);
+ }
+}
+async function run(){
+ if(busy||!shape||selecting)return;
+ pause();const ticket=++generation,active=()=>ticket===generation;changeBusy(true);progress(0);status();clearResults();paint();
+ let track;const useCPU=()=>{track?.release?.();track=M.cpu(base.a,base.w,base.h,shape.pts);engine='本机 CPU';$('phase').textContent='CPU · 八区跟踪'};
+ if(gpu){
+  try{track=Acceleration.tracker(base.a,base.w,base.h,shape.pts);engine='本机 GPU';$('phase').textContent='GPU · 八区跟踪'}
+  catch(e){useCPU()}
+ }else useCPU();
+ const limit=kind==='demo'?seconds:Math.min(seconds,source.duration);
+ function frame(t,image){
+  let tracks;
+  try{tracks=track(image)}catch(e){useCPU();tracks=track(image)}
+  const m=M.metrics(shape.pts,tracks,base.kx,base.ky);
+  rows.push({...m,t,image});idx=rows.length-1;progress(96*t/limit);
+  if(idx%4===0)paint()
+ }
+ try{
+  if(kind==='demo'){
+   timeSource='模拟时钟';
+   for(let i=0;i<seconds*16;i++){
+    if(!active())return;
+    frame(i/16,demoAt(i));if(i%3===0)await waitFrame();
+   }
+  }else await readVideo(frame,limit,ticket);
+  if(!active())return;
+  if(rows.length<2)throw Error('解码得到的时刻不足，请尝试其他短片。');
+  $('phase').textContent='核对共同可读时刻';progress(99);await waitFrame();if(!active())return;
+  summary=M.compare(rows);fieldScale();progress(100);complete();
+ }catch(e){
+  if(active()){changeBusy(false);clearResults();loadPreview(box);status(e.message||'分析中断，请在系统浏览器重试。')}
+ }finally{track?.release?.()}
+}
+$('run').onclick=run;
+$('again').onclick=()=>{loadPreview(box);$('setup').scrollIntoView({block:'nearest'})};
+
+function complete(){
+ changeBusy(false);$('setup').hidden=true;$('summary').hidden=$('traces').hidden=false;
+ const sim=kind==='demo',badge=$('resultKind');
+ badge.textContent=sim?'模拟样本':'本机录像';badge.classList.toggle('actual',!sim);
+ const r=summary;
+ $('quality').textContent=engine+' · '+r.usable+'/8 区覆盖达标 · '+r.n+'/'+r.total+' 共同可读';
+ $('metrics').replaceChildren();
+ for(const [text,n] of [['整体幅度（百分点）',r.global],['局部幅度（百分点）',r.local],['区域变异系数',r.cv],['区域相关中位数',r.rho]]){
+  const d=document.createElement('div');d.className='metric';
+  const label=document.createElement('span');label.textContent=text;
+  const value=document.createElement('strong');value.textContent=fmt(n,3);d.append(label,value);$('metrics').append(d);
+ }
+ const vmax=Math.max(...r.amps.filter(Number.isFinite),.000001);
+ r.amps.forEach((v,k)=>{
+  const d=document.createElement('div'),bar=document.createElement('i');
+  d.textContent=fmt(v);bar.style.height=v===null?'0px':Math.max(1,58*v/vmax)+'px';bar.style.background=colors[k];
+  d.append(bar,'R'+(k+1));d.title='R'+(k+1)+' · '+r.coverage[k]+' 个可读时刻';$('bars').append(d)
+ });
+ const readable=r.amps.filter(Number.isFinite);
+ let text=r.local===null?'共同可读时刻不足，暂不比较幅度。可查看可读曲线，或调整选区后再试。':Math.max(...readable)-Math.min(...readable)<.001?'各区缩短幅度接近。':'当前片段中，R'+(r.amps.indexOf(Math.max(...readable))+1)+' 的缩短幅度最大。局部幅度取达标区域的中位数。';
+ if(shape.clipped)text+=' 主体触边，建议扩大选区。';
+ if(timeSource==='近似定位采样')text+=' 时间为浏览器近似定位，可能重复取帧，不适合精确时差分析。';
+ $('reading').textContent=text;
+ $('timeInfo').textContent=(sim?'模拟样本 · ':'')+timeSource+' · '+r.total+' 个时刻';
+ for(let k=-1;k<8;k++){
+  const b=document.createElement('button'),dot=document.createElement('i');
+  b.setAttribute('aria-pressed','false');dot.style.background=k<0?'#182331':colors[k];b.append(dot,k<0?'整体':'R'+(k+1));
+  b.onclick=()=>{selected=selected===k?-2:k;list('#series button').forEach((q,i)=>q.setAttribute('aria-pressed',String(i-1===selected)));chart()};
+  $('series').append(b)
+ }
+ $('seek').max=rows.length-1;$('end').textContent=fmt(rows[rows.length-1].t)+' s';$('play').disabled=$('seek').disabled=false;
+ for(const b of list('[data-view]'))b.disabled=false;
+ idx=0;setView('motion');
+ if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)toggle();
+ if(window.innerWidth<750)$('summary').scrollIntoView({block:'start',behavior:'smooth'})
+}
+function chart(){
+ const el=$('chart'),ratio=Math.min(2,devicePixelRatio||1),w=el.clientWidth,h=el.clientHeight;if(!w||!summary)return;
+ el.width=w*ratio;el.height=h*ratio;const c=el.getContext('2d');c.scale(ratio,ratio);
+ const max=Math.max(.01,...rows.flatMap(r=>r.v.concat(r.all).filter(Number.isFinite).map(Math.abs)))*1.07;
+ const W=w-75,H=h-51,x=t=>55+W*t/rows[rows.length-1].t,y=v=>12+H*(.5-v/max/2);
+ c.font='13px -apple-system, sans-serif';c.textAlign='right';c.lineWidth=1;
+ for(let i=-2;i<=2;i++){
+  const a=max*i/2;c.fillStyle='#51606b';c.fillText(fmt(a,max<.1?3:2),49,y(a)+4);c.strokeStyle=i?'#eef0f1':'#b4bfc7';c.beginPath();c.moveTo(55,y(a));c.lineTo(w-20,y(a));c.stroke()
+ }
+ c.textAlign='center';for(let i=0;i<=4;i++){
+  const t=i*rows[rows.length-1].t/4;c.fillText(fmt(t,1)+' s',x(t),h-10)
+ }
+ for(let k=7;k>=-1;k--){
+  c.globalAlpha=selected===-2||selected===k?1:.12;c.strokeStyle=k===-1?'#1a2534':colors[k];
+  c.lineWidth=selected===k?2.9:k===-1?2.25:1.6;c.beginPath();let last=-10;
+  for(const r of rows){
+   const v=k===-1?r.all:r.v[k];if(!Number.isFinite(v)){last=-10;continue}
+   if(r.t-last>.5)c.moveTo(x(r.t),y(v));else c.lineTo(x(r.t),y(v));
+   last=r.t;
+  }
+  c.stroke();
+  const v=k===-1?rows[idx].all:rows[idx].v[k];if(Number.isFinite(v)){c.beginPath();c.fillStyle=c.strokeStyle;c.arc(x(rows[idx].t),y(v),3,0,2*Math.PI);c.fill()}
+ }
+ c.globalAlpha=1;c.strokeStyle='#45505b';c.lineWidth=1.2;c.beginPath();c.moveTo(x(rows[idx].t),10);c.lineTo(x(rows[idx].t),H+14);c.stroke()
+}
+$('chart').onclick=e=>{
+ if(!summary)return;pause();const b=$('chart').getBoundingClientRect();
+ idx=nearest((e.clientX-b.left-55)/(b.width-75)*rows[rows.length-1].t);paint()
+};
+function save(blob,ext){
+ if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='CardioLab-'+(kind==='demo'?'simulation':'video')+'-'+Date.now()+'.'+ext;
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+$('csv').onclick=()=>{
+ if(!summary)return;
+ const fields=['source','compute','clock','time_s','whole_pp',...colors.map((_,i)=>'R'+(i+1)+'_pp'),'tracked_points',...colors.map((_,i)=>'R'+(i+1)+'_points')];
+ const data=rows.map(r=>[kind==='demo'?'simulation':'video',engine,timeSource,r.t,r.all,...r.v,r.n,...r.counts].join(','));
+ save(new Blob(['\ufeff'+[fields.join(','),...data].join('\r\n')],{type:'text/csv;charset=utf-8'}),'csv');
+};
+$('png').onclick=()=>{
+ if(!summary)return;
+ pause();const a=document.createElement('canvas');a.width=1440;const h=Math.round(1440*canvas.height/canvas.width);
+ a.height=h+580;
+ const c=a.getContext('2d');c.fillStyle='white';c.fillRect(0,0,a.width,a.height);c.fillStyle='#202832';c.font='bold 32px sans-serif';
+ c.fillText('CardioLab    '+(kind==='demo'?'模拟样本 · 非实验数据':'本机明场录像')+'    '+$('clock').textContent+'    '+document.querySelector('[data-view][aria-pressed=true]').textContent,32,50);
+ c.drawImage(canvas,0,76,1440,h);c.font='21px sans-serif';
+ c.fillText($('key').textContent,32,h+119,1370);
+ c.fillText('相对缩短量（百分点）   '+timeSource,32,h+165);
+ for(let k=-1;k<8;k++){c.fillStyle=k<0?'#202832':colors[k];c.fillText(k<0?'整体':'R'+(k+1),540+(k+1)*96,h+165)}
+ c.drawImage($('chart'),4,h+183,1400,365);a.toBlob(b=>save(b,'png'),'image/png')
+};
+window.addEventListener('resize',size);window.addEventListener('pagehide',()=>{pause();vid.pause();generation++;clearVideo();clearResults();source=shape=base=full=null;canvas.width=canvas.width});
+window.addEventListener('pageshow',e=>{if(e.persisted)demo()});
+demo();size();requestAnimationFrame(noteDevice);
+</script>
+</body></html>
