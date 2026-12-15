@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oVBs2JPaHxpbSq3IbtTZUdG7NSCMkLXdvbThNUIg1nQ=' 'sha256-wRsn4c0zbLoMX4It550YTmV1hYY5E7CVxMt+GAwrKBo=' 'sha256-61K8/OWzWHv31UpFl6ThwIFGaI9Nnspqyg54AhSz/Mo=' 'sha256-1QXu/xuiSkJ2EtqLNU8EPMkGC0qUglRrzhwNu+FRi9Y=' 'sha256-YDvy8o00j8yAp8MeMEv2r7lHQw9eo5W/EjBpIx0c+w8=' 'sha256-JUpVs6258DPRMtBUsU2VwYdHuWEs3kx4Nt2ftSA5keY=' 'sha256-tdc3oHUcUvmD2AegsV0oim4LE2n+34X3ztYhkDn5JgQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oVBs2JPaHxpbSq3IbtTZUdG7NSCMkLXdvbThNUIg1nQ=' 'sha256-wRsn4c0zbLoMX4It550YTmV1hYY5E7CVxMt+GAwrKBo=' 'sha256-jYdV2L+iQb432/VCbOYhRrJGbOY3qDgTV7u9AaEdEBQ=' 'sha256-2abVBJnh2auO7MxStoyLdcQF0+1t1Ifk0k9qsSc44KM=' 'sha256-tStwNBN+injb+TX4GrhS1necFj2h+0T4TUrbsGO1QVM=' 'sha256-4KfRc2FGl4n709mtGvOCjHHWOQiQVzs+SsBNQI8VtV4=' 'sha256-lf5vhzr0pidCRGH0E5w0MbOukTBozA72dIkNWvxuGNw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f5f6f8">
 <meta name="description" content="在这台设备上分析明场录像，查看心脏类器官八区的运动和缩短量。视频和结果均在本机处理。">
@@ -235,6 +235,34 @@ header{position:sticky;top:0;z-index:8;box-shadow:0 2px 8px #17203105}
 #profile{overflow:hidden}
 .fp-links{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:16px;align-items:center}
 .fp-links .btn{min-height:37px}
+.fp-local{margin:13px 0 0;padding:13px 16px;border:1px solid var(--fp-border);border-radius:12px;background:white}
+.fp-local-top,.fp-eye,.fp-targets,.fp-observation{display:flex;align-items:center;gap:9px}
+.fp-local-top{justify-content:space-between;flex-wrap:wrap;margin-bottom:9px}
+.fp-local-top span{color:#0d726c;font-size:13px;font-weight:660}
+.fp-panel .fp-local-top h3{font-size:18px;margin:2px 0}
+.fp-eye{font-size:13px;color:#41595c;flex-wrap:wrap}
+.fp-eye select{min-width:130px}
+.fp-observation{border-top:1px solid #eff3f2;padding:8px 0;line-height:1.4;font-size:14px}
+.fp-observation>div:first-child{min-width:188px;font-variant-numeric:tabular-nums}
+.fp-observation small{display:block;margin-top:2px}
+.fp-alert>div:first-child{color:#01685e}
+.fp-targets{flex-wrap:wrap;gap:5px;color:#4c6268}
+.fp-targets button{min-height:31px;font:inherit;font-weight:550;padding:5px 8px;border-radius:7px;font-variant-numeric:tabular-nums}
+.fp-targets button.is-repeat{color:#075f54;background:#eaf7f3;border-color:#c7e4db}
+.fp-targets button.is-change{color:#415967;background:#f7f9fb;border-color:#e0e7ed}
+.fp-targets button:hover{border-color:#13786c}
+.fp-local .fp-note{margin-top:4px}
+.fp-local .fp-match{font-size:14px;color:#0a655b;font-weight:550;line-height:1.45;margin:-2px 0 9px}
+@media(max-width:700px){.fp-local{padding:11px}.fp-observation{display:block}.fp-observation small{float:right}.fp-targets{margin-top:7px;clear:both}.fp-targets button{font-size:13px}.fp-panel .fp-local-top h3{font-size:16px}.fp-observation>div:first-child{min-width:0}.fp-eye{width:100%;justify-content:space-between}}
+.fp-targets:has(button){display:grid;flex:1;grid-template-columns:repeat(8,minmax(0,1fr))}
+.fp-targets button,.fp-silent{font-size:13px;text-align:center;line-height:1.35;font-variant-numeric:tabular-nums}
+.fp-targets button{padding:6px 3px}
+.fp-targets b{font-weight:700}
+.fp-targets small{display:block;font-size:12px;font-weight:450;color:inherit}
+.fp-targets .fp-silent{color:#67747a}
+@media(max-width:1150px){.fp-targets:has(button){grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){.fp-targets small{float:none;margin:0}.fp-targets button{padding:6px 1px}.fp-targets:has(button){gap:4px}}
+@media(max-width:385px){.fp-targets button,.fp-targets .fp-silent,.fp-targets small{font-size:12px}}
 </style>
 </head>
 <body>
@@ -1371,7 +1399,133 @@ const Readout=((M)=>{
   const evidence=data.mode==='short'?'局部短时变化可读，周期证据有限。':data.mode==='sparse'?'周期性读数较稀疏，仅标测点。':'';
   return {verdict,advice,conclusion:reason?m.evidence+'。'+(m.same==='one'?'轮廓可见，原片未提供足够稳定的跟踪证据。':'未获得单一主体的可靠轨迹。')+'暂不报告机械读数。':amps+evidence+rate,limit:'成团外观与运动仅反映拍摄时的表现。存活、收缩力和续培结局需结合独立记录判断。'}
  }
- return {assess,assessClip,measure,methods,narrative,morphology,frameShape,chooseReference,eig};
+ // A second readout, independent of the shared-frequency and coordination tests.
+ // Amplitude is in percentage points. These are screening limits, not biological
+ // cutoffs. No user judgement, video gain or reference percentile enters this test.
+ function localActivity(rows,assessment){
+  function screen(v,q,index,name){
+   const none={name,index,whole:'unreadable',level:'unreadable',regions:[],readable:0,weak:0,global:null,flag:false};
+   if(q.code==='unreadable'||v.length<24)return none;
+   const n=v.length,dt=median(v.slice(1).map((r,i)=>r.t-v[i].t)),span=v[n-1].t-v[0].t;
+   if(!(dt>0&&span>0))return none;
+   const series=k=>v.flatMap((r,i)=>{const y=k<0?r.all:r.v[k];return finite(y)?[[r.t,y,i]]:[]});
+   const enough=(p,need)=>p.length>=Math.max(need,.8*n)&&p.at(-1)[0]-p[0][0]>=.8*span&&
+       p.every(([t],i)=>!i||t-p[i-1][0]<=Math.max(.5,2.2*dt));
+   const contiguous=(p,i)=>p[i+1][2]===p[i][2]+1&&p[i+1][0]-p[i][0]<=1.8*dt;
+   function stats(p){
+    const x0=avg(p.map(e=>e[0])),y0=avg(p.map(e=>e[1]));
+    const slope=p.reduce((s,[t,y])=>s+(t-x0)*(y-y0),0)/p.reduce((s,[t])=>s+(t-x0)**2,0);
+    const y=p.map(([t,z])=>z-y0-slope*(t-x0));
+    const amp=M.quant(y,.95)-M.quant(y,.05);
+    const err=[];
+    for(let i=1;i<p.length-1;i++){
+     if(!contiguous(p,i-1)||!contiguous(p,i))continue;
+     const w=(p[i][0]-p[i-1][0])/(p[i+1][0]-p[i-1][0]);
+     err.push((y[i]-(1-w)*y[i-1]-w*y[i+1])/Math.sqrt(1+w*w+(1-w)**2))
+    }
+    if(err.length<Math.max(12,.5*n))return null;
+    const m=median(err),sigma=1.4826*median(err.map(e=>Math.abs(e-m)));
+    return {y,amp,sigma,floor:Math.max(.05,5*sigma)}
+   }
+   // Locate a change with an approach and a return. Three neighbouring
+   // measurements must support it. An isolated bright frame cannot suffice.
+   function event(p,s){
+    const y=s.y,mid=median(y),width=Math.max(1.2,5*dt);
+    let peak=null;
+    for(let i=2;i<p.length-2;i++){
+     if(!contiguous(p,i-1)||!contiguous(p,i))continue;
+     const sign=y[i]>=mid?1:-1;
+     if((y[i]-mid)*sign<s.floor*.5||Math.min((y[i-1]-mid)*sign,(y[i+1]-mid)*sign)<.25*s.floor)continue;
+     const h=median([y[i-1],y[i],y[i+1]])*sign;
+     let left=0,right=0;
+     for(let j=i-1;j>=0&&p[i][0]-p[j][0]<=width&&contiguous(p,j);j--)left=Math.max(left,h-y[j]*sign);
+     for(let j=i+1;j<p.length&&p[j][0]-p[i][0]<=width&&contiguous(p,j-1);j++)right=Math.max(right,h-y[j]*sign);
+     const prominence=Math.min(left,right);
+     if(prominence>=s.floor*.75&&(!peak||prominence>peak.prominence))
+        peak={time:p[i][0],frame:index+p[i][2]+1,prominence}
+    }
+    return peak
+   }
+   const whole=series(-1),g=enough(whole,36)?stats(whole):null;
+   const regions=[];let readable=0,weak=0;
+   for(let k=0;k<8;k++){
+    const p=series(k);
+    if(!enough(p,24))continue;
+    const s=stats(p);if(!s)continue;
+    readable++;
+    if(s.amp<.05){weak++;continue}
+    if(s.amp<s.floor)continue;
+    const t0=p[0][0],length=p.at(-1)[0]-t0;
+    const f=rhythmPeak([p],Math.max(.1,3/length),Math.min(3,1/(8*dt)));
+    const beat=f&&checkRhythm(p,f,t0,Math.floor(length*f+1e-7));
+    const peak=event(p,s);
+    if(!beat&&!peak)continue;
+    // For a periodic trace the validated phase can also point to a measured
+    // frame even if too few samples surround a single prominent excursion.
+    let anchor=peak;
+    if(beat&&!anchor){
+     let distance=Infinity;
+     for(const [t,,i] of p){
+      const cycle=Math.floor((t-t0)*f);
+      if(!finite(beat.phase[cycle]))continue;
+      const d=Math.abs(wrap(tau*f*t+beat.phase[cycle]));
+      if(d<distance){distance=d;anchor={time:t,frame:index+i+1}}
+     }
+    }
+    if(!anchor)continue;
+    const common=p.filter(a=>finite(v[a[2]].all));
+    const joint=g&&enough(common,36)&&finite(v[anchor.frame-1-index].all);
+    const localAmp=joint?stats(common)?.amp:null;
+    const wholeAmp=joint?stats(common.map(([t,z,i])=>[t,v[i].all,i]))?.amp:null;
+    const paired=finite(localAmp)&&finite(wholeAmp);
+    const pair=paired?{n:common.length,whole:wholeAmp,region:localAmp}:null;
+    regions.push({region:k+1,amp:s.amp,noise:s.sigma,floor:s.floor,count:p.length,total:n,paired,pair,
+     kind:beat?'repeat':'change',cycles:beat?.n||0,bpm:beat?Math.round(60*f):null,...anchor})
+   }
+   const status=q.wholeBpm?'rhythmic':!g?'unreadable':g.amp<.05?'weak':'unconfirmed';
+   const flag=['weak','unconfirmed'].includes(status)&&regions.some(x=>x.paired);
+   const level=regions.some(x=>x.kind==='repeat')?'repeat':regions.length?'change':
+                  !readable?'unreadable':weak===readable?'weak':'uncertain';
+   return {name,index,whole:status,wholeBpm:q.wholeBpm,global:g?.amp??null,regions,level,flag,readable,weak}
+  }
+  const full=screen(rows,assessment,0,'全段');
+  const checks=[full,...assessment.windows.map((w,i)=>screen(rows.slice(w.index,assessment.windows[i+1]?.index),w,w.index,w.span))];
+  const globalName={unreadable:'整体读数不足',weak:'整体形变很弱',unconfirmed:'整体节律未确认',rhythmic:'整体有节律'};
+  const regionalName={repeat:'局部有重复缩短',change:'局部有形变波动',weak:'可读区域形变很弱',uncertain:'局部变化待核',unreadable:'局部跟踪不足'};
+  for(const c of checks){
+   c.globalText=globalName[c.whole];c.localText=regionalName[c.level];
+   const names=kind=>c.regions.filter(x=>x.kind===kind).map(x=>'R'+x.region).join('、');
+   c.repeated=names('repeat');c.changes=names('change');
+   c.line=[c.repeated&&'重复缩短 '+c.repeated,c.changes&&'形变波动 '+c.changes].filter(Boolean).join('　')||c.localText;
+   c.regions.sort((a,b)=>Number(b.kind==='repeat')-Number(a.kind==='repeat')||b.amp-a.amp);
+   c.target=c.regions.find(x=>x.paired)||c.regions[0]||null;
+  }
+  // Never describe the full recording using a positive subwindow alone.
+  const windows=checks.slice(1),all=checks[0];
+  const repeated=c=>c.regions.filter(x=>x.kind==='repeat'&&x.paired);
+  // Non-overlapping windows only. The full clip is not a third replication.
+  const matched=windows.length===2?repeated(windows[0]).flatMap(x=>{
+   const y=repeated(windows[1]).find(r=>r.region===x.region);
+   return y?[{region:x.region,before:x.bpm,after:y.bpm,similar:Math.abs(x.bpm-y.bpm)<=.15*x.bpm}]:[]
+  }).sort((x,y)=>x.region-y.region):[];
+  const repeatText=matched.length?matched.map(t=>'R'+t.region).join('、')+' 前后两段均有重复缩短。':
+    windows.length===2&&windows.some(x=>x.level==='repeat')?'尚未在前后两段的同一区域重复检出。':'';
+  const flag=checks.some(c=>c.flag);
+  const focus=(all.flag&&all.level==='repeat'&&matched.length?all:null)||
+    (windows.length?windows.find(c=>c.flag&&c.target.kind==='repeat')||windows.find(c=>c.flag):null)||
+    (all.regions.length?all:windows.find(c=>c.regions.length))||all;
+  const anchor=focus.regions.find(x=>x.paired&&x.kind==='repeat'&&matched.some(z=>z.region===x.region))||focus.target;
+  const cue=anchor?'R'+anchor.region+' · '+anchor.time.toFixed(2)+' s · 第 '+anchor.frame+' 帧':'';
+  const title=focus.name+' · '+focus.globalText+'，'+focus.localText;
+  const note=focus.level==='repeat'?'按区独立核对至少 3 个周期。请查看原片和对应区域的曲线。':
+    focus.level==='change'?'检出连续形变，尚未证实周期性搏动。请复核漂移、亮度及跟踪。':
+    focus.level==='weak'?'可读区变化很小，保留原片以便复查。':
+    focus.level==='unreadable'?'先核对主体、时间戳和有效跟踪。':'尚未找到可靠的局部变化，请检查原片和有效跟踪。';
+  const pair=anchor?.pair;
+  const compareText=pair?focus.name+'同帧缩短幅度（'+pair.n+' 帧）　整体 '+pair.whole.toFixed(3)+'　R'+anchor.region+' '+pair.region.toFixed(3)+' 个百分点':'';
+  return {checks,flag,title,note:repeatText+note,cue,compareText,focus:checks.indexOf(focus),matched,repeatText,hasSignal:checks.some(c=>c.regions.length>0)}
+ }
+ return {assess,assessClip,localActivity,measure,methods,narrative,morphology,frameShape,chooseReference,eig};
 })(typeof Mechanics!=='undefined'?Mechanics:require('./mechanics.js'));
 if(typeof module!=='undefined')module.exports=Readout;
 </script><script>'use strict';
@@ -1674,19 +1828,31 @@ const Panels=(()=>{
    text(name,86,y,31,true,ink,315);text(v,436,y,32,true,teal,645);text(desc,1098,y,28,false,dark,605)
   });
   rule(1045);paragraph(p.timeNote,86,1097,1620,27,2);
+  const local=p.activity;
+  text('局部活动复核',72,1155,36,true,teal);
+  text('原片肉眼观察   '+ProfileView.eyeLabel(p),511,1155,30,false,dark,580);
+  text(local.cue,1728,1155,27,false,dark,590,'right');
+  text(local.compareText,86,1195,28,true,teal,1610);
+  local.checks.forEach((w,j)=>{
+   const y=1248+j*53;
+   if(j%2===0){c.fillStyle='#f2f6f7';c.fillRect(72,y-36,1656,50)}
+   text(w.name,86,y,28,true,teal,155);text(w.globalText,259,y,28,false,dark,301);
+   text(w.line,581,y,28,true,ink,970);text(w.readable+'/8 区',1708,y,27,false,dark,140,'right')
+  });
+  text(local.note,86,1415,27,false,dark,1614);
   const b=p.comparison;
-  text(b.title+(b.n?'   ·   n = '+b.n:''),72,1219,36,true);
+  text(b.title+(b.n?'   ·   n = '+b.n:''),72,1490,36,true);
   if(b.items.length){
    const xs=[89,510,825,1399,1650],ws=[395,285,545,212,70];
    const cells=(a,y,strong=false)=>a.forEach((label,j)=>text(String(label),xs[j],y,strong?29:30,strong||j===1,j===1?teal:ink,ws[j]));
-   cells(['前 6 秒读数','本次',b.n===1?'对照':'中位数 [四分位区间]',b.n===1?'差值':'相对位置','n'],1297,true);
-   b.items.forEach((r,j)=>{const y=1370+j*70;if(j%2===0){c.fillStyle='#f2f6f7';c.fillRect(72,y-46,1656,67)}
+   cells(['前 6 秒读数','本次',b.n===1?'对照':'中位数 [四分位区间]',b.n===1?'差值':'相对位置','n'],1544,true);
+   b.items.forEach((r,j)=>{const y=1601+j*56;if(j%2===0){c.fillStyle='#f2f6f7';c.fillRect(72,y-39,1656,54)}
     cells([r.label+(r.unit?' ('+r.unit+')':''),r.reading,r.middle,r.position,r.n],y)});
   }
-  paragraph(b.note,85,b.items.length?1817:1327,1640,29,3);
-  rule(1940);text('实验使用建议',72,2015,36,true);
-  text(p.action,1728,2015,32,true,tone,920,'right');
-  p.use.forEach(([label,advice],i)=>{text(label,88,2093+i*95,31,true,teal);paragraph(advice,410,2093+i*95,1305,30,2)});
+  paragraph(b.note,85,b.items.length?1937:1566,1640,27,2);
+  rule(2003);text('实验使用建议',72,2060,36,true);
+  text(p.action,1728,2060,32,true,tone,920,'right');
+  p.use.forEach(([label,advice],i)=>{text(label,88,2121+i*81,31,true,teal);paragraph(advice,410,2121+i*81,1305,30,2)});
   rule(2350);text(o.sim?'模拟样本仅供流程演示。':'该分型描述拍摄时的机械活动。续培结局、存活状态与收缩力均需独立记录核实。',72,2411,28,false,dark);
   text('CardioLab',72,2490,25,false,teal);text('本机计算    ·    2 / 2',1728,2490,25,false,dark,560,'right');
   return pdf(cover,page)
@@ -1701,7 +1867,7 @@ const FunctionalProfile=((M,D)=>{
  const fmt=(v,n=3)=>num(v)?v.toFixed(n):'—';
  const unpack=a=>a.map(([t,all,...v])=>({t,all,v}));
  const validClock=rows=>rows.length>=2&&rows.every((r,i)=>num(r.t)&&(!i||r.t>rows[i-1].t));
- const measures=[['global','整体缩短幅度','百分点'],['local','局部缩短幅度','百分点'],['gap','局部 − 整体','百分点'],['cv','区域变异系数',''],['R','相位集中度 R',''],['bpm','整体搏动频率','次/分']];
+ const measures=[['global','整体缩短幅度','百分点'],['local','局部幅度中位数','百分点'],['gap','局部 − 整体','百分点'],['cv','区域变异系数',''],['R','相位集中度 R',''],['bpm','整体搏动频率','次/分']];
  // The fitted period only identifies candidate peak neighbourhoods. All intervals
  // come from sampled times. No missing troughs, peaks or recoveries are imputed.
  function timing(rows,a){
@@ -1795,25 +1961,28 @@ const FunctionalProfile=((M,D)=>{
  function make(rows,m,a,r,options={}){
   const {sim=false,approx=false,reason='',excluded=false,pressure=false}=options;
   const [code,title,action]=classify(a,m,r),q=code==='Q',partial=m.partial||!m.complete;
-  const stable=code==='C1'&&a.scope==='consistent'&&!!a.wholeBpm&&a.regions.length>=6&&!partial&&!pressure&&num(r.local);
+  const activity=options.activity||D.localActivity(rows,a);
+  const stable=!activity.flag&&code==='C1'&&a.scope==='consistent'&&!!a.wholeBpm&&a.regions.length>=6&&!partial&&!pressure&&num(r.local);
   const segments=a.windows.length?a.windows:[a];
   const split=segments.find(s=>s.code==='separated')||(a.code==='separated'?a:null);
   const seq=split||(segments.find(s=>s.regions.length&&s.wholeBpm)||a);
-  const hidden=!q&&!a.wholeBpm&&a.regions.length>=2;
+  const focus=activity.checks[activity.focus];
+  const hidden=activity.flag;
   const grade=sim?'模拟演示':q?'需要复核':partial||pressure?'形态待核':a.scope==='consistent'?'分段一致':a.scope==='single'?'单时段观察':'分段待核';
   let why=q?(a.scope==='limited'?'至少一个时间窗可读时刻不足。':a.detail):
    split?(split.span||'所选时段')+(split.wholeBpm?'整体约 '+split.wholeBpm+' 次/分，':'')+split.regions.length+'/8 区呈共同节律，'+split.separated+'/'+split.pairs+' 对区域存在重复时差。':
    a.scope==='window_sensitive'?segments.map(w=>w.span+'，'+(w.wholeBpm?'整体约 '+w.wholeBpm+' 次/分':'整体节律未确认')+(w.regions.length?'，'+w.regions.length+'/8 区有重复缩短':'')).join('。')+'。':
-   hidden?'整体节律未确认，'+a.regions.length+'/8 区仍有重复缩短。':a.summary;
+   hidden&&a.regions.length&&!a.wholeBpm?'整体节律未确认，'+a.regions.length+'/8 区仍有重复缩短。':a.summary;
   if(!q&&split&&a.scope==='window_sensitive')why+='两段不能合并判为持续分离。';
   if(!q&&code==='C2')why+='固定的先后顺序也可能很规律。';
   if(!q&&num(r.local)&&num(r.global)&&code!=='C3'){
    const delta=r.local-r.global;
-   if(Math.abs(delta)>=.001)why+='全段局部缩短幅度比整体'+(delta>0?'高 ':'低 ')+fmt(Math.abs(delta))+' 个百分点。'
+   if(Math.abs(delta)>=.001)why+='全段各区缩短幅度中位数比整体'+(delta>0?'高 ':'低 ')+fmt(Math.abs(delta))+' 个百分点。'
   }
   if(a.code==='quiet'&&code==='Q')why='可读曲线的活动很弱，整体和局部尚不能共同复核。';
   const section=x=>x?.span?x.span+' · ':'';
-  const regional=q?'先修复取景或跟踪，再读局部时序。':
+  const regional=hidden?focus.target.kind==='repeat'?'保留局部重复缩短的片段，核对原片与跟踪。':'复查局部形变和原始纹理，暂不按周期计数。':
+    q?'先修复取景或跟踪，再读局部时序。':
     split?section(split)+'适合研究区域收缩先后，保留该片段。':
     code==='C1'?'可比较各区的缩短幅度与方向。':
     code==='C3'?'可留作低活动观察，先复核拍摄条件。':
@@ -1830,7 +1999,7 @@ const FunctionalProfile=((M,D)=>{
   const regions=a.regions.length;
   const summaryRows=[
    ['形态与边界',m.group?.replace(/，外缘待核$/,'')||'待核实',m.boundary||'边界待核实'],
-   ['力学读数',num(r.local)?'整体 '+fmt(r.global)+' · 局部 '+fmt(r.local):'共同读数不足',num(r.local)?'缩短幅度（百分点） · '+r.usable+'/8 区':'需整体与至少三区同帧可读'],
+   ['力学读数',num(r.local)?'整体 '+fmt(r.global)+' · 局部中位 '+fmt(r.local):'共同读数不足',num(r.local)?'缩短幅度（百分点） · '+r.usable+'/8 区':'需整体与至少三区同帧可读'],
    ['整体节律',a.wholeBpm?a.wholeBpm+' 次/分':'未确认',a.wholeBpm?'复核 '+a.wholeCycles+' 个周期':'所选时段未确认稳定节律'],
    ['区域协调',num(a.R)?'相位集中度 '+fmt(a.R,2):'证据不足',a.regions.length>=2?regions+'/8 区有共同节律':'共同节律未确认'],
    ['收缩与恢复',timingRead?'达峰 '+Math.round(1000*timingRead.rise)+' ms · 半恢复 '+Math.round(1000*timingRead.half)+' ms':'暂不估计',timingRead?timingRead.n+' 个完整周期'+(num(timingRead.cv)?' · 搏间期 CV '+fmt(100*timingRead.cv,1)+'%':''):'需至少两次完整收缩和恢复'],
@@ -1840,7 +2009,8 @@ const FunctionalProfile=((M,D)=>{
     [['稳定对照',control],['区域研究',regional],['样本跟进',next]];
   const sample=sim?{why:'模拟样本不进入实验参考比较'}:firstSix(rows,m,reason,approx,options.duration);
   const comparison=compare(sample,options.bank,options.sha,options.tag,excluded);
-  return {code,title,action:sim?'仅演示判读流程':pressure?'优先核查形态记录':action,grade,why,summaryRows,use,
+  return {code,title,action:sim?'仅演示判读流程':pressure?'优先核查形态记录':hidden?'优先复核局部活动':action,grade,why,summaryRows,use,
+   activity,eye:sim?'unknown':options.eye||'unknown',
    comparison,sample,timeNote,timing:timingRead,hidden,stable:stable&&!sim,scope:a.scope,
    segments:a.windows.map(w=>({name:w.span,text:w.brief,index:w.index,code:w.code,R:w.R,detail:w.note})),
    caution:!!(partial||pressure||q||code==='C4'||code==='C3'),sim};
@@ -1851,6 +2021,36 @@ if(typeof module!=='undefined')module.exports=FunctionalProfile;
 </script><script>'use strict';
 const ProfileView=(()=>{
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const eyeNames={unknown:'未记录',absent:'未见明显搏动',visible:'可见搏动',unclear:'看不清'};
+ const eyeLabel=p=>p.sim?'模拟演示':eyeNames[p.eye]||eyeNames.unknown;
+ function localTitle(p){
+  const l=p.activity;
+  if(!l)return '';
+  if(p.eye==='absent'&&!p.sim&&l.hasSignal){
+   const c=l.checks.find(e=>e.level==='repeat')||l.checks[l.focus];
+   return '肉眼未见明显搏动，'+c.name+c.localText
+  }
+  return l.title
+ }
+ function localPanel(p,web){
+  const a=p.activity;if(!a)return '';
+  const eye=p.sim?'':'<label class="fp-eye">原片肉眼观察<select aria-label="原片肉眼观察" data-fp-eye>'+
+    Object.entries(eyeNames).map(([v,t])=>'<option value="'+v+'"'+(v===p.eye?' selected':'')+'>'+t+'</option>').join('')+'</select></label>';
+  const lines=a.checks.map((s,j)=>{
+   const buttons=s.regions.length?Array.from({length:8},(_,k)=>{
+    const r=s.regions.find(x=>x.region===k+1);
+    if(!r)return '<div class="fp-silent">R'+(k+1)+'<small>—</small></div>';
+    const label='<b>R'+r.region+'</b> '+(r.kind==='repeat'?r.cycles+' 周期':'波动')+'<small>'+r.time.toFixed(2)+' s ↗</small>';
+    return '<button type="button" data-local-frame="'+r.frame+'" data-local-region="'+r.region+
+     '" class="'+(r.kind==='repeat'?'is-repeat':'is-change')+'" title="查看第 '+r.frame+' 帧，幅度 '+r.amp.toFixed(3)+' 个百分点">'+label+'</button>'
+   }).join(''):'';
+   return '<div class="fp-observation'+(s.flag?' fp-alert':'')+'"><div><b>'+esc(s.name)+'</b> '+esc(s.globalText)+'<small>可读 '+s.readable+'/8 区</small></div><div class="fp-targets">'+(buttons||esc(s.localText))+'</div></div>'
+  }).join('');
+  return '<section class="fp-local" aria-label="局部活动复核"><div class="fp-local-top"><div><span>局部活动复核</span><h3>'+esc(localTitle(p))+'</h3></div>'+eye+'</div>'+
+    (a.compareText?'<p class="fp-match">'+esc(a.compareText)+'</p>':'')+
+    lines+'<p class="fp-note">'+esc(a.note)+(a.hasSignal?' 点区域定位原帧。横杠表示没有可标记的事件。':'')+
+    (p.sim?'':web?' 肉眼观察仅随本次结果导出。':' 肉眼观察单独记录，不改变算法分型。')+'</p></section>'
+ }
  function panel(p,{web=false,manual=false,hasBank=false}={}){
   if(!p)return '';
   const ref=p.comparison;
@@ -1871,12 +2071,13 @@ const ProfileView=(()=>{
     '<span data-fp-notice role="status"></span></div>':'';
   return '<section class="fp-panel'+(p.caution?' fp-review':'')+'" aria-label="功能表型与实验建议">'+
     '<div class="fp-heading"><div class="fp-badge">'+esc(p.code)+'</div><div><span>综合判读 · '+esc(p.grade)+'</span><h2>'+esc(p.title)+'</h2><p>'+esc(p.why)+'</p></div><strong>'+esc(p.action)+'</strong></div>'+
+    localPanel(p,web)+
     '<div class="fp-uses">'+list+'</div>'+
     (parts?'<div class="fp-windows">'+parts+'</div>':'')+
     '<div class="fp-cols"><div><h3>本次录像</h3><div class="fp-cells">'+cells+'</div><p class="fp-note">'+esc(p.timeNote)+'</p></div>'+
     '<div class="fp-cohort"><div class="fp-sub"><h3>'+esc(ref.title)+(ref.n?' · n = '+ref.n:'')+'</h3>'+choices+'</div>'+compare+'<p class="fp-note">'+esc(ref.note)+'</p>'+commands+'</div></div></section>'
  }
- return {panel}
+ return {panel,eyeLabel,localTitle}
 })();
 </script><script>'use strict';
 const $=id=>document.getElementById(id),list=s=>Array.from(document.querySelectorAll(s)),M=Mechanics;
@@ -1908,13 +2109,19 @@ function validateBank(b){
 function showProfile(tag='',noticeText=''){
  const o=results;if(!o)return;
  const bank=sessionBaseline||importedBank||localBank;
- const p=o.profile=FunctionalProfile.make(o.rows,o.m,o.assessment,o.r,{sim:o.sim,approx:o.approx,reason:o.reason,sha:o.sha,bank,tag,duration:source.duration});
+ const p=o.profile=FunctionalProfile.make(o.rows,o.m,o.assessment,o.r,{sim:o.sim,approx:o.approx,reason:o.reason,sha:o.sha,bank,tag,duration:source.duration,eye:o.eye,activity:o.profile?.activity});
  const host=$('profile');host.hidden=false;
  host.innerHTML=ProfileView.panel(p,{web:true,manual:!!sessionBaseline,hasBank:!!importedBank});
  $('goProfile').textContent=p.code+' · '+p.action+'  ›';
  const get=s=>host.querySelector('[data-fp-'+s+']');
  if(get('select'))get('select').onchange=e=>showProfile(e.target.value);
+ if(get('eye'))get('eye').onchange=e=>{o.eye=e.target.value;showProfile(tag)};
  host.querySelectorAll('[data-fp-jump]').forEach(b=>b.onclick=()=>jump(+b.dataset.fpJump));
+ host.querySelectorAll('[data-local-frame]').forEach(b=>b.onclick=()=>{
+   selected=+b.dataset.localRegion-1;
+   list('#series button').forEach((q,i)=>q.setAttribute('aria-pressed',String(i-1===selected)));
+   jump(+b.dataset.localFrame-1);setView('raw');chart()
+ });
  if(get('notice'))get('notice').textContent=noticeText;
  if(get('save'))get('save').onclick=()=>{
    if(!o.sha){get('notice').textContent='文件过大或无法核对身份，未设为对照。';return}
@@ -2576,10 +2783,15 @@ $('csv').onclick=()=>{
  fields.push('screening_phenotype','rhythm_scope','measured_beat_count','rise_s','half_recovery_s','interval_cv','comparison_n','whole_percentile','local_percentile');
  const fp=results.profile,b=fp?.timing,ref=fp?.comparison;
  const more=[fp?.code,fp?.scope,b?.n,b?.rise,b?.half,b?.cv,ref?.n,...['global','local'].map(k=>ref?.items.find(item=>item.key===k)?.rank)];
+ fields.push('visual_observation','whole_activity_status','local_repeat_regions','local_fluctuation_regions','window_whole_status','window_repeat_regions','window_fluctuation_regions','same_regions_across_windows','review_anchor_regions');
+ const cells=(s,kind)=>s?.regions.filter(r=>r.kind===kind).map(r=>'R'+r.region).join('|')||'';
+ const checks=fp?.activity?.checks||[],whole=checks[0];
  const data=rows.map((r,i)=>{
+  const local=checks.length===3?checks[i<checks[2].index?1:2]:whole;
+  const focus=[fp?.eye,whole?.whole,cells(whole,'repeat'),cells(whole,'change'),local?.whole,cells(local,'repeat'),cells(local,'change'),fp?.activity?.matched.map(r=>'R'+r.region).join('|'),[...new Set(checks.flatMap(c=>c.regions.filter(t=>t.frame===i+1).map(t=>'R'+t.region)))].join('|')];
   const d=results.data.details[i],obs=results.m.samples.find(a=>a.i===i);
   const win=a.windows.length?a.windows[i<a.windows[1].index?0:1]:null;
-  return [kind==='demo'?'simulation':'video',engine,timeSource,r.t,r.all,...r.v,r.n,...r.counts,i+1,Number(i===results.data.rep),results.data.mode,d.median,d.active.length,d.axes,obs?.code,obs?.outer===undefined?'':Number(!!obs.outer),review?'review':'',...d.region.flatMap(a=>[a.rate,a.vx,a.vy,a.count,a.axisCount]),...clip,a.title,a.scope,win?.span,win?.code,win?.wholeBpm,win?.regionalBpm,win?.R,win?.pairs,win?.separated,Number(i===base.refIndex),base.refTime,base.method,obs?.method,box?.auto?'auto':box?'manual':'full',base.x,base.y,base.nw,base.nh,...more].join(',')
+  return [kind==='demo'?'simulation':'video',engine,timeSource,r.t,r.all,...r.v,r.n,...r.counts,i+1,Number(i===results.data.rep),results.data.mode,d.median,d.active.length,d.axes,obs?.code,obs?.outer===undefined?'':Number(!!obs.outer),review?'review':'',...d.region.flatMap(a=>[a.rate,a.vx,a.vy,a.count,a.axisCount]),...clip,a.title,a.scope,win?.span,win?.code,win?.wholeBpm,win?.regionalBpm,win?.R,win?.pairs,win?.separated,Number(i===base.refIndex),base.refTime,base.method,obs?.method,box?.auto?'auto':box?'manual':'full',base.x,base.y,base.nw,base.nh,...more,...focus].join(',')
  });
  save(new Blob(['\ufeff'+[fields.join(','),...data].join('\r\n')],{type:'text/csv;charset=utf-8'}),'csv');
 };
