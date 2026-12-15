@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8yjU6VTkzk3RN4ktTaOsAet8nE1Dev5jzXLeWUs6rT4=' 'sha256-wRsn4c0zbLoMX4It550YTmV1hYY5E7CVxMt+GAwrKBo=' 'sha256-xv6PtNbryUi6VXs1p+pO4ybJ5oKOfDesfF/5j9X0fwQ=' 'sha256-VuqJvG5Z5i6gLBMfEx32XpOnaNUxpXxFrWXMXwoCiEs=' 'sha256-CWNhSTbySCENE4Fniby6A9IdZrpee06uomboebRb8Fo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8yjU6VTkzk3RN4ktTaOsAet8nE1Dev5jzXLeWUs6rT4=' 'sha256-wRsn4c0zbLoMX4It550YTmV1hYY5E7CVxMt+GAwrKBo=' 'sha256-anWSm/MV5scNaNv/gEcsNCXdvmuj/UrYAPm2BdzJhNU=' 'sha256-3x/R2kuUqiTNJiftAUcT7kbesCQTP8VvL+1BVtBQV9Q=' 'sha256-2H4cUOKyHbxsDXQF/TJVLQ1OqcN33HEh4LVbHSeEASo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f5f6f8">
 <meta name="description" content="在这台设备上分析明场录像，查看心脏类器官八区的运动和缩短量。视频和结果均在本机处理。">
@@ -126,6 +126,31 @@ header{position:sticky;top:0;z-index:8;box-shadow:0 2px 8px #17203105}
  .logo{font-size:1.22rem;gap:4px}.logo img{width:27px;height:27px}
 }
 @media(max-width:355px){.logo img,.right #uploadTop svg{display:none}.right{gap:4px}#uploadNext span{display:none}}
+
+/* The clip-level verdict stays separate from the single-frame mechanics. */
+#functionResult{--fn:#10635c;margin:13px 0 9px;padding:13px 15px;background:#edf6f3;border:1px solid #c5e3db;border-radius:12px;line-height:1.5}
+#functionResult.review{--fn:#85451b;background:#fff7ed;border-color:#f0dbc0}
+#functionResult h3,#fnStatus{font-size:.86rem;color:var(--fn);font-weight:600}
+#functionResult h3{display:inline-flex;align-items:center;gap:6px}
+#functionResult svg{width:19px;height:19px}
+#fnStatus{font-size:.8rem}
+#fnLabel{display:block;font-size:1.19rem;line-height:1.4;margin:5px 0}
+#fnDetail{color:var(--ink);font-size:.95rem;font-variant-numeric:tabular-nums}
+#fnNext{margin-top:4px;font-size:.88rem}
+#fnWindows{display:grid;gap:5px;margin:9px 0}
+#fnWindows button{background:#ffffffc9;border:1px solid #162d381c;display:grid;grid-template-columns:auto 1fr auto;text-align:left;padding:7px 9px;gap:9px;font-size:.84rem;align-items:center}
+#fnWindows button:hover{background:white;border-color:var(--fn)}
+#fnWindows button::after{content:"›";font-size:1.2rem;color:var(--fn)}
+#fnWindows b{color:var(--fn);white-space:nowrap}
+#quality{overflow-wrap:anywhere}
+#quality{font-size:.84rem;margin:6px 0 10px}
+#verdictBox{background:#f6f7f7;color:#46555e;border:0;border-radius:8px;line-height:1.45}
+#verdictBox.caution{background:#fff8f1;color:#75401e}
+.interpretation{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:26px;margin:17px 0 0;padding:16px 20px;background:#f4f7f7;border-radius:12px;line-height:1.55}
+.interpretation h3{font-weight:650;font-size:.93rem;color:var(--teal);margin:0 0 4px}
+.interpretation strong{font-size:1.14rem}
+.interpretation p{font-size:.94rem;margin-top:3px}
+@media(max-width:750px){.interpretation{grid-template-columns:1fr;padding:14px;gap:12px;margin-top:13px}#functionResult{padding:12px}#fnLabel{font-size:1.08rem}}
 </style>
 </head>
 <body>
@@ -154,7 +179,7 @@ header{position:sticky;top:0;z-index:8;box-shadow:0 2px 8px #17203105}
 <main class="wrap">
  <input type="file" accept="video/*,.mp4,.m4v,.mov,.webm,.avi" id="file" hidden aria-label="选择本机视频文件">
  <div id="fileNotice" role="status" aria-live="polite" hidden></div>
- <div class="intro"><div><h1>心脏类器官运动分析</h1><p>检查成团形态，对比整体与八区运动，生成双图和分析报告。</p></div>
+ <div class="intro"><div><h1>心脏类器官运动分析</h1><p>检查成团形态，判断搏动节律与八区协调性，生成双图和报告。</p></div>
  <button id="clear" hidden>清除本次数据</button></div>
  <div class="layout">
   <section class="viewer" id="player">
@@ -189,6 +214,11 @@ header{position:sticky;top:0;z-index:8;box-shadow:0 2px 8px #17203105}
    </section>
    <section class="summary" id="summary" hidden>
     <div class="split"><h2>分析结果</h2><span class="tag" id="resultKind"></span></div>
+    <div id="functionResult" role="status" aria-live="polite" aria-atomic="true">
+     <div class="split"><h3><svg><use href="#wave"/></svg>功能判断</h3><span id="fnStatus"></span></div>
+     <strong id="fnLabel"></strong>
+     <p id="fnDetail"></p><div id="fnWindows" hidden></div><p id="fnNext"></p>
+    </div>
     <p id="quality"></p>
     <button type="button" id="uploadNext"><svg><use href="#upload"/></svg>上传新样本<span>或将录像拖到这里</span></button>
     <div id="verdictBox"><strong id="verdict"></strong><span id="quickRate"></span></div>
@@ -204,6 +234,10 @@ header{position:sticky;top:0;z-index:8;box-shadow:0 2px 8px #17203105}
  </div>
  <section class="block" id="report" hidden>
   <div class="split"><h2>形态判读与自动报告</h2><button id="pdf" class="primary"><svg><use href="#download"/></svg>下载报告 PDF</button></div>
+  <div class="interpretation">
+   <div><h3>功能判断</h3><strong id="reportLabel"></strong><p id="reportBeat"></p></div>
+   <div><h3>判断依据</h3><p id="reportBasis"></p><p id="reportNext"></p></div>
+  </div>
   <div class="morph">
    <div class="thumb"><canvas id="outline" role="img" aria-label="参考帧的主体轮廓"></canvas></div>
    <div class="feature"><span>成团情况</span><strong id="group"></strong><p id="evidence"></p></div>
@@ -242,9 +276,15 @@ header{position:sticky;top:0;z-index:8;box-shadow:0 2px 8px #17203105}
  <h3>本机计算</h3><p id="testInfo"></p>
  <h3>怎样选择录像</h3><p>选一个轮廓清楚、背景较亮的主体。多个组织同框时，先点「框选主体」再拖动。手机上如无法选择或解码文件，可在系统浏览器打开，试用 H.264 编码的 MP4 文件。</p>
  <h3>运动怎样测量</h3><p>对首帧作灰度分割，固定八个 45° 分区，每区选取至多 30 个纹理点。以双向光流追踪，保留局部相关不低于 0.80、往返偏差不超过 0.35 个分析像素的点。整体和分区分别作加权仿射拟合，缩短量为 100 × (1 − 两个主伸长比的均值)。刚体平移和旋转不会产生理论缩短量。</p>
- <p>每区至少需要 6 个有效点并通过空间覆盖与形变检查。区域覆盖需达到 80%，整体与至少三区的共同可读时刻也需达到 80% 且不少于 20 个。幅度取共同时间点去线性趋势后的第 95 与第 5 百分位之差。局部取各区幅度中位数，变异系数为样本标准差除以均值，协调性取区域间相关系数中位数。</p>
+ <p>每区至少需要 6 个有效点并通过空间覆盖与形变检查。区域覆盖需达到 80%，整体与至少三区的共同可读时刻也需达到 80% 且不少于 20 个。幅度取共同时间点去线性趋势后的第 95 与第 5 百分位之差。局部取各区幅度中位数，变异系数为样本标准差除以均值，区域相关取两两相关系数中位数。</p>
+ <h3>功能判断怎样得出</h3>
+ <p>依据整段录像中整体和八区的二维缩短曲线，分别寻找重复的机械节律。候选频率至少覆盖 3 个周期，整体在 0.15–2.5 Hz、局部在 0.1–3 Hz 内搜索，每周期至少采样 8 次。局部取拟合较好的至多 4 区的平均拟合优度来选共同频率。结果按录像时间换算，变速视频会改变读数。</p>
+ <p>单条曲线覆盖至少 80%，整体至少 36 个时刻，区域至少 24 个。用线性趋势和正弦项拟合，整体与局部的拟合优度分别至少为 0.35 和 0.30，振幅与标准误之比分别至少为 5 和 3，拟合峰谷差至少为 0.05 个百分点。逐周期复核时每窗至少 8 个时刻，覆盖周期的 65%，最大间隔不超过周期的 35%，拟合优度至少 0.30、振幅与标准误之比至少 3。至少 3 个周期且过半或恰好一半的周期可读，相位集中度至少为 0.80。</p>
+ <p>区域对需共同通过至少 3 个周期，且相位差的集中度不低于 0.80。至少 4 区、其中至少一半区域对能复核时才判断协调性。跨区相位集中度 R 越接近 1，各区节律的起伏越同步。R ≥ 0.80 且无明确时差为近同相。R ≤ 0.60 且有可重复时差为相位分离。时差须在扣除两倍相位离散度后仍超过 30° 和两帧对应的相角，并与整段估计一致。</p>
+ <p>新载入的录像默认分析前 15 秒，短片依实际时长。可选只看前 6 秒。读到至少 10 秒时，再分别复核前 6 秒及其余片段。两段分类不同或整体节律相差超过较高值的 15%，会提示分段复核。短窗口可能因可见周期少而无法确认节律。分段对照不增加独立样本数。</p>
+ <p>这些是试用版的影像筛查规则。整体与局部独立估计，读数略有不同很常见。机械相位不能直接判断电传导、组织损伤或可否续培。主体截断、多团混入或时间戳不可靠时，先复核录像。</p>
  <h3>形态与边界</h3><p>均匀抽查最多 12 个时刻，将灰度阈值上下各调整对比范围的 6%。主团占前景至少 82%、无较大次团为单团候选。至少两个主要团块且主团占比不超过 72% 为多团候选。三种阈值需一致，主体掩膜交并比至少 0.80，时刻一致率至少 80%。面积指填孔后的二维轮廓占选区比例。边界检查包含浅色外缘。</p>
- <h3>主缩短率与主缩短轴</h3><p>在同一区域内选最多 10 个连线不出组织的邻近点，用加权仿射拟合得到形变梯度。按实际采样时间计算格林应变张量的变化率。最小特征值的负值取正部并乘 100，得到主缩短率（%/s）。主轴没有箭头。蓝箭头用五点时间窗求去刚体运动后的速度，长度正比于速度。两图定位在同一首帧轮廓上。</p>
+ <h3>主缩短率与主缩短轴</h3><p>双图的周期拟合针对单个位置。局部能拟合到周期成分时，整体仍可能缺少稳定节律。在同一区域内选最多 10 个连线不出组织的邻近点，用加权仿射拟合得到形变梯度。按实际采样时间计算格林应变张量的变化率。最小特征值的负值取正部并乘 100，得到主缩短率（%/s）。主轴没有箭头。蓝箭头用五点时间窗求去刚体运动后的速度，长度正比于速度。两图定位在同一首帧轮廓上。</p>
  <p>至少 96 个有效时刻才做去趋势周期拟合，拟合优度需达到 0.20。主轴另需偏应变拟合达标、至少 92 个可求导时刻和轴向集中度 ≥ 0.30。若周期覆盖不足，改用 5 与 7 个时刻双窗复核，缩短率须连续三次通过噪声和一致性检查，轴间夹角不超过 15°，各向异性不低于 0.30。</p>
  <h3>代表帧</h3><p>从中间 80% 采样时刻中选择。周期拟合取至少 20 个有效位置且中位主缩短率最高的时刻。短时或稀疏读数取覆盖最多的时刻，均无读数时仅定位便于复核的时刻。编号按分析实际取样顺序排列。两图只在同区邻近的受支持位置着色。手动切换双图不改变自动报告。</p>
  <h3>结果范围</h3><p>试用版按浏览器解码时刻取样，最长分析开头 15 秒。图像长边最多 448 像素。方向箭头表示扣除刚体运动后的面内位移。形变色图与三维图采用同区相邻点距的缩短中位数。三维图的高度编码缩短量，空间定位限于原始成像平面。这里不运行完整版 CS-4DGS 训练、SURD 预测或培养结局判定。</p>
@@ -873,6 +913,195 @@ const Readout=((M)=>{
   });
   return {mode,rep,details,top,points:p.length}
  }
+ // Screening readout on the measured shortening curves. No interpolation and no
+ // reliance on the single frame picked for the rate maps.
+ const tau=2*Math.PI;
+ const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+ function circular(phases){
+  const x=avg(phases.map(Math.cos)),y=avg(phases.map(Math.sin));
+  return {R:Math.min(1,hypot(x,y)),phase:Math.atan2(y,x)}
+ }
+ // Fit intercept, optional trend and sinusoidal basis. Use the larger of the
+ // two coefficient standard errors as a descriptive signal screen only.
+ function traceFit(series,f,trend=true){
+  const n=series.length;if(n<8)return null;
+  const t0=series[0][0],w=tau*f;
+  let tx=0,ty=0,tc=0,ts=0,xx=0,xy=0,xc=0,xs=0,yy=0,cc=0,ss=0,cs=0,yc=0,ys=0;
+  for(const [t,y] of series){
+   const x=t-t0,c=Math.cos(w*t),s=Math.sin(w*t);
+   tx+=x;ty+=y;tc+=c;ts+=s;xx+=x*x;xy+=x*y;xc+=x*c;xs+=x*s;
+   yy+=y*y;cc+=c*c;ss+=s*s;cs+=c*s;yc+=y*c;ys+=y*s
+  }
+  xx-=tx*tx/n;xy-=tx*ty/n;xc-=tx*tc/n;xs-=tx*ts/n;
+  if(xx<1e-12)return null;
+  const b=trend?1/xx:0;
+  yy-=ty*ty/n+b*xy*xy;cc-=tc*tc/n+b*xc*xc;ss-=ts*ts/n+b*xs*xs;
+  cs-=tc*ts/n+b*xc*xs;yc-=ty*tc/n+b*xy*xc;ys-=ty*ts/n+b*xy*xs;
+  const det=cc*ss-cs*cs;
+  if(det<1e-9||yy<1e-12)return null;
+  const u=(yc*ss-ys*cs)/det,v=(ys*cc-yc*cs)/det;
+  const amp=hypot(u,v),rss=Math.max(0,yy-u*yc-v*ys);
+  const se=Math.sqrt(Math.max(1e-24,rss/(n-(trend?4:3))*Math.max(cc,ss)/det));
+  return {phase:Math.atan2(-v,u),amp,ratio:amp/se,r2:Math.max(0,1-rss/yy)}
+ }
+ function rhythmPeak(curves,low,high){
+  if(!curves.length||!(low<=high))return null;
+  // Top four curves contribute equally. A large amplitude cannot dominate.
+  function score(f){
+   const values=curves.map(a=>traceFit(a,f)).map(fit=>fit&&2*fit.amp>=.05?fit.r2:0);
+   return avg(values.sort((a,b)=>b-a).slice(0,4))
+  }
+  let best=0,f=null;
+  const step=(high-low)/359;
+  for(let i=0;i<360;i++){
+   const p=low+step*i,s=score(p);
+   if(s>best){f=p;best=s}
+  }
+  if(f===null)return null;
+  let lo=Math.max(low,f-step),hi=Math.min(high,f+step);
+  for(let j=0;j<17;j++){
+   const p=lo+(hi-lo)/3,q=hi-(hi-lo)/3;
+   if(score(p)>score(q))hi=q;else lo=p
+  }
+  const q=(lo+hi)/2;
+  return score(q)>best?q:f
+ }
+ function checkRhythm(points,f,origin,count,whole=false){
+  if(!points||!f||whole&&points.length<36)return null;
+  const fit=traceFit(points,f);
+  if(!fit||fit.r2<(whole ? .35 : .30)||fit.ratio<(whole?5:3)||2*fit.amp<.05)return null;
+  const phase=indices(count).map(j=>{
+   const a=points.filter(([t])=>{const u=(t-origin)*f;return u>=j&&u<j+1});
+   if(a.length<8||(a[a.length-1][0]-a[0][0])*f<.65||a.some(([t],i)=>i&&(t-a[i-1][0])*f>.35))return null;
+   const z=traceFit(a,f,false);
+   return z&&z.r2>=.30&&z.ratio>=3&&2*z.amp>=.05?z.phase:null
+  });
+  const valid=phase.filter(finite),ok=valid.length>=Math.max(3,count*.5);
+  if(!ok||circular(valid).R<.8)return null;
+  return {phase,angle:fit.phase,n:valid.length}
+ }
+ function phasePairs(valid,f,step){
+  const pairs=[],limit=Math.max(Math.PI/6,2*tau*f*step);
+  for(let i=0;i<valid.length;i++)for(let j=0;j<i;j++){
+   const a=valid[i],b=valid[j],d=[];
+   a.phase.forEach((p,k)=>{if(finite(p)&&finite(b.phase[k]))d.push(p-b.phase[k])});
+   if(d.length<3)continue;
+   const {R,phase}=circular(d);if(R<.8)continue;
+   const sd=Math.sqrt(-2*Math.log(R));
+   if(Math.abs(wrap(phase-a.angle+b.angle))>Math.max(Math.PI/4,2*sd))continue;
+   pairs.push({a:a.id,b:b.id,n:d.length,separated:Math.abs(phase)-2*sd>limit})
+  }
+  return pairs
+ }
+ function assess(rows,m,reason='',approx=false){
+  const base={wholeBpm:null,regionalBpm:null,wholeCycles:null,regions:[],pairs:null,separated:null,R:null,caution:true};
+  const stop=(detail,next)=>({...base,code:'unreadable',label:'暂时无法判断搏动',detail,next,basis:'功能判读需要一个可稳定追踪的主体和可靠的采样时间。'});
+  if(m.same==='many')return stop('视野中有多个团块，合并后无法判断单个样本的搏动。','框选一个主体，保留相连的透明组织和一圈背景。');
+  if(m.clipped)return stop('主体轮廓触边，局部运动可能被截断。','扩大选区或选择主体完整的录像。');
+  if(reason||m.same!=='one')return stop('未能持续辨认同一个主团块。','复核主体轮廓与清晰度，重新框选后分析。');
+  if(approx)return stop('浏览器只提供近似取帧时间，无法排除重复帧。','保留形变图供复核，换用能读取视频时间戳的浏览器再试。');
+  const n=rows.length,t=rows.map(r=>r.t),span=t[n-1]-t[0];
+  const short=()=>stop('连续可读的时间不足，或每个周期的有效采样过少。','优先尝试前 15 秒，检查帧率和区域跟踪覆盖。');
+  if(n<24||t.some((v,i)=>!finite(v)||i>0&&v<=t[i-1]))return short();
+  const dt=median(t.slice(1).map((x,i)=>x-t[i]));
+  const low=Math.max(.1,3/span),high=Math.min(3,1/(8*dt));
+  if(low>high)return short();
+  const curve=k=>rows.map(r=>[r.t,k<0?r.all:r.v[k]]).filter(p=>finite(p[1]));
+  const supported=a=>a.length>=Math.max(24,n*.8)&&a[a.length-1][0]-a[0][0]>=.8*span;
+  const whole=curve(-1),local=indices(8).map(id=>({id:id+1,a:curve(id)})).filter(r=>supported(r.a));
+  const wholeOK=supported(whole)&&whole.length>=36;
+  if(!wholeOK&&!local.length)return short();
+  const wf=wholeOK?rhythmPeak([whole],Math.max(.15,low),Math.min(2.5,high)):null;
+  const rf=rhythmPeak(local.map(v=>v.a),low,high);
+  const cycles=f=>Math.floor(f*span+1e-7);
+  const beat=checkRhythm(whole,wf,t[0],cycles(wf),true);
+  const valid=local.map(({id,a})=>{
+   const q=checkRhythm(a,rf,t[0],cycles(rf));return q&&{id,...q}
+  }).filter(Boolean);
+  const sz=valid.length,ids=valid.map(q=>q.id);
+  const wholeBpm=beat?Math.round(60*wf):null,regionalBpm=sz>=2?Math.round(60*rf):null;
+  const pairs=phasePairs(valid,rf,dt),sep=pairs.filter(x=>x.separated);
+  const linked=new Set(pairs.flatMap(p=>[p.a,p.b]));
+  const shared=valid.filter(q=>linked.has(q.id));
+  const R=shared.length>=4&&pairs.length>=shared.length*(shared.length-1)/4?circular(shared.map(q=>q.angle)).R:null;
+  let code,label,detail,next;
+  if(sz<1&&!beat){
+   // This separate activity floor is an observation limit, not a viability cut-off.
+   const amp=a=>{
+    const t=avg(a.map(q=>q[0])),x=a.map(q=>q[0]-t),s=x.reduce((r,v)=>r+v*v,0);
+    const b=x.reduce((r,v,i)=>r+v*a[i][1],0)/s,y=a.map((q,i)=>q[1]-x[i]*b);
+    return M.quant(y,.95)-M.quant(y,.05)
+   };
+   const pool=local.map(q=>q.a);if(wholeOK)pool.push(whole);
+   const weak=pool.every(a=>amp(a)<.05);
+   code=weak?'quiet':'variable';
+   label=weak?'可测形变很弱':'未确认重复搏动';
+   detail=weak?'可读曲线的缩短幅度均低于 0.05 个百分点。':'缩短曲线有波动，未通过稳定节律检查。';
+   next='复核回放和更长片段。未检出稳定节律不能判定停搏或失活。'
+  }else{
+   const mismatch=beat&&sz>=2&&Math.abs(wf-rf)>Math.max(1/span,.10*wf);
+   if(mismatch){code='mixed';label='整体与局部主频不同'}
+   else if(R!==null&&R<=.6&&sep.length){code='separated';label='周期性缩短，区域相位分离'}
+   else if(R!==null&&R>=.8&&!sep.length){code='together';label='周期性缩短，多区近同相'}
+   else if(R!==null){code='intermediate';label='周期性缩短，区域时序有差异'}
+   else if(sz>=2){code='limited';label='多区有节律，协调性待核实'}
+   else if(beat){code='whole';label='整体有重复搏动'}
+   else {code='local';label='仅局部检出重复缩短'}
+   const at=beat?'整体约 '+wholeBpm+' 次/分':'整体节律未确认';
+   detail=at+'。'+(sz>=2?sz+'/8 区检出共同节律，约 '+regionalBpm+' 次/分。':sz?'R'+ids[0]+' 有重复缩短，区域协调性待核实。':'未检出可比较的区域共同节律。');
+   if(code==='together')next='这些区域的收缩起伏大致同步，幅度仍可能不同。';
+   else if(code==='separated')next='不同区域的收缩先后差异可以重复观察到。';
+   else if(code==='intermediate')next=sep.length?'部分区域的收缩先后差异可重复。':'各区高峰时间有分散，稳定的先后关系仍待核实。';
+   else if(code==='mixed')next='先核对原片与曲线，检查是否混入倍频或局部运动。';
+   else next='建议核对八区曲线和更长片段，再比较收缩先后。'
+  }
+  if(m.partial)next+='浅色外缘可能触边，请复核。';
+  const example=sep.length?'例如 R'+sep[0].b+' 和 R'+sep[0].a+'，共 '+sep[0].n+' 个周期。':'';
+  const support=(beat?'整体通过 '+beat.n+' 个周期复核。':'')+(sz?'重复缩短见于 '+ids.map(id=>'R'+id).join('、')+'。':'');
+  const basis=support||'按实际采样时间检查整体和各区的缩短曲线，至少需要 3 个可重复的周期。';
+  const evidence=R===null?'':shared.length+' 区相位集中度 R = '+R.toFixed(2)+'。'+pairs.length+' 对区域的相位关系可重复，其中 '+sep.length+' 对有明确时差。'+example;
+  return {...base,code,label,detail,next,basis:basis+evidence,wholeBpm,regionalBpm,wholeCycles:beat?.n??null,
+   regions:ids,phaseRegions:shared.map(q=>q.id),pairs:sz>=2?pairs.length:null,separated:sz>=2?sep.length:null,R,
+   caution:!!m.partial||R===null||code==='mixed'}
+ }
+
+ // Keep the complete selected interval as the primary readout. Fixed,
+ // non-overlapping windows are an additional check, never a search for the best one.
+ function assessClip(rows,m,reason,approx){
+  const a=assess(rows,m,reason,approx);
+  const result={...a,title:a.label,summary:a.detail,guidance:a.next,windows:[],scope:'single'};
+  const n=rows.length;
+  if(a.code==='unreadable'||n<48)return result;
+  const start=rows[0].t,cut=start+6,last=rows[n-1].t;
+  const dt=median(rows.slice(1).map((r,i)=>r.t-rows[i].t));
+  if(last+dt<cut+4-1e-6)return result;
+  const split=rows.findIndex(r=>r.t>=cut-1e-6);
+  if(split<1)return result;
+  const parts=[rows.slice(0,split),rows.slice(split)];
+  const windows=parts.map((v,i)=>{
+   const q=assess(v,m,reason,approx);
+   const short={together:'多区近同相',separated:'区域相位分离',limited:'多区有节律',whole:'整体有节律',intermediate:'时序有差异',unreadable:'取样不足',variable:'节律未确认',quiet:'可测形变弱',mixed:'主频不同',local:'仅局部有节律'};
+   const span=i?'6 秒后':'前 6 秒';
+   const brief=short[q.code]+(q.wholeBpm?' · 整体约 '+q.wholeBpm+' 次/分':'');
+   const note=span+'，'+brief+(q.regions.length>=2?'，'+q.regions.length+'/8 区检出共同节律':'')+(q.R===null?'':'，R = '+q.R.toFixed(2))+'。';
+   return {...q,span,brief,note,index:i?split:0}
+  });
+  result.windows=windows;
+  const [first,second]=windows;
+  const active=q=>!!(q.wholeBpm||q.regions.length);
+  const change=first.code!==second.code||a.code!==first.code;
+  const differentRate=first.wholeBpm&&second.wholeBpm&&Math.abs(first.wholeBpm-second.wholeBpm)>.15*Math.max(first.wholeBpm,second.wholeBpm);
+  const missing=windows.some(q=>q.code==='unreadable');
+  result.scope=missing?'limited':change||differentRate?'window_sensitive':'consistent';
+  if(result.scope==='consistent')return result;
+  result.caution=true;
+  result.title=missing?'分段证据不足':active(first)!==active(second)?'仅部分时段检出重复缩短':
+   differentRate?'前后段的机械节律不同':active(a)||active(first)?'分段判断不一致':'稳定节律未确认';
+  result.summary=active(a)?'整段判读为“'+a.label+'”。':'未确认贯穿所选时段的稳定节律。';
+  result.guidance=missing?'短片段可读时刻不足，请结合整段结果。':'请分别核对两段回放，避免用单段结果概括全程。';
+  if(m.partial)result.guidance+='浅色外缘可能触边。';
+  return result
+ }
  const methods={periodic:'周期拟合',sparse:'周期拟合 · 稀疏点',short:'短时估计',none:'缩短率证据不足'};
  function narrative(r,m,data,reason,approx){
   const rep=data.details[data.rep],readable=r.amps.filter(finite);
@@ -890,7 +1119,7 @@ const Readout=((M)=>{
   const evidence=data.mode==='short'?'局部短时变化可读，周期证据有限。':data.mode==='sparse'?'周期性读数较稀疏，仅标测点。':'';
   return {verdict,advice,conclusion:reason?m.evidence+'。未获得单一主体的可靠轨迹，暂不报告机械读数。':amps+evidence+rate,limit:'成团外观与运动仅反映拍摄时的表现。存活、收缩力和续培结局需结合独立记录判断。'}
  }
- return {measure,methods,narrative,morphology,frameShape,eig};
+ return {assess,assessClip,measure,methods,narrative,morphology,frameShape,eig};
 })(typeof Mechanics!=='undefined'?Mechanics:require('./mechanics.js'));
 if(typeof module!=='undefined')module.exports=Readout;
 </script><script>'use strict';
@@ -1150,7 +1379,7 @@ const Panels=(()=>{
   }
   rule(1794);
   text(reason?'形态复核记录':'八区力学读数',72,1851,34,true);
-  text(reason?'缺少可靠轨迹，无法计算八区形变':'全片覆盖达标 '+r.usable+'/8 区   ·   共同可读 '+r.n+'/'+r.total+' 个时刻',1728,1850,27,false,teal,880,'right');
+  text(reason?'缺少可靠轨迹，无法计算八区形变':'所选时段覆盖达标 '+r.usable+'/8 区   ·   共同可读 '+r.n+'/'+r.total+' 个时刻',1728,1850,27,false,teal,880,'right');
   const entries=[['分区',col.map((_,k)=>'R'+(k+1))],['可读时刻',r.coverage.map(v=>reason?'—':v)],['缩短幅度（百分点）',r.amps.map(v=>fmt(v,3))],['代表帧主缩短率（%/s）',d.region.map(v=>fmt(v.rate))],['代表帧速度（px/s）',d.region.map(v=>finite(v.vx)?fmt(Math.hypot(v.vx,v.vy),3):'—')]];
   const checks=[['检查项目',['单团','多团','不确定','轮廓触边','可能触边','已抽查时刻']],['时刻数',[m.one,m.many,m.n-m.one-m.many,m.clipped,m.partial,m.n]]];
   (reason?checks:entries).forEach(([key,nums],j)=>{
@@ -1164,8 +1393,11 @@ const Panels=(()=>{
    paragraph(m.same==='many'?'在回放窗口选择「框选主体」，框内仅保留一个团块及其相连的浅色组织，并留出背景。随后重新分析。':'复核明场原片、选区和焦平面。确认画面内有一个完整、可追踪的主体后再试。',72,2127,1656,28)
   }
   paragraph(reason?'触边检查独立于成团判读，可能触边次数包含常规轮廓触边。':'局部幅度为可读区域的中位数。代表帧每区至少需要 3 个有效位置。缺少支持时用「—」标记。',72,2219,1656,26);
-  rule(2260);text('判读依据',72,2318,30,true);
-  paragraph('形态抽查 '+m.n+' 个采样时刻。在有足够对比度的区域复核三种分割阈值。幅度按共同可读时刻去趋势后取第 95 与第 5 百分位之差。主缩短率来自面内局部应变随时间的变化。速度已扣除整体平移和旋转。',72,2369,1656,27,3);
+  const a=o.assessment;
+  rule(2260);text('功能判断    '+a.title,72,2315,34,true,teal);
+  const perWindow=a.windows.map(w=>w.note).join('');
+  const context=perWindow?'整段判读为“'+a.label+'”。'+a.detail+' '+perWindow+(perWindow.includes('R =')?'R 表示跨区相位集中度。':''):a.detail+' '+a.basis;
+  paragraph(context+' '+a.guidance,72,2362,1656,28,3);
   text('CardioLab    /    仅供科研试用',72,2490,25,false,teal);
   text('本机计算    ·    1 / 1',1728,2490,25,false,dark,560,'right');
   return pdf(page)
@@ -1211,7 +1443,8 @@ function clearResults(){
  rows=[];summary=null;idx=0;selected=-2;results=null;still=0;neighbours=null;
  for(const id of ['pair','report','jumpLine','saveProblem'])$(id).hidden=true;
  for(const id of ['outline','directionMap','axisMap'])$(id).width=1;
- for(const id of ['cursorFrame','verdict','quickRate','group','contour','boundary','evidence','caption','boundEvidence','conclusion','advice','limit','pairInfo','mapReading','dirNote','axisNote','regionsTable','rateSummary','ticks'])$(id).replaceChildren();
+ for(const id of ['fnLabel','fnStatus','fnDetail','fnNext','reportLabel','reportBeat','reportBasis','reportNext','cursorFrame','verdict','quickRate','group','contour','boundary','evidence','caption','boundEvidence','conclusion','advice','limit','pairInfo','mapReading','dirNote','axisNote','regionsTable','rateSummary','ticks'])$(id).replaceChildren();
+ $('fnWindows').replaceChildren();$('fnWindows').hidden=true;
  $('summary').hidden=$('traces').hidden=true;$('setup').hidden=false;
  $('metrics').replaceChildren();$('bars').replaceChildren();$('series').replaceChildren();$('chart').width=$('chart').width;
  $('quality').textContent=$('reading').textContent=$('timeInfo').textContent='';
@@ -1286,7 +1519,7 @@ function readGray(){
 function demo(){
  if(busy&&cancelFrames)cancelFrames();
  generation++;seq++;opening=false;notice();pause();clearVideo();changeBusy(false);kind='demo';$('file').value='';
- source={w:N,h:N,duration:6,name:'模拟样本'};full=document.createElement('canvas');full.width=full.height=N;
+ setDuration(6);source={w:N,h:N,duration:6,name:'模拟样本'};full=document.createElement('canvas');full.width=full.height=N;
  const c=full.getContext('2d'),im=c.createImageData(N,N);
  for(let i=0;i<N*N;i++){const k=i*4;im.data[k]=im.data[k+1]=im.data[k+2]=phantom[i];im.data[k+3]=255}
  c.putImageData(im,0,0);loadPreview(null)
@@ -1330,7 +1563,7 @@ async function openVideo(file){
   if(ticket===seq){opening=false;pickerState()}
  }
  generation++;clearVideo();vid.replaceWith(next);vid=next;objectURL=url;full=nextFrame;
- source={name:file.name,w,h,duration:vid.duration};kind='user';notice();loadPreview(null);
+ source={name:file.name,w,h,duration:vid.duration};kind='user';setDuration(vid.duration>6?15:6);notice();loadPreview(null);
  // A picker on the report may be several screens below the viewer.
  $('player').scrollIntoView({block:'start'});
 }
@@ -1349,7 +1582,8 @@ for(const target of [$('drop'),$('uploadNext'),$('uploadTop')]){
  target.ondragleave=()=>target.classList.remove('drag');
  target.ondrop=e=>{target.classList.remove('drag');openVideo(e.dataTransfer.files[0])}
 }
-list('[data-s]').forEach(b=>b.onclick=()=>{seconds=+b.dataset.s;list('[data-s]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+function setDuration(value){seconds=value;list('[data-s]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.s===value)))}
+list('[data-s]').forEach(b=>b.onclick=()=>setDuration(+b.dataset.s));
 function prepareCrop(){
  if(!base||busy)return;
  if(summary){$('again').click()}
@@ -1637,10 +1871,11 @@ async function run(){
   $('phase').textContent='计算局部缩短率与主轴';progress(85);await waitFrame();if(!active())return;
   const data=await Readout.measure(rows,shape,base,async f=>{if(!active())return false;progress(85+12*f);await waitFrame();return active()});
   if(!active()||!data)return;
-  $('phase').textContent='绘制双图与报告';progress(98);await waitFrame();if(!active())return;
+  $('phase').textContent='判断搏动节律与区域协调性';progress(98);await waitFrame();if(!active())return;
   const words=Readout.narrative(comparison,morph,data,review,timeSource==='近似定位采样');
+  const assessment=Readout.assessClip(rows,morph,review,timeSource==='近似定位采样');
   const renderer=Panels.maps(base,shape,morph,data);
-  results={m:morph,data,r:comparison,words,renderer,base,shape,rows,name:source.name,engine,clock:timeSource,
+  results={m:morph,data,r:comparison,words,assessment,renderer,base,shape,rows,name:source.name,engine,clock:timeSource,
     sim:kind==='demo',approx:timeSource==='近似定位采样',palette:colors,reason:review};
   summary=comparison;progress(100);complete();
  }catch(e){
@@ -1655,7 +1890,7 @@ function complete(){
  const sim=kind==='demo',badge=$('resultKind');
  badge.textContent=sim?'模拟样本':'本机录像';badge.classList.toggle('actual',!sim);
  const r=summary;
- $('quality').textContent=engine+' · '+r.usable+'/8 区覆盖达标 · '+r.n+'/'+r.total+' 共同可读';
+ $('quality').textContent=engine+' · '+fmt(rows[r.total-1].t,1)+' 秒 · '+r.usable+'/8 区 · '+r.n+'/'+r.total+' 时刻可读';
  $('metrics').replaceChildren();
  for(const [text,n] of [['整体幅度（百分点）',r.global],['局部幅度（百分点）',r.local],['区域变异系数',r.cv],['区域相关中位数',r.rho]]){
   const d=document.createElement('div');d.className='metric';
@@ -1726,9 +1961,14 @@ $('csv').onclick=()=>{
  if(!summary)return;
  const fields=['source','compute','clock','time_s','whole_pp',...colors.map((_,i)=>'R'+(i+1)+'_pp'),'tracked_points',...colors.map((_,i)=>'R'+(i+1)+'_points')];
  fields.push('sample_index','representative','method','local_rate_median_pct_s','rate_n','axis_n','morphology','border','shape_review',...colors.flatMap((_,i)=>['rate_pct_s','velocity_x_px_s','velocity_y_px_s','rate_n','axis_n'].map(k=>'R'+(i+1)+'_'+k)));
+ const a=results.assessment;
+ fields.push('clip_function','clip_whole_bpm','clip_whole_cycles','clip_regional_bpm','clip_periodic_regions','clip_phase_regions','clip_phase_R','clip_repeat_pairs','clip_separated_pairs','clip_review');
+ const clip=[a.code,a.wholeBpm,a.wholeCycles,a.regionalBpm,a.regions.map(i=>'R'+i).join('|'),(a.phaseRegions||[]).map(i=>'R'+i).join('|'),a.R,a.pairs,a.separated,Number(a.caution)];
+ fields.push('clip_summary','clip_window_check','window','window_function','window_whole_bpm','window_regional_bpm','window_phase_R','window_repeat_pairs','window_separated_pairs');
  const data=rows.map((r,i)=>{
   const d=results.data.details[i],obs=results.m.samples.find(a=>a.i===i);
-  return [kind==='demo'?'simulation':'video',engine,timeSource,r.t,r.all,...r.v,r.n,...r.counts,i+1,Number(i===results.data.rep),results.data.mode,d.median,d.active.length,d.axes,obs?.code,obs?.outer===undefined?'':Number(!!obs.outer),review?'review':'',...d.region.flatMap(a=>[a.rate,a.vx,a.vy,a.count,a.axisCount])].join(',')
+  const win=a.windows.length?a.windows[i<a.windows[1].index?0:1]:null;
+  return [kind==='demo'?'simulation':'video',engine,timeSource,r.t,r.all,...r.v,r.n,...r.counts,i+1,Number(i===results.data.rep),results.data.mode,d.median,d.active.length,d.axes,obs?.code,obs?.outer===undefined?'':Number(!!obs.outer),review?'review':'',...d.region.flatMap(a=>[a.rate,a.vx,a.vy,a.count,a.axisCount]),...clip,a.title,a.scope,win?.span,win?.code,win?.wholeBpm,win?.regionalBpm,win?.R,win?.pairs,win?.separated].join(',')
  });
  save(new Blob(['\ufeff'+[fields.join(','),...data].join('\r\n')],{type:'text/csv;charset=utf-8'}),'csv');
 };
@@ -1810,7 +2050,22 @@ function updatePair(i){
  add('速率测点数',entry.region.map(a=>a.count));
 }
 function showReport(){
- const {m,words,data}=results,i=data.rep,d=data.details[i];
+ const {m,words,data,assessment:a}=results,i=data.rep,d=data.details[i];
+ $('fnLabel').textContent=$('reportLabel').textContent=a.title;
+ $('fnDetail').textContent=a.summary;
+ $('reportBeat').textContent=(a.windows.length?'整段判读为“'+a.label+'”。':'')+a.detail;
+ $('fnNext').textContent=a.guidance;
+ $('fnWindows').hidden=!a.windows.length;
+ for(const win of a.windows){
+  const b=document.createElement('button'),time=document.createElement('b'),text=document.createElement('span');
+  b.type='button';time.textContent=win.span;text.textContent=win.brief;
+  b.append(time,text);b.title='定位到'+win.span+'的回放';b.onclick=()=>jump(win.index);
+  $('fnWindows').append(b)
+ }
+ $('fnStatus').textContent=results.sim?'模拟演示':a.code==='unreadable'?'需重新核查':a.caution?'建议复核':'机械表型';
+ $('functionResult').classList.toggle('review',!results.sim&&a.caution);
+ $('reportBasis').textContent=a.basis+a.windows.map(w=>w.note).join('');
+ $('reportNext').textContent=a.guidance;
  $('report').hidden=$('pair').hidden=$('jumpLine').hidden=false;
  $('locate').textContent=(data.mode==='none'?'定位复核帧':'定位代表帧')+' '+fmt(rows[i].t,3)+' s';
  $('setStill').hidden=!shape;$('pairJump').hidden=!shape;
