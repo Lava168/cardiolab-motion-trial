@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oVBs2JPaHxpbSq3IbtTZUdG7NSCMkLXdvbThNUIg1nQ=' 'sha256-wRsn4c0zbLoMX4It550YTmV1hYY5E7CVxMt+GAwrKBo=' 'sha256-cexiajHoMtxhMErCJqM6eoelYhmCn0kAGPSBgWLlZBY=' 'sha256-OUjfXDb3AkmZ6g43uvxtXmsJowj712pLaCj1/U0mgtI=' 'sha256-rP3ZGrvh6uMXSqFFPHVtBS6+9TyLYZdPYGeieuzCENM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oVBs2JPaHxpbSq3IbtTZUdG7NSCMkLXdvbThNUIg1nQ=' 'sha256-wRsn4c0zbLoMX4It550YTmV1hYY5E7CVxMt+GAwrKBo=' 'sha256-b09V/2wD1EAdM2s/KGUDkW4vQ2A+cyNWMO3pEquyI+8=' 'sha256-OUjfXDb3AkmZ6g43uvxtXmsJowj712pLaCj1/U0mgtI=' 'sha256-v9FiJhDoQJjZIkf5bW/ZdGz8xXqcDMJKlkLt89rjd34='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f5f6f8">
 <meta name="description" content="在这台设备上分析明场录像，查看心脏类器官八区的运动和缩短量。视频和结果均在本机处理。">
@@ -156,6 +156,31 @@ header{position:sticky;top:0;z-index:8;box-shadow:0 2px 8px #17203105}
 #refLabel{padding:6px 10px;font-size:.88rem;color:var(--teal);background:var(--soft);font-weight:600}
 #refLabel:hover{background:#deefea}
 @media(max-width:750px){.refLine{font-size:.85rem;gap:7px;margin-top:12px}}
+#goCloud{width:100%;gap:8px;margin-bottom:9px;background:#132d43;color:#fff;font-weight:600;font-size:.93rem;padding:10px}
+#dotPlayer .split{gap:12px;flex-wrap:wrap}
+#dotTabs{display:flex;padding:3px;border-radius:10px;background:#edf1f2;flex-wrap:wrap}
+#dotTabs button{padding:7px 14px;color:#475a6d;font-size:.9rem}
+#dotTabs [aria-pressed=true]{color:#10243a;background:white;box-shadow:0 1px 4px #10283016;font-weight:650}
+#dotScreen{margin:14px 0 0;border-radius:12px;background:#061528;color:white;overflow:hidden}
+#dotNames{display:flex;align-items:center;text-align:center;font-size:.85rem;letter-spacing:.03em;color:#e3eefd;background:#0e233a}
+#dotNames span{flex:1;padding:7px 0;border-right:1px solid #29405a}
+#dotCanvas,#dotMovie{display:block;width:100%;object-fit:contain;max-height:64vh;cursor:pointer}
+#dotScreen .transport{padding:9px 14px;gap:13px;margin:0;background:#0e233a;justify-content:space-between}
+#dotScreen button{font-size:.88rem;background:#233e59;padding:6px 14px;color:white;border:1px solid #37516b;border-radius:7px;white-space:nowrap;width:auto;height:auto;min-height:32px}
+#dotScreen button:not(:disabled):hover{background:#36546e}
+#dotFull:focus-visible,#dotPlay:focus-visible{outline:2px solid #9be3e2}
+#dotScreen:fullscreen #dotFull{background:#475c74}
+#dotScreen #dotPlay{background:#caf5ea;color:#143544;font-weight:650}
+#dotSeek{flex:1;min-width:40px;accent-color:#45e1d5;cursor:pointer}
+#dotClock{font:13px var(--mono)}
+#dotScreen:fullscreen{display:flex;flex-direction:column;justify-content:center;margin:0}
+#dotScreen:fullscreen :is(canvas,video){height:calc(100vh - 110px);max-height:none}
+#dotRead{margin-top:13px}
+#dotGuide{flex:1;min-width:min(310px,100%)}
+#dotRead button{padding:6px 12px;color:#134843}
+#dotRead #dotLoad{background:#e9f4f2;border-color:#e0f0ec}
+#dotMessage:not(:empty){margin-top:10px;color:#835125}
+@media(max-width:600px){#dotTabs{width:100%}#dotTabs button{padding:6px 3px;flex:1;white-space:nowrap;font-size:.8rem}#dotScreen .transport{gap:6px;padding:5px 8px;flex-wrap:wrap}#dotSeek{order:-1;flex-basis:100%}#dotScreen button{font-size:.8rem;padding:5px 12px}#dotClock{font-size:.75rem}#dotNames{font-size:.76rem}#dotRead .tools button{font-size:.83rem}}
 </style>
 </head>
 <body>
@@ -232,12 +257,28 @@ header{position:sticky;top:0;z-index:8;box-shadow:0 2px 8px #17203105}
     <div class="split"><h3>八区缩短幅度</h3><span class="unit">百分点</span></div>
     <div id="bars"></div>
     <p id="reading"></p>
+    <button id="goCloud" type="button"><svg><use href="#film"/></svg>三维点云回放</button>
     <div class="actions quick"><button id="goReport">形态与报告</button><button id="goPair">静态双图</button><button id="goChart">八区曲线</button></div>
     <div class="actions"><button id="csv">导出 CSV</button><button id="png">保存回放图</button><button id="again">重新分析</button></div>
    </section>
    <div class="privacy"><svg><use href="#lock"/></svg><div><strong>仅在你的设备上运行</strong><p>录像和结果不上传。关闭页面后不保留记录，需要留存时请先导出。</p></div></div>
   </aside>
  </div>
+ <section class="block" id="dotPlayer" hidden>
+  <div class="split"><div><h2>三维点云回放</h2><p id="dotModel"></p></div>
+   <div id="dotTabs" role="group" aria-label="点云视角"><button id="dotTurn" aria-pressed="true">旋转与局部搏动</button><button id="dotSides" aria-pressed="false">明场 · 正面 · 侧面</button></div>
+  </div>
+  <div id="dotScreen" hidden>
+   <div id="dotNames"></div><canvas id="dotCanvas" aria-label="镜像点云动态预览"></canvas>
+   <video id="dotMovie" muted playsinline loop hidden aria-label="本机训练回放"></video>
+   <div class="transport"><button id="dotPlay" type="button">播放</button><input type="range" min="0" max="1" value="0" step=".001" id="dotSeek" aria-label="点云回放原片时间">
+    <span id="dotClock"></span><button type="button" id="dotFull">全屏</button></div>
+  </div>
+  <div class="split" id="dotRead"><p id="dotGuide"></p><div class="tools">
+    <button id="dotMatch">对照八区</button><button id="dotPreview" hidden>返回轨迹预览</button>
+    <button id="dotLoad">导入训练回放包</button><input type="file" id="dotFile" hidden accept=".clreplay"></div></div>
+  <p id="dotMessage" role="status"></p>
+ </section>
  <section class="block" id="report" hidden>
   <div class="split"><h2>形态判读与自动报告</h2><button id="pdf" class="primary"><svg><use href="#download"/></svg>下载报告 PDF</button></div>
   <div class="interpretation">
@@ -296,7 +337,8 @@ header{position:sticky;top:0;z-index:8;box-shadow:0 2px 8px #17203105}
  <h3>主缩短率与主缩短轴</h3><p>双图的周期拟合针对单个位置。局部能拟合到周期成分时，整体仍可能缺少稳定节律。在同一区域内选最多 10 个连线不出组织的邻近点，用加权仿射拟合得到形变梯度。按实际采样时间计算格林应变张量的变化率。最小特征值的负值取正部并乘 100，得到主缩短率（%/s）。主轴没有箭头。蓝箭头用五点时间窗求去刚体运动后的速度，长度正比于速度。两图定位在同一参考帧轮廓上。</p>
  <p>至少 96 个有效时刻才做去趋势周期拟合，拟合优度需达到 0.20。主轴另需偏应变拟合达标、至少 92 个可求导时刻和轴向集中度 ≥ 0.30。若周期覆盖不足，改用 5 与 7 个时刻双窗复核，缩短率须连续三次通过噪声和一致性检查，轴间夹角不超过 15°，各向异性不低于 0.30。</p>
  <h3>代表帧</h3><p>从中间 80% 采样时刻中选择。周期拟合取至少 20 个有效位置且中位主缩短率最高的时刻。短时或稀疏读数取覆盖最多的时刻，均无读数时仅定位便于复核的时刻。编号按分析实际取样顺序排列。两图只在同区邻近的受支持位置着色。手动切换双图不改变自动报告。</p>
- <h3>结果范围</h3><p>试用版按浏览器解码时刻取样，最长分析开头 15 秒。图像长边最多 448 像素。方向箭头表示扣除刚体运动后的面内位移。形变色图与三维图采用同区相邻点距的缩短中位数。三维图的高度编码缩短量，空间定位限于原始成像平面。这里不运行完整版 CS-4DGS 训练、SURD 预测或培养结局判定。</p>
+ <h3>结果范围</h3><p>浏览器按解码时刻取样，最长分析开头 15 秒，图像长边最多 448 像素。方向箭头表示扣除整体平移和旋转后的面内位移。形变色图和三维高度图编码同区邻近点距的缩短中位数。</p>
+ <h3>点云回放</h3><p>浏览器预览用主体轮廓沿深度方向镜像补全，按局部轨迹插值显示面内运动。深度未经标定。可从本机 Agent 保存回放包，选择相同原片和选区，再导入对应的 CS-4DGS 训练结果。回放包含原片画面，请妥善保管。此页不执行完整训练、SURD 预测或培养结局判定。</p>
 </dialog>
 <noscript>请启用浏览器脚本以在本机分析录像。</noscript>
 <script>'use strict';
@@ -1051,7 +1093,7 @@ const Readout=((M)=>{
    });
    return {region,active,vel:speeds[i],median:median(active.map(a=>a.rate)),axes:active.filter(a=>finite(a.axis)).length}
   });
-  return {mode,rep,details,top,points:p.length}
+  return {mode,rep,details,top,points:p.length,aligned}
  }
  // Screening readout on the measured shortening curves. No interpolation and no
  // reliance on the single frame picked for the rate maps.
@@ -1591,6 +1633,7 @@ function clearVideo(){
  if(objectURL)URL.revokeObjectURL(objectURL);objectURL='';
 }
 function clearResults(){
+ replayDots.reset();
  rows=[];summary=null;idx=0;selected=-2;results=null;still=0;neighbours=null;
  for(const id of ['pair','report','jumpLine','saveProblem'])$(id).hidden=true;
  for(const id of ['outline','directionMap','axisMap'])$(id).width=1;
@@ -1776,7 +1819,7 @@ async function openVideo(file){
   if(ticket===seq){opening=false;pickerState()}
  }
  generation++;clearVideo();vid.replaceWith(next);vid=next;objectURL=url;full=nextFrame;
- source={name:file.name,w,h,duration:vid.duration,previewTime:preview.time};kind='user';setDuration(vid.duration>6?15:6);notice();loadPreview(preview.rect);
+ source={name:file.name,file,w,h,duration:vid.duration,previewTime:preview.time};kind='user';setDuration(vid.duration>6?15:6);notice();loadPreview(preview.rect);
  // A picker on the report may be several screens below the viewer.
  $('player').scrollIntoView({block:'start'});
 }
@@ -2151,6 +2194,7 @@ function complete(){
  $('seek').max=rows.length-1;$('end').textContent=fmt(rows[rows.length-1].t)+' s';$('play').disabled=$('seek').disabled=false;
  for(const b of list('[data-view]'))b.disabled=!shape&&b.dataset.view!=='raw';
  showReport();jump(results.data.rep,false);
+ replayDots.mount(results,source.file);
  if(window.innerWidth<750)$('summary').scrollIntoView({block:'start',behavior:'smooth'})
 }
 function chart(){
@@ -2328,6 +2372,258 @@ function downloadReport(full){
 }
 $('pdf').onclick=()=>downloadReport(true);
 $('pairSave').onclick=()=>downloadReport(false);
+// On-device illustrative projection. Only the measured planar residuals drive motion.
+// No inferred depth or spatial interpolation is returned to the quantitative analysis.
+function dotProjection(data,screen){
+ const sh=data.shape;if(!sh||data.rows.length<2)return null;
+ const {w,h,cx,cy,mask,pts}=sh,{kx,ky}=data.base;
+ const measured=data.data.aligned,amplitudes=[];
+ for(const frame of measured)for(const v of frame)if(v)amplitudes.push(Math.hypot(v[0]/kx,v[1]/ky));
+ if(amplitudes.length<8)return null;
+ const limit=Math.max(.35,M.quant(amplitudes,.98)),R=Math.sqrt(sh.area/Math.PI);
+ const dist=new Float32Array(w*h),available=[];
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=y*w+x;if(!mask[i])continue;
+  available.push(i);
+  dist[i]=(x&&y)?Math.min(1+dist[i-1],1+dist[i-w],1.414+dist[i-w-1]):.5
+ }
+ if(!available.length||!Number.isFinite(R)||R<3)return null;
+ for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){
+  const i=y*w+x;
+  if(mask[i])dist[i]=(x===w-1||y===h-1)?.5:Math.min(dist[i],1+dist[i+1],1+dist[i+w],1.414+dist[i+w+1])
+ }
+ // Deterministic mirrored volume with a fixed camera scale and smooth local interpolation.
+ const n=innerWidth<=600?5500:12200,K=5,idxs=new Uint16Array(n*K),weights=new Float32Array(n*K);
+ const X=new Float32Array(n),Y=new Float32Array(n),Z=new Float32Array(n),A=new Float32Array(n),C=new Float32Array(n);
+ const near=new Float32Array(K);
+ let seed=89521,radius=0;
+ function rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
+ for(let i=0;i<n;i++){
+  const m=available[Math.floor(rand()*available.length)],x=m%w+rand()-.5,y=(m/w|0)+rand()-.5;
+  const d=Math.min(dist[m],R),f=rand(),z=Math.sqrt(d*(2*R-d))*f;
+  X[i]=x-cx;Y[i]=y-cy;Z[i]=z;
+  radius=Math.max(radius,Math.hypot(X[i],z),Math.abs(Y[i]));
+  C[i]=Math.hypot(1-d/R,z/R);A[i]=(.32+.58*rand())*(.65+.35*Math.min(1,C[i]*1.2));
+  const off=i*K;near.fill(Infinity);
+  for(let j=0;j<pts.length;j++){
+   const ds=(pts[j].x-x)**2+(pts[j].y-y)**2;
+   if(ds>=near[K-1])continue;
+   let k=K-1;
+   for(;k>0&&ds<near[k-1];k--){near[k]=near[k-1];idxs[off+k]=idxs[off+k-1]}
+   near[k]=ds;idxs[off+k]=j
+  }
+  for(let k=0;k<K;k++)weights[off+k]=Math.exp(-near[k]/(R*R*.12))/(near[k]+12);
+ }
+ function palette(colors){
+  return Array.from({length:128},(_,i)=>{
+   const a=i*(colors.length-1)/127,j=Math.min(colors.length-2,Math.floor(a));
+   return 'rgb('+colors[j].map((v,k)=>Math.round(v+(colors[j+1][k]-v)*(a-j))).join(',')+')'
+  })
+ }
+ const shell=palette([[12,81,119],[29,144,173],[74,235,216],[78,105,215],[199,97,201],[255,160,74]]);
+ const speed=palette([[34,127,158],[72,226,218],[75,137,241],[153,104,226],[207,110,188],[255,182,82]]);
+ const raw=document.createElement('canvas');raw.width=w;raw.height=h;
+ const gray=raw.getContext('2d'),image=gray.createImageData(w,h);
+ const c=screen.getContext('2d',{alpha:false});
+ const bound=radius+Math.min(8*M.quant(amplitudes,.999),radius*.32)+4,frames=data.rows;
+ let previous=-1;
+ return function paintCloud(time,triple){
+  const height=triple?440:600,width=1380;
+  if(screen.width!==width||screen.height!==height){screen.width=width;screen.height=height}
+  let left=0;while(left+1<frames.length&&frames[left+1].t<=time+1e-7)left++;
+  const right=Math.min(left+1,frames.length-1),a=measured[left],b=measured[right];
+  const frac=right===left||triple?0:Math.max(0,(time-frames[left].t)/(frames[right].t-frames[left].t));
+  const z=height*.468/(triple?radius+Math.min(bound-radius,limit*1.4):bound);
+  const deg=(time*60)%360,co=Math.cos(deg*Math.PI/180),si=Math.sin(deg*Math.PI/180);
+  const half=height/2,s=triple?2.04:2.85;
+  c.globalAlpha=1;c.fillStyle='#061528';c.fillRect(0,0,width,height);
+  if(triple){
+   if(previous!==left){
+    const im=frames[left].image;
+    for(let i=0;i<im.length;i++){
+     const k=i*4;image.data[k]=image.data[k+1]=image.data[k+2]=im[i];image.data[k+3]=255
+    }
+    gray.putImageData(image,0,0);previous=left
+   }
+   const factor=Math.min(452/w,(height-6)/h);
+   c.drawImage(raw,230-w*factor/2,half-h*factor/2,w*factor,h*factor)
+  }
+  const gain=triple?1:8;let supported=0;
+  for(let i=0;i<n;i++){
+   let dx=0,dy=0,total=0;
+   for(let r=i*K;r<i*K+K;r++){
+    const j=idxs[r],p=a[j],q=b[j];
+    if(!p||(frac&&!q))continue;
+    const weight=weights[r];total+=weight;
+    dx+=weight*(frac?p[0]+(q[0]-p[0])*frac:p[0]);
+    dy+=weight*(frac?p[1]+(q[1]-p[1])*frac:p[1])
+   }
+   const ok=total>1e-5;
+   if(ok){dx/=total*kx;dy/=total*ky;supported++}else{dx=dy=0}
+   const x=X[i]*z,y=Y[i]*z,d=Z[i]*z;
+   const mx=x+z*dx*gain,my=y+z*dy*gain;
+   const tone=ok?speed[Math.min(127,Math.floor(Math.hypot(dx,dy)*127/limit))]:'#6c7888';
+   if(triple){
+    c.fillStyle=tone;c.globalAlpha=A[i]*(ok?.95:.32)*(.32+.68*Math.exp(-4*(Z[i]/R)**2));
+    c.fillRect(690+mx,half+my,s,s);
+    c.globalAlpha=A[i]*(ok?.72:.25)*(.25+.75*Math.exp(-4*(X[i]/R)**2));
+    c.fillRect(1150+d,half+my,s,s);c.fillRect(1150-d,half+my,s,s)
+   }else{
+    for(let sign=-1;sign<=1;sign+=2){
+     const xp=x*co+sign*d*si,zp=sign*d*co-x*si;
+     const alpha=A[i]*(.15+.85*Math.exp(-5*(zp/(R*z))**2));
+     c.globalAlpha=alpha;c.fillStyle=shell[Math.min(127,Math.floor(C[i]*127))];c.fillRect(345+xp,half+y,s,s);
+     c.globalAlpha=alpha*(ok?1:.3);c.fillStyle=tone;c.fillRect(1035+mx*co+sign*d*si,half+my,s,s)
+    }
+   }
+  }
+  c.globalAlpha=1;c.fillStyle='#29445c';c.fillRect(triple?919:689,22,2,height-44);
+  c.fillStyle='#f1f7ff';c.font='600 25px sans-serif';
+  if(!triple)c.fillText(Math.floor(deg)+'°',19,36);
+  c.fillText((triple?frames[left].t:time).toFixed(3)+' s',triple?470:710,36);
+  if(!supported){c.fillStyle='#e4ecf3';c.fillText('本帧无有效轨迹',triple?466:708,height-22)}
+ }
+}
+
+const replayDots=(()=>{
+ const host=$('dotPlayer'),screen=$('dotScreen'),canvas=$('dotCanvas'),v=$('dotMovie'),seek=$('dotSeek'),clock=$('dotClock'),play=$('dotPlay'),message=$('dotMessage');
+ let cleanup=()=>{};
+ function reset(){cleanup();cleanup=()=>{};host.hidden=true}
+ function mount(data,raw){
+  reset();
+  host.hidden=false;message.textContent='';
+  let preview=null,triple=false,running=false,position=0,raf=0,last=0,observer,visible=false,first=true,closed=false;
+  let packed=null,urls=[],runId=0;
+  const end=data.rows[data.rows.length-1].t,auto=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const limit=()=>packed?packed.end:end;
+  function update(){
+   seek.value=position;
+   clock.textContent=position.toFixed(2)+' / '+limit().toFixed(2)+' s';
+   $('dotMatch').disabled=position>end+.001||!data.shape;
+   if(!packed&&preview)preview(position,triple)
+  }
+  function stop(){
+   running=false;cancelAnimationFrame(raf);v.pause();play.textContent='播放'
+  }
+  function tick(now){
+   if(!running||packed||closed)return;
+   if(now-last>=32){position=(position+(now-last)/2000)%end;last=now;update()}
+   raf=requestAnimationFrame(tick)
+  }
+  function start(){
+   if(closed||running||(!preview&&!packed))return;
+   pause();running=true;play.textContent='暂停';
+   if(packed){
+    const id=runId;
+    v.play().catch(()=>{if(!closed&&id===runId&&packed&&v.paused)stop()})
+   }else{
+    last=performance.now();raf=requestAnimationFrame(tick)
+   }
+  }
+  function release(){
+   stop();v.onloadedmetadata=v.ontimeupdate=v.onerror=null;v.removeAttribute('src');v.load();
+   urls.forEach(u=>URL.revokeObjectURL(u));urls=[];packed=null
+  }
+  cleanup=()=>{
+   closed=true;runId++;observer?.disconnect();release();preview=null;
+   for(const el of [play,canvas,v,$('dotMatch'),$('dotTurn'),$('dotSides'),$('dotFull'),$('dotLoad'),$('dotPreview'),$('goCloud')])el.onclick=null;
+   seek.oninput=$('dotFile').onchange=null
+  };
+  function labels(){
+   $('dotModel').textContent=packed?'CS-4DGS · 本机训练回放 · '+packed.frames+' 帧':data.sim?'模拟样本 · 轨迹预览':'本机录像 · 轨迹预览';
+   $('dotNames').replaceChildren();
+   const names=triple?['明场','正面','侧面']:['镜像形态','局部搏动 ×'+(packed?packed.gain:8)];
+   for(const n of names){const e=document.createElement('span');e.textContent=n;$('dotNames').append(e)}
+   $('dotTurn').setAttribute('aria-pressed',String(!triple));$('dotSides').setAttribute('aria-pressed',String(triple));
+   $('dotLoad').hidden=!raw;$('dotLoad').disabled=false;
+   $('dotPreview').hidden=!packed||!preview;v.hidden=!packed;canvas.hidden=!!packed;
+   screen.hidden=$('dotTabs').hidden=$('dotMatch').hidden=!preview&&!packed;
+   $('dotGuide').textContent=screen.hidden?'当前片段缺少可跟踪的主体。请核对选区或导入同源回放包。':
+     (packed?'读取本机训练结果。':'基于去刚体位移插值的预览，灰点缺少跟踪支持。')+
+     (triple?'正侧面按原幅度显示。':'右图颜色表示面内位移，暖色较大。')+'深度按轮廓镜像估算。';
+   seek.max=limit();position=Math.min(position,limit());update()
+  }
+  function switchView(side,go){
+   stop();triple=side;labels();
+   if(packed){
+    const saved=position,id=++runId;
+    v.onloadedmetadata=()=>{
+     if(closed||id!==runId)return;
+     position=saved;v.currentTime=Math.min(saved*2,v.duration-.005);update();
+     if(go&&visible)start()
+    };
+    v.ontimeupdate=()=>{if(!closed&&id===runId&&v.readyState){position=Math.min(limit(),v.currentTime/2);update()}};
+    v.onerror=()=>{if(!closed&&id===runId){stop();message.textContent='当前设备无法解码本机回放。可在工作台查看。'}};
+    v.muted=true;v.src=urls[Number(triple)];v.load()
+   }else if(go)start()
+  }
+  play.onclick=canvas.onclick=v.onclick=()=>running?stop():start();
+  seek.oninput=()=>{stop();position=+seek.value;if(packed&&v.readyState)v.currentTime=position*2;update()};
+  $('dotTurn').onclick=()=>{if(triple)switchView(false,running)};
+  $('dotSides').onclick=()=>{if(!triple)switchView(true,running)};
+  $('dotMatch').onclick=()=>{stop();jump(nearest(position))};
+  $('dotFull').hidden=!screen.requestFullscreen&&!screen.webkitRequestFullscreen;
+  screen.onfullscreenchange=()=>{$('dotFull').textContent=document.fullscreenElement?'退出全屏':'全屏'};
+  $('dotFull').onclick=async()=>{
+   try{
+    if(document.fullscreenElement||document.webkitFullscreenElement)await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+    else await (screen.requestFullscreen||screen.webkitRequestFullscreen).call(screen)
+   }catch{message.textContent='请横屏查看。'}
+  };
+  $('goCloud').onclick=()=>{moveTo('dotPlayer');if(auto)start()};
+  $('dotPreview').onclick=()=>{runId++;release();position=Math.min(position,end);message.textContent='';switchView(triple,auto)};
+  $('dotLoad').onclick=()=>$('dotFile').click();
+  async function digest(blob){
+   const bytes=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());
+   return Array.from(new Uint8Array(bytes),v=>v.toString(16).padStart(2,'0')).join('')
+  }
+  $('dotFile').onchange=async ev=>{
+   const file=ev.target.files[0];ev.target.value='';if(!file||!raw||closed)return;
+   stop();const id=++runId;
+   $('dotLoad').disabled=true;$('dotTurn').disabled=$('dotSides').disabled=true;
+   message.textContent='正在本机核对原片、选区和两个视角…';
+   try{
+    if(!globalThis.crypto?.subtle)throw Error('当前浏览器不支持文件校验，请在系统浏览器打开试用页。');
+    const m=JSON.parse(await file.slice(0,4096).text());
+    if(m.format!=='CardioLab-Replay/1'||!Array.isArray(m.clips)||m.clips.length!==2||!Number.isInteger(m.frames)||m.frames<2||
+       !(m.end>0&&Number.isFinite(m.end))||m.gain!==8||
+       m.clips.some(c=>!Number.isSafeInteger(c.size)||c.size<16||c.size>1024**3)||
+       file.size!==4096+m.clips[0].size+m.clips[1].size)throw Error('请使用本机 Agent 导出的完整 .clreplay 文件。');
+    if(raw.size>1024**3)throw Error('原片过大，请在工作台查看完整回放。');
+    if(await digest(raw)!==m.source)throw Error('原片与回放包不匹配，已停止载入。');
+    const b=data.base,roi=m.roi||[0,0,source.w,source.h];
+    if(JSON.stringify(roi)!==JSON.stringify([b.x,b.y,b.nw,b.nh]))throw Error('原片相同，但选区不同。请切回训练时的选区后重试。');
+    let offset=4096;const clips=[];
+    for(const clip of m.clips){
+     if(closed||id!==runId)return;
+     const part=file.slice(offset,offset+clip.size,'video/mp4');
+     if(await digest(part)!==clip.sha)throw Error('回放文件校验未通过，请从工作台重新导出。');
+     clips.push(part);offset+=clip.size
+    }
+    if(closed||id!==runId)return;
+    release();packed=m;urls=clips.map(b=>URL.createObjectURL(b));message.textContent='';
+    position=0;switchView(triple,auto)
+   }catch(e){
+    if(closed||id!==runId)return;
+    if(packed)switchView(triple,false);
+    message.textContent=e instanceof SyntaxError?'请选择工作台导出的 .clreplay 回放包。':e.message
+   }finally{if(!closed){$('dotLoad').disabled=false;$('dotTurn').disabled=$('dotSides').disabled=false}}
+  };
+  $('dotTurn').disabled=$('dotSides').disabled=false;
+  try{preview=dotProjection(data,canvas)}catch{preview=null}
+  position=data.rows[data.data.rep]?.t||0;
+  switchView(false,false);
+  if('IntersectionObserver' in window){
+   observer=new IntersectionObserver(entries=>{
+    visible=entries[0].isIntersecting;
+    if(!visible)stop();
+    else if(first){first=false;if(auto)start()}
+   },{threshold:.12});observer.observe(host)
+  }else visible=true
+ }
+ return {reset,mount}
+})();
+
 demo();size();requestAnimationFrame(noteDevice);
 </script>
 </body></html>
