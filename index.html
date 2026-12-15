@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pcYZI8GfXgVeVgFWieZ108UFGzK6EjZEKCd2pqhHUg8=' 'sha256-wRsn4c0zbLoMX4It550YTmV1hYY5E7CVxMt+GAwrKBo=' 'sha256-DM0gNPJvUx/8SL0eTuL6+7csvKAk60phw58dBu2qVFY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8yjU6VTkzk3RN4ktTaOsAet8nE1Dev5jzXLeWUs6rT4=' 'sha256-wRsn4c0zbLoMX4It550YTmV1hYY5E7CVxMt+GAwrKBo=' 'sha256-xv6PtNbryUi6VXs1p+pO4ybJ5oKOfDesfF/5j9X0fwQ=' 'sha256-VuqJvG5Z5i6gLBMfEx32XpOnaNUxpXxFrWXMXwoCiEs=' 'sha256-9OzmIC9e6YQiHJ0P8eHEXBahRORWjJESMLjPxb7KOEw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f5f6f8">
 <meta name="description" content="在这台设备上分析明场录像，查看心脏类器官八区的运动和缩短量。视频和结果均在本机处理。">
@@ -63,10 +63,48 @@ dialog{background:#fff;max-width:min(580px,92vw);color:var(--ink);padding:24px 2
 
 @media(max-width:450px){.viewmodes{padding:3px;gap:1px}.viewmodes button{padding:8px 1px;font-size:.80rem}.viewmodes button:first-child{flex:.72}.viewmodes button:last-child{flex:.9}}
 @media(max-width:360px){.viewmodes button{font-size:.75rem}}
+.block{margin-top:22px;padding:23px 26px;scroll-margin:14px}
+#verdictBox{display:flex;flex-direction:column;border-left:3px solid var(--teal);background:#edf5f2;border-radius:0 8px 8px 0;padding:8px 13px;margin:-3px 0 14px;color:#10554d}
+#verdictBox.caution{color:#893f21;border-color:#c67139;background:#ffefe5}
+#quickRate{font-size:.87rem;font-variant-numeric:tabular-nums}
+.quick{margin-bottom:9px}.quick button{background:#eaf3f1;color:#11574f;font-weight:600;border-color:#eaf3f1}
+#jumpLine,.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#jumpLine{margin:0 0 12px;font-size:.87rem;font-variant-numeric:tabular-nums}
+#jumpLine strong{margin-right:auto}.tools button,#jumpLine button{padding:6px 11px;border:1px solid #d9e0e3;font-size:.88rem}
+#jumpLine #locate,.tools #pairJump{background:#e8f3f0;color:#135c56;border-color:#e8f3f0}
+#report .primary{padding:9px 16px;font-size:.925rem;min-height:40px}
+.morph{display:grid;grid-template-columns:138px repeat(3,minmax(0,1fr));gap:26px;align-items:center;padding:18px 0}
+.thumb canvas{background:#eaece8;display:block;width:100%;border-radius:10px}
+.feature span,.block p,.block #rateSummary{font-size:.905rem;color:#54626e}
+.feature strong{display:block;font-size:1.19rem;margin:4px 0 6px;line-height:1.35}
+.remarks{display:grid;grid-template-columns:1fr 1fr;gap:34px;border-top:1px solid #e6e9e9;padding-top:18px}
+.remarks h3{margin-bottom:6px}.remarks p{font-size:.96rem}#limit{margin-top:6px;color:#64727b;font-size:.875rem}
+#pair .split{flex-wrap:wrap}
+#pairInfo{margin-top:4px}.maps{display:grid;grid-template-columns:1fr 1fr;gap:21px;margin-top:18px}
+.maps h3{margin-bottom:8px}.maps canvas{width:100%;display:block;border-radius:9px}
+.maps p{margin-top:7px}
+#scale{display:flex;justify-content:center;align-items:flex-start;margin:25px auto 0;gap:16px;font-size:.94rem}
+#scale>div{width:min(68%,510px)}
+#scale i{display:block;border:1px solid #30374044;border-radius:3px;height:14px;background:linear-gradient(90deg,#000004,#1c1044,#4f127b,#812581,#b63679,#e65164,#fb8761,#fec287,#fcfdbf)}
+#ticks{display:flex;justify-content:space-between;font:.83rem var(--mono);margin-top:7px}
+/* Shared scale and the measurement table remain aligned with the static pair. */
+#mapReading{text-align:center;margin:12px 0 0}
+#rateTable{padding-top:18px;margin-top:18px;border-top:1px solid var(--rule)}
+.tablewrap{margin:10px 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%;text-align:center;border-spacing:0;font-variant-numeric:tabular-nums}
+th,td{padding:6px;font-size:.9rem;white-space:nowrap;min-width:54px;border-bottom:1px solid #ebeeee}
+th:first-child{position:sticky;left:0;text-align:left;background:white;padding-right:14px;font-weight:550}
+tr:first-child th{background:#f4f6f7}td{font-family:var(--mono)}
+td .vec{display:inline-block;line-height:1;font-size:20px;font-weight:700;color:#13628b}
+aside{min-width:0}.viewer{scroll-margin:10px}
+@media(max-width:950px){.block{padding:18px}.morph{gap:13px;grid-template-columns:115px repeat(3,minmax(0,1fr))}.feature strong{font-size:1.05rem}.block .split{flex-wrap:wrap}.viewmodes button{font-size:.8rem;padding:7px 3px}.viewmodes{gap:1px}#jumpLine{gap:6px}#jumpLine button{padding:6px;font-size:.82rem}}
+@media(max-width:750px){.block{margin-top:14px;padding:16px}.remarks{grid-template-columns:1fr;gap:14px;padding-top:14px}.maps{grid-template-columns:1fr;gap:14px;margin-top:14px}.morph{grid-template-columns:92px 1fr;gap:12px 15px;padding:15px 0}.thumb{grid-row:span 3;align-self:start}.feature strong{display:inline;margin-left:7px;font-size:.96rem}.block p,.feature span{font-size:.86rem}.block h2{font-size:1.08rem}#report .primary,.tools button{font-size:.83rem;min-height:36px;padding:6px 8px}.block svg{width:15px;height:15px}.tools{gap:5px}.block #scale{margin-top:16px;flex-wrap:wrap;font-size:.86rem;gap:9px}#scale>div{width:100%}#mapReading{text-align:left}.block th,.block td{font-size:.83rem;min-width:48px}#jumpLine strong{font-size:.81rem}.viewmodes button{font-size:.76rem;padding:7px 2px}#jumpLine{gap:4px}#jumpLine button{padding:5px;font-size:.78rem}}
+@media(max-width:430px){.viewmodes{display:grid;grid-template-columns:repeat(3,1fr)}.viewmodes button{font-size:.82rem}.morph{grid-template-columns:80px 1fr}.actions button{font-size:.83rem}#jumpLine strong{font-size:.78rem}#jumpLine button{font-size:.75rem;padding:5px 4px}.block .split{gap:6px}.block{padding:13px}.feature strong,.feature span{display:block;margin:0}}
 </style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
 <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 .5c0 2-3 2.3-3 4.5m0 3h.01"/></symbol>
 <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
 <symbol id="chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3m6-3v3m4 4h3m-3 6h3M9 19v3m6-3v3M2 9h3m-3 6h3"/></symbol>
@@ -85,10 +123,10 @@ dialog{background:#fff;max-width:min(580px,92vw);color:var(--ink);padding:24px 2
  <button id="methods" aria-label="分析说明"><svg><use href="#help"/></svg><span>分析说明</span></button></div>
 </div></header>
 <main class="wrap">
- <div class="intro"><div><h1>心脏类器官运动分析</h1><p>用明场录像比较整体形变与八个区域的机械活动。</p></div>
+ <div class="intro"><div><h1>心脏类器官运动分析</h1><p>检查成团形态，对比整体与八区运动，生成双图和分析报告。</p></div>
  <button id="clear" hidden>清除本次数据</button></div>
  <div class="layout">
-  <section class="viewer">
+  <section class="viewer" id="player">
    <div class="topline"><div class="tag" id="kind">模拟样本</div><span id="label">明场视野</span><button id="crop"><svg><use href="#clip"/></svg>框选主体</button><button id="resetCrop" hidden>全视野</button></div>
    <div class="stage" id="stage">
     <canvas id="view" width="840" height="640" aria-label="明场与八区运动预览"></canvas>
@@ -97,8 +135,9 @@ dialog{background:#fff;max-width:min(580px,92vw);color:var(--ink);padding:24px 2
     <video id="video" aria-hidden="true" muted playsinline webkit-playsinline x5-playsinline preload="auto" disablepictureinpicture></video>
    </div>
    <div class="transport"><button id="play" title="播放" aria-label="播放"><svg><use id="playIcon" href="#triangle"/></svg></button><span id="clock">0.00 s</span><input type="range" id="seek" aria-label="选择回放时刻" min="0" max="95" value="0"><span id="end">5.94 s</span></div>
+   <div id="jumpLine" hidden><strong id="cursorFrame"></strong><button id="locate">定位代表帧</button><button id="setStill">用当前帧做双图</button></div>
    <div class="viewmodes" role="group" aria-label="查看方式">
-    <button data-view="raw">明场</button><button data-view="regions" aria-pressed="true">八区分布</button><button data-view="motion" disabled>位移方向</button><button data-view="field" disabled>局部形变</button><button data-view="space" disabled>三维图</button>
+    <button data-view="raw">明场</button><button data-view="regions" aria-pressed="true">八区分布</button><button data-view="motion" disabled>位移方向</button><button data-view="field" disabled>局部形变</button><button data-view="rate" disabled>缩短率</button><button data-view="space" disabled>三维图</button>
    </div>
    <p id="key" class="legend">以主体中心划分八区，从画面右侧顺时针编号。</p>
   </section>
@@ -120,15 +159,44 @@ dialog{background:#fff;max-width:min(580px,92vw);color:var(--ink);padding:24px 2
    <section class="summary" id="summary" hidden>
     <div class="split"><h2>分析结果</h2><span class="tag" id="resultKind"></span></div>
     <p id="quality"></p>
+    <div id="verdictBox"><strong id="verdict"></strong><span id="quickRate"></span></div>
     <div class="metrics" id="metrics"></div>
     <div class="split"><h3>八区缩短幅度</h3><span class="unit">百分点</span></div>
     <div id="bars"></div>
     <p id="reading"></p>
-    <div class="actions"><button class="primary" id="csv">导出 CSV</button><button id="png">保存图像</button><button id="again">重新分析</button></div>
+    <div class="actions quick"><button id="goReport">形态与报告</button><button id="goPair">静态双图</button><button id="goChart">八区曲线</button></div>
+    <div class="actions"><button id="csv">导出 CSV</button><button id="png">保存回放图</button><button id="again">重新分析</button></div>
    </section>
    <div class="privacy"><svg><use href="#lock"/></svg><div><strong>仅在你的设备上运行</strong><p>录像和结果不上传。关闭页面后不保留记录，需要留存时请先导出。</p></div></div>
   </aside>
  </div>
+ <section class="block" id="report" hidden>
+  <div class="split"><h2>形态判读与自动报告</h2><button id="pdf" class="primary"><svg><use href="#download"/></svg>下载报告 PDF</button></div>
+  <div class="morph">
+   <div class="thumb"><canvas id="outline" role="img" aria-label="参考帧的主体轮廓"></canvas></div>
+   <div class="feature"><span>成团情况</span><strong id="group"></strong><p id="evidence"></p></div>
+   <div class="feature"><span>主体轮廓</span><strong id="contour"></strong><p id="caption"></p></div>
+   <div class="feature"><span>边界完整性</span><strong id="boundary"></strong><p id="boundEvidence"></p></div>
+  </div>
+  <div class="remarks"><div><h3>分析结论</h3><p id="conclusion"></p></div><div><h3>类器官质量提示</h3><p id="advice"></p><p id="limit"></p></div></div>
+  <div id="saveProblem" class="problem" role="alert" hidden></div>
+ </section>
+ <section class="block" id="pair" hidden>
+  <div class="split"><div><h2 id="pairTitle">静态双图</h2><p id="pairInfo"></p></div>
+    <div class="tools"><button id="pairJump">在回放中查看</button><button id="restore" hidden>恢复代表帧</button><button id="pairSave"><svg><use href="#download"/></svg>保存双图</button></div>
+  </div>
+  <div class="maps">
+   <div><h3 id="dirTitle">运动方向热图</h3><canvas id="directionMap" role="img" aria-label="左图，蓝色箭头表示扣除平移与旋转后的局部运动方向"></canvas><p id="dirNote"></p></div>
+   <div><h3 id="axisTitle">主缩短轴热图</h3><canvas id="axisMap" role="img" aria-label="右图，黑色短线表示局部主缩短轴，无正反之分"></canvas><p id="axisNote"></p></div>
+  </div>
+  <div id="scale"><b>主缩短率（%/s）</b><div><i></i><div id="ticks"></div></div></div>
+  <p id="mapReading"></p>
+  <div id="rateTable">
+   <div class="split"><h3>双图时刻的八区读数</h3><span id="rateSummary"></span></div>
+   <div class="tablewrap"><table><tbody id="regionsTable"></tbody></table></div>
+   <p>区内取中位数，至少需要 3 个合格位置。箭头按画面方向显示。空白读数用「—」标记。</p>
+  </div>
+ </section>
  <section id="traces" hidden>
   <div class="split"><h2>八区缩短量随时间的变化</h2><span id="timeInfo" class="unit"></span></div>
   <div id="series"></div>
@@ -143,6 +211,10 @@ dialog{background:#fff;max-width:min(580px,92vw);color:var(--ink);padding:24px 2
  <h3>怎样选择录像</h3><p>选一个轮廓清楚、背景较亮的主体。多个组织同框时，先点「框选主体」再拖动。手机上如无法选择或解码文件，可在系统浏览器打开，试用 H.264 编码的 MP4 文件。</p>
  <h3>运动怎样测量</h3><p>对首帧作灰度分割，固定八个 45° 分区，每区选取至多 30 个纹理点。以双向光流追踪，保留局部相关不低于 0.80、往返偏差不超过 0.35 个分析像素的点。整体和分区分别作加权仿射拟合，缩短量为 100 × (1 − 两个主伸长比的均值)。刚体平移和旋转不会产生理论缩短量。</p>
  <p>每区至少需要 6 个有效点并通过空间覆盖与形变检查。区域覆盖需达到 80%，整体与至少三区的共同可读时刻也需达到 80% 且不少于 20 个。幅度取共同时间点去线性趋势后的第 95 与第 5 百分位之差。局部取各区幅度中位数，变异系数为样本标准差除以均值，协调性取区域间相关系数中位数。</p>
+ <h3>形态与边界</h3><p>均匀抽查最多 12 个时刻，将灰度阈值上下各调整对比范围的 6%。主团占前景至少 82%、无较大次团为单团候选。至少两个主要团块且主团占比不超过 72% 为多团候选。三种阈值需一致，主体掩膜交并比至少 0.80，时刻一致率至少 80%。面积指填孔后的二维轮廓占选区比例。边界检查包含浅色外缘。</p>
+ <h3>主缩短率与主缩短轴</h3><p>在同一区域内选最多 10 个连线不出组织的邻近点，用加权仿射拟合得到形变梯度。按实际采样时间计算格林应变张量的变化率。最小特征值的负值取正部并乘 100，得到主缩短率（%/s）。主轴没有箭头。蓝箭头用五点时间窗求去刚体运动后的速度，长度正比于速度。两图定位在同一首帧轮廓上。</p>
+ <p>至少 96 个有效时刻才做去趋势周期拟合，拟合优度需达到 0.20。主轴另需偏应变拟合达标、至少 92 个可求导时刻和轴向集中度 ≥ 0.30。若周期覆盖不足，改用 5 与 7 个时刻双窗复核，缩短率须连续三次通过噪声和一致性检查，轴间夹角不超过 15°，各向异性不低于 0.30。</p>
+ <h3>代表帧</h3><p>从中间 80% 采样时刻中选择。周期拟合取至少 20 个有效位置且中位主缩短率最高的时刻。短时或稀疏读数取覆盖最多的时刻，均无读数时仅定位便于复核的时刻。编号按分析实际取样顺序排列。两图只在同区邻近的受支持位置着色。手动切换双图不改变自动报告。</p>
  <h3>结果范围</h3><p>试用版按浏览器解码时刻取样，最长分析开头 15 秒。图像长边最多 448 像素。方向箭头表示扣除刚体运动后的面内位移。形变色图与三维图采用同区相邻点距的缩短中位数。三维图的高度编码缩短量，空间定位限于原始成像平面。这里不运行完整版 CS-4DGS 训练、SURD 预测或培养结局判定。</p>
 </dialog>
 <noscript>请启用浏览器脚本以在本机分析录像。</noscript>
@@ -187,7 +259,7 @@ const Mechanics=(()=>{
   }
   return out
  }
- function segment(a,w,h){
+ function outline(a,w,h,bias=0){
   const n=w*h,gray=new Uint8Array(n),hist=new Uint32Array(256),border=[];
   let tot=0;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
@@ -203,6 +275,10 @@ const Mechanics=(()=>{
   }
   if(max<9*n*n||threshold<0)throw Error('画面对比度不足，试试更清晰的明场片段。');
   if(quant(border)<threshold+5)throw Error('未能分离背景，请在单个主体周围留出一圈浅色背景。');
+  let lo=0,hi=255,bottom=0,top=0;
+  while(lo<255&&(bottom+=hist[lo])<.02*n)lo++;
+  while(hi>0&&(top+=hist[hi])<.05*n)hi--;
+  threshold+=Math.round(bias*(hi-lo));
   const visit=new Int32Array(n),queue=new Int32Array(n);
   function flood(start,mark,background){
    let head=0,tail=1;queue[0]=start;visit[start]=mark;
@@ -215,13 +291,19 @@ const Mechanics=(()=>{
    }
    return tail
   }
-  let cnt=0,main=0,size=0,next=0;
+  let cnt=0,main=0,size=0,next=0,total=0;const parts=[],ids=[];
   for(let i=0;i<n;i++)if(gray[i]<=threshold&&!visit[i]){
    const num=flood(i,++cnt,false);
+   if(num>=.0025*n){total+=num;parts.push(num);ids.push(cnt)}
    if(num>size){next=size;size=num;main=cnt}else if(num>next)next=num;
   }
   if(size<.04*n)throw Error('主体占画面太小，请框选单个类器官后再分析。');
-  if(next>.15*size)throw Error('检测到多个团块，请框选其中一个主体。');
+
+  const secondary=[],marks=new Set(ids.filter((id,i)=>id!==main&&parts[i]>=.15*size));
+  if(marks.size)for(let k=0;k<n;k++){
+   const v=visit[k];if(!marks.has(v))continue;
+   if(k%w===0||k%w===w-1||k<w||k>=n-w||visit[k-1]!==v||visit[k+1]!==v||visit[k-w]!==v||visit[k+w]!==v)secondary.push(k);
+  }
   for(let k=0;k<n;k++)visit[k]=visit[k]===main?2:0;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
    const i=y*w+x;if((!x||!y||x===w-1||y===h-1)&&!visit[i])flood(i,1,true)
@@ -230,9 +312,15 @@ const Mechanics=(()=>{
   for(let k=0;k<n;k++)if(visit[k]!==1){
    const x=k%w,y=k/w|0;mask[k]=1;cx+=x;cy+=y;area++;
    if(!x||!y||x===w-1||y===h-1)clipped=true;
-   if(visit[k-1]===1||visit[k+1]===1||visit[k-w]===1||visit[k+w]===1)edge.push(k)
+   if(!x||!y||x===w-1||y===h-1||visit[k-1]===1||visit[k+1]===1||visit[k-w]===1||visit[k+w]===1)edge.push(k)
   }
   cx/=area;cy/=area;
+  const major=parts.filter(v=>v>=.15*size).length;
+  return {w,h,cx,cy,edge,secondary,area,mask,clipped,share:size/total,major,multiple:next>.15*size,gray,contrast:hi-lo};
+ }
+ function segment(a,w,h){
+  const {cx,cy,edge,area,mask,clipped,multiple,gray}=outline(a,w,h);
+  if(multiple)throw Error('检测到多个团块，请框选其中一个主体。');
   if(!mask[Math.round(cy)*w+Math.round(cx)])throw Error('主体中心落在轮廓外，请重新框选。');
   const groups=Array.from({length:8},()=>[]),pts=[];
   for(let y=6;y<h-6;y+=2)for(let x=6;x<w-6;x+=2){
@@ -314,11 +402,7 @@ const Mechanics=(()=>{
    })
   }
  }
- // Weighted affine strain and rigid-invariant shortening, in native pixel units.
- function metrics(points,tracks,kx,ky){
-  const p=points.map(({x,y,k},i)=>[x*kx,y*ky,k,tracks[i]?.[0]*kx,tracks[i]?.[1]*ky,tracks[i]?.[2]||0]);
-  const ok=p.filter(a=>a[5]>0&&Number.isFinite(a[3]+a[4]));
-  function fit(part){
+  function affine(part,tensor=false){
    const use=part.filter(a=>a[5]>0&&Number.isFinite(a[3]+a[4]));
    if(use.length<6)return null;
    let w=0,w2=0,x=0,y=0,u=0,v=0,xx=0,xy=0,yy=0,xu=0,yu=0,xv=0,yv=0;
@@ -338,8 +422,14 @@ const Mechanics=(()=>{
    const a=(yy*xu-xy*yu)/det,b=(xx*yu-xy*xu)/det,c=(yy*xv-xy*yv)/det,d=(xx*yv-xy*xv)/det;
    const s=Math.hypot(a+d,b-c),g=Math.hypot(a-d,b+c);
    if(a*d-b*c<=0||s-g<=1||s+g>=3)return null;
+   if(tensor)return [(a*a+c*c-1)/2,(b*b+d*d-1)/2,(a*b+c*d)/2];
    return 100*(1-s/2)
   }
+ // Weighted affine strain and rigid-invariant shortening, in native pixel units.
+ function metrics(points,tracks,kx,ky){
+  const p=points.map(({x,y,k},i)=>[x*kx,y*ky,k,tracks[i]?.[0]*kx,tracks[i]?.[1]*ky,tracks[i]?.[2]||0]);
+  const ok=p.filter(a=>a[5]>0&&Number.isFinite(a[3]+a[4]));
+  const fit=affine;
   const all=fit(p),v=[],vec=[],counts=[];
   const x=mean(ok.map(a=>a[0])),y=mean(ok.map(a=>a[1])),u=mean(ok.map(a=>a[3])),z=mean(ok.map(a=>a[4]));
   let dot=0,cross=0;
@@ -380,7 +470,7 @@ const Mechanics=(()=>{
   if(pairs.length>=3)out.rho=quant(pairs);
   return out
  }
- return {generate,deform,segment,cpu,metrics,compare,sector,quant}
+ return {generate,deform,segment,outline,affine,cpu,metrics,compare,sector,quant}
 })();
 if(typeof module!=='undefined')module.exports=Mechanics;
 </script><script>'use strict';
@@ -513,12 +603,551 @@ const Acceleration=(()=>{
  return {test,tracker};
 })();
 </script><script>'use strict';
+// All coordinates in the measurement routines are image plane coordinates.
+// Rates use elapsed seconds at sampled timestamps, never a nominal frame count.
+const Readout=((M)=>{
+ const finite=Number.isFinite,avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
+ const median=a=>a.length?M.quant(a):null, hypot=Math.hypot;
+ const indices=n=>Array.from({length:n},(_,i)=>i);
+ const label=['上','下','左','右'];
+ function frameShape(im,w,h){
+  let main;
+  try{main=M.outline(im,w,h)}catch(e){return {reason:e.message,code:'uncertain'}}
+  const {contrast,edge,gray,share,major,area}=main;
+  const variants=[main];let unstable=false;
+  if(contrast>=20)for(const bias of [-.06,.06]){
+   try{variants.push(M.outline(im,w,h,bias))}catch{unstable=true}
+  }
+  const sides=outline=>{
+   let mask=0;
+   for(const i of outline.edge.concat(outline.secondary)){
+    const x=i%w,y=i/w|0;
+    mask|=(y<2?1:0)|(y>=h-2?2:0)|(x<2?4:0)|(x>=w-2?8:0);
+   }
+   return mask;
+  };
+  const edgeFlag=sides(main),outer=variants.reduce((m,s)=>m|sides(s),0);
+  const texture=[];
+  for(const k of edge){
+   const x=k%w,y=k/w|0;
+   if(x>0&&x<w-1&&y>0&&y<h-1)texture.push(hypot(gray[k+1]-gray[k-1],gray[k+w]-gray[k-w])/(2*Math.max(1,contrast)));
+  }
+  const sharp=median(texture)||0;
+  const classify=a=>a.major>=2&&a.share<=.72?'many':a.major===1&&a.share>=.82?'one':'uncertain';
+  let code=classify(main),reason='';
+  for(const q of variants){
+   let intersection=0;
+   for(let i=0;i<w*h;i++)intersection+=(main.mask[i]&q.mask[i]);
+   if(classify(q)!==code||intersection/(q.area+main.area-intersection)<.8)unstable=true;
+  }
+  if(contrast<20){code='uncertain';reason='组织与背景的对比度偏低'}
+  else if(unstable||code==='uncertain'){code='uncertain';reason='改变分割阈值后，轮廓或团块数量不稳定'}
+  else if(sharp<.042){code='uncertain';reason='轮廓较模糊，请核对焦平面'}
+  if(edgeFlag||outer)reason=edgeFlag?'主体轮廓接触选区边缘':'纳入浅色边缘时可能触边';
+  // The area is the enclosed projected footprint, not tissue density or viability.
+  return {code,reason,edgeFlag,outer,share,major,area,edge,secondary:main.secondary,contrast,sharp};
+ }
+ function morphology(rows,base){
+  const {w,h}=base,m=Math.min(rows.length,12);
+  const checkpoints=indices(m).map(j=>Math.round((rows.length-1)*j/Math.max(1,m-1)));
+  const samples=checkpoints.map(i=>({...frameShape(rows[i].image,w,h),i}));
+  const n=samples.length,one=samples.filter(a=>a.code==='one').length,many=samples.filter(a=>a.code==='many').length;
+  const same=one>=.8*n?'one':many>=.8*n?'many':'uncertain';
+  const found=samples.filter(a=>a.area), clipped=samples.filter(a=>a.edgeFlag).length, partial=samples.filter(a=>a.outer).length;
+  const near=found.reduce((flag,a)=>flag|a.outer,0),sides=label.filter((v,i)=>near&(1<<i)).join('、');
+  const matched=found.filter(a=>a.code===same),stable=found.filter(a=>a.code!=='uncertain'&&!a.outer);
+  const share=median(matched.map(a=>a.share)),portion=median(matched.map(a=>100*a.area/(w*h)));
+  const complete=same==='one'&&stable.length>=.8*n&&!partial&&n>=3;
+  const group=same==='one'?'单一主团块':same==='many'?'多个分离团块':'成团情况待复核';
+  const boundary=clipped?'主体触及'+sides+'边':partial?'浅色外缘可能触边':stable.length>=.8*n?'轮廓完整可见':'边界待确认';
+  const evidence=same==='one'?one+'/'+n+' 个取样时刻可见单一主团块':same==='many'?many+'/'+n+' 个取样时刻可见多个团块':'检出单团 '+one+' 次，多团 '+many+' 次，其余 '+(n-one-many)+' 次不确定';
+  const contour=same==='uncertain'||portion===null?'轮廓面积待核实':'占视野 '+portion.toFixed(1)+'%';
+  const caption=found.length+'/'+n+' 次检出主体轮廓'+(same!=='uncertain'&&share!==null?'，主团约占前景 '+Math.round(share*100)+'%':'');
+  const boundEvidence=partial?'常规触边 '+clipped+' 次，浅色外缘 '+partial+' 次':'三种阈值下稳定且未触边 '+stable.length+'/'+n+' 次';
+  const reason=samples.find(a=>a.reason)?.reason||'样本外观随时间变化';
+  let advice= n<3?'取样时刻不足，建议使用更长片段。':clipped?'扩大选区或换用完整视野，复核主体外缘。':partial?'先检查与主体相连的浅色组织，必要时扩大选区。':same==='many'?'先区分同框个体与组织碎片，再框选单个主体分析。':!complete?reason.replace(/[。.]$/,'')+'。建议复核原始视野。':'主团轮廓清楚，适合继续做影像比较。';
+  return {samples,n,one,many,complete,partial,clipped,group,boundary,contour,same,evidence,caption,boundEvidence,advice};
+ }
+ function connects(a,b,sh){
+  const steps=Math.ceil(hypot(a.x-b.x,a.y-b.y));
+  for(let j=1;j<steps;j++){
+   const x=Math.round(a.x+(b.x-a.x)*j/steps),y=Math.round(a.y+(b.y-a.y)*j/steps);
+   if(!sh.mask[y*sh.w+x])return false;
+  }
+  return true;
+ }
+ function neighborhoods(sh,base){
+  const {pts}=sh;
+  const max=.3*2*Math.sqrt(sh.area*base.kx*base.ky/Math.PI);
+  return pts.map(p=>pts.map((q,i)=>[i,hypot((p.x-q.x)*base.kx,(p.y-q.y)*base.ky)])
+   .filter(([i,d])=>p.k===pts[i].k&&d<=max&&connects(p,pts[i],sh))
+   .sort((a,b)=>a[1]-b[1]).slice(0,10).map(v=>v[0]));
+ }
+ // ∂E/∂t, E=(FᵀF−I)/2. Axial orientation is modulo π. Isotropic events have no unique axis.
+ function eig([a,b,c]){
+  const gap=hypot(a-b,2*c),mi=(a+b-gap)/2,ma=mi+gap;
+  return {rate:100*Math.max(0,-mi),axis:.5*Math.atan2(-2*c,b-a),aniso:gap/(Math.abs(mi)+Math.abs(ma)+1e-12)};
+ }
+ function windows(times,d){
+  const step=median(times.slice(1).map((v,j)=>v-times[j]));
+  return times.map((t,i)=>{
+   if(i<d||i+d>=times.length)return null;
+   const a=times.slice(i-d,i+d+1);
+   if(a.some((x,j)=>j&&(x<=a[j-1]||x-a[j-1]>Math.max(.15,2*step))))return null;
+   const u=avg(a),x=a.map(v=>v-u),ss=x.reduce((s,v)=>s+v*v,0);
+   return {start:i-d,x,ss}
+  })
+ }
+ function slope(seq,win){
+  if(!win||!win.ss)return null;
+  const {x,ss,start}=win;let a=0,b=0,c=0;
+  for(let j=0;j<x.length;j++){
+   const e=seq[start+j];if(!e)return null;
+   a+=e[0]*x[j];b+=e[1]*x[j];c+=(e[2]||0)*x[j];
+  }
+  return [a/ss,b/ss,c/ss];
+ }
+ function shortMode(E,fast,slow){
+  const temp=E.map((e,i)=>{
+   if(!fast[i]||!slow[i])return null;
+   const a=eig(fast[i]),b=eig(slow[i]);
+   if(a.rate<=.001||Math.abs(a.rate-b.rate)>.35*a.rate)return null;
+   const block=E.slice(i-3,i+4);
+   if(block.some(v=>!v))return null;
+   let rss=0;
+   for(let k=0;k<3;k++){
+    const u=avg(block.map(x=>x[k]));
+    for(let j=0;j<7;j++)rss+=(k===2?2:1)*(block[j][k]-u-slow[i][k]*slow[i].win.x[j])**2;
+   }
+   if(a.rate<=400*Math.sqrt(rss/(5*slow[i].win.ss)))return null;
+   const ok=a.aniso>=.3&&b.aniso>=.3&&Math.abs(Math.cos(a.axis-b.axis))>=Math.cos(Math.PI/12);
+   return {rate:a.rate,axis:ok?a.axis:null}
+  });
+  return temp.map((v,i)=>v&&temp[i-1]&&temp[i+1]?v:null)
+ }
+ // Fit trend plus a sinusoid to all three tensor components by residualising
+ // both basis columns against intercept and time. Compare deviatoric fit separately.
+ function harmonic(E,times,fast){
+  const ix=indices(E.length).filter(i=>E[i]);
+  if(ix.length<96)return null;
+  const t=ix.map(i=>times[i]),n=t.length,span=t[n-1]-t[0],step=median(t.slice(1).map((v,j)=>v-t[j]));
+  const lo=Math.max(.25,3/span),hi=Math.min(3,.4/step);
+  if(!(lo<=hi))return null;
+  const center=avg(t),x=t.map(v=>v-center),xx=x.reduce((s,v)=>s+v*v,0);
+  const dot=(a,b)=>{let s=0;for(let i=0;i<n;i++)s+=a[i]*b[i];return s};
+  function remove(y){
+   const u=avg(y),b=dot(x,y)/xx;
+   for(let i=0;i<n;i++)y[i]-=u+x[i]*b;
+   return y;
+  }
+  const y=indices(3).map(k=>remove(ix.map(i=>E[i][k]))),dev=y[0].map((v,i)=>v-y[1][i]);
+  const rss=dot(y[0],y[0])+dot(y[1],y[1])+2*dot(y[2],y[2]),drss=dot(dev,dev)/2+2*dot(y[2],y[2]);
+  if(rss<1e-18)return null;
+  const c=new Float64Array(n),s=new Float64Array(n);
+  let best=null;
+  for(let f=lo;f<hi+1e-10;f+=1/(4*span)){
+   const w=2*Math.PI*f;
+   for(let i=0;i<n;i++){c[i]=Math.cos(w*t[i]);s[i]=Math.sin(w*t[i])}
+   remove(c);remove(s);
+   const cc=dot(c,c),ss=dot(s,s),cs=dot(c,s),det=cc*ss-cs*cs;
+   if(det<1e-9)continue;
+   const beta=y.map(v=>{const a=dot(v,c),b=dot(v,s);return [(a*ss-b*cs)/det,(b*cc-a*cs)/det]});
+   const energy=([u,v])=>u*u*cc+2*u*v*cs+v*v*ss;
+   const r2=(energy(beta[0])+energy(beta[1])+2*energy(beta[2]))/rss;
+   if(r2<.2||best&&r2<=best.r2)continue;
+   const devFit=(energy(beta[0].map((a,j)=>a-beta[1][j]))/2+2*energy(beta[2]));
+   best={w,beta,r2,axisOK:drss>=1e-18&&devFit/drss>=.2};
+  }
+  if(!best)return null;
+  let u=0,v=0,total=0,count=0;
+  const rates=times.map((t,i)=>{
+   if(!fast[i])return null;
+   const w=best.w,q=eig(best.beta.map(([a,b])=>w*(b*Math.cos(t*w)-a*Math.sin(t*w))));
+   const weight=q.rate*q.aniso**2;
+   u+=weight*Math.cos(2*q.axis);v+=weight*Math.sin(2*q.axis);total+=weight;count++;
+   return q.rate
+  });
+  const axis=best.axisOK&&count>=92&&total>1e-6&&hypot(u,v)/total>=.3?Math.atan2(v,u)/2:null;
+  return rates.map(rate=>rate===null?null:{rate,axis})
+ }
+ async function measure(rows,sh,base,progress=async()=>true){
+  const {kx,ky}=base,times=rows.map(r=>r.t),n=rows.length;
+  const w5=windows(times,2),w7=windows(times,3);
+  const empty=()=>rows.map(()=>[]);
+  const periodic=empty(),brief=empty(),speeds=empty(),p=sh?.pts||[];
+  const neighbors=sh?neighborhoods(sh,base):[];
+  const pointRows=rows.map(r=>p.map((a,i)=>{
+   const q=r.tracks[i];
+   return [a.x*kx,a.y*ky,a.k,q?.[0]*kx,q?.[1]*ky,q?.[2]||0]
+  }));
+  function align(part){
+   let w=0,x=0,y=0,u=0,v=0,count=0;
+   for(const a of part)if(a[5]){const b=a[5];w+=b;x+=a[0]*b;y+=a[1]*b;u+=a[3]*b;v+=a[4]*b;count++}
+   if(count<6)return part.map(()=>null);
+   x/=w;y/=w;u/=w;v/=w;let dot=0,cross=0;
+   for(const [X,Y,,U,V,b] of part)if(b){dot+=b*((X-x)*(U-u)+(Y-y)*(V-v));cross+=b*((X-x)*(V-v)-(Y-y)*(U-u))}
+   const theta=Math.atan2(cross,dot),c=Math.cos(theta),s=Math.sin(theta);
+   return part.map(([X,Y,,U,V,b])=>b?[c*(U-u)+s*(V-v)-(X-x),-s*(U-u)+c*(V-v)-(Y-y)]:null)
+  }
+  const aligned=pointRows.map(align);
+  const velocity=p.map((a,i)=>{
+   const seq=aligned.map(r=>r[i]);
+   return w5.map(win=>slope(seq,win))
+  });
+  for(let j=0;j<p.length;j++){
+   if(j%40===0&&!await progress(j/p.length))return null;
+   const near=neighbors[j];
+   if(near.length<6)continue;
+   const E=pointRows.map(a=>a[j][5]?M.affine(near.map(k=>a[k]),true):null);
+   const fast=w5.map(win=>slope(E,win));
+   const slow=w7.map(win=>{const value=slope(E,win);if(value)value.win=win;return value});
+   const wave=harmonic(E,times,fast),short=shortMode(E,fast,slow);
+   for(let i=0;i<n;i++){
+    if(!E[i])continue;
+    const v=near.map(k=>velocity[k][i]).filter(Boolean);
+    const speed=v.length<6?null:[avg(v.map(a=>a[0])),avg(v.map(a=>a[1]))];
+    if(speed)speeds[i].push({j,speed});
+    if(wave?.[i])periodic[i].push({j,...wave[i],speed});
+    if(short[i])brief[i].push({j,...short[i],speed})
+   }
+  }
+  let mid=indices(n).filter(j=>j>=n*.1&&j<n*.9);if(!mid.length)mid=indices(n);
+  const candidates=mid.filter(i=>periodic[i].length>=20),nearMiddle=(i,j)=>Math.abs(times[i]-times[n-1]/2)-Math.abs(times[j]-times[n-1]/2);
+  const medianRate=v=>median(v.map(a=>a.rate))||0;
+  let mode,rep,field;
+  if(candidates.length){
+   mode='periodic';field=periodic;
+   rep=candidates.sort((a,b)=>medianRate(field[b])-medianRate(field[a])||nearMiddle(a,b))[0]
+  }else{
+   const maxSupport=d=>Math.max(...mid.map(i=>d[i].length));
+   if(maxSupport(brief)){mode='short';field=brief}
+   else if(maxSupport(periodic)){mode='sparse';field=periodic}
+   else{mode='none';field=empty()}
+   rep=mid.sort((a,b)=>field[b].length-field[a].length||(mode==='none'?speeds[b].length-speeds[a].length:0)||nearMiddle(a,b))[0];
+  }
+  const values=field.flatMap(v=>v.map(d=>d.rate));
+  const top=values.length?Math.max(.05,Math.ceil(Math.max(...values)*20)/20):0;
+  // Per-sector rates and motion have separate eligibility. A track can resolve
+  // velocity even if local strain cannot be distinguished from measurement noise.
+  if(!sh)rep=0;
+  const details=rows.map((r,i)=>{
+   const active=field[i];
+   const region=indices(8).map(k=>{
+    const d=active.filter(a=>p[a.j].k===k),u=speeds[i].filter(a=>p[a.j].k===k);
+    const vx=u.length>=3?median(u.map(a=>a.speed[0])):null,vy=u.length>=3?median(u.map(a=>a.speed[1])):null;
+    return {count:d.length,rate:d.length>=3?median(d.map(a=>a.rate)):null,vx,vy,axisCount:d.filter(a=>finite(a.axis)).length}
+   });
+   return {region,active,vel:speeds[i],median:median(active.map(a=>a.rate)),axes:active.filter(a=>finite(a.axis)).length}
+  });
+  return {mode,rep,details,top,points:p.length}
+ }
+ const methods={periodic:'周期拟合',sparse:'周期拟合 · 稀疏点',short:'短时估计',none:'缩短率证据不足'};
+ function narrative(r,m,data,reason,approx){
+  const rep=data.details[data.rep],readable=r.amps.filter(finite);
+  let verdict=m.complete?'成团外观清楚':m.partial?'边界需要复核':m.same==='many'?'多个团块需分开分析':'形态需要复核';
+  const amps=r.local===null?'共同可读的时刻或区域不足，未比较整体和局部幅度。':
+   '整体缩短幅度 '+r.global.toFixed(3)+' 个百分点，局部中位幅度 '+r.local.toFixed(3)+' 个百分点。'+
+   (Math.max(...readable)-Math.min(...readable)<.001?'各区幅度接近。':'R'+(r.amps.indexOf(Math.max(...readable))+1)+' 幅度最大。');
+  let advice=m.advice;
+  if(reason){if(m.same!=='many'&&!advice.includes(reason.replace(/[。.]$/,'')))advice+=' '+reason;}
+  else if(r.local===null)advice+=' 建议检查清晰度和跟踪覆盖。';
+  if(approx)advice+=' 时间为近似采样，速率仅供参考。';
+  const rate=rep.median===null?'主缩短率未通过时序检查，无法确定主缩短轴。':
+    '代表帧上 '+rep.active.length+' 个位置有主缩短率读数，中位数 '+rep.median.toFixed(2)+' %/s。'+
+    (rep.axes?rep.axes+' 个位置可估计主缩短轴。':'没有通过方向检查的主缩短轴。');
+  const evidence=data.mode==='short'?'局部短时变化可读，周期证据有限。':data.mode==='sparse'?'周期性读数较稀疏，仅标测点。':'';
+  return {verdict,advice,conclusion:reason?m.evidence+'。未获得单一主体的可靠轨迹，暂不报告机械读数。':amps+evidence+rate,limit:'成团外观与运动仅反映拍摄时的表现。存活、收缩力和续培结局需结合独立记录判断。'}
+ }
+ return {measure,methods,narrative,morphology,frameShape,eig};
+})(typeof Mechanics!=='undefined'?Mechanics:require('./mechanics.js'));
+if(typeof module!=='undefined')module.exports=Readout;
+</script><script>'use strict';
+// Shared image-space renderer for playback, paired panels and report.
+// Measurements are never resampled to fill holes in the tissue mask.
+const Panels=(()=>{
+ const palette=['000004','1c1044','4f127b','812581','b63679','e65164','fb8761','fec287','fcfdbf'].map(s=>s.match(/../g).map(c=>parseInt(c,16)));
+ const ramp=Array.from({length:256},(_,j)=>{
+  const v=j/255*8,i=Math.min(7,Math.floor(v));
+  return palette[i].map((a,k)=>Math.round(a+(v-i)*(palette[i+1][k]-a)))
+ });
+ const pi=Math.PI,finite=Number.isFinite;
+ function sheet(w,h){
+  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;return canvas
+ }
+ function stroke(c,x,y,u,v,color,width){
+  c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineWidth=width;c.strokeStyle=color;c.stroke()
+ }
+ function dot(c,x,y,r,fill){c.beginPath();c.arc(x,y,r,0,2*pi);c.fillStyle=fill;c.fill()}
+ function grayscale(im,w,h){
+  const canvas=sheet(w,h),c=canvas.getContext('2d'),b=c.createImageData(w,h);
+  for(let i=0;i<im.length;i++){b.data[i*4]=b.data[i*4+1]=b.data[i*4+2]=im[i];b.data[i*4+3]=255}
+  c.putImageData(b,0,0);return canvas
+ }
+ function frame(target,base,m,sh){
+  const {w,h}=base,k=Math.min(512/w,440/h);
+  target.width=Math.round(w*k);target.height=Math.round(h*k);
+  const c=target.getContext('2d');c.scale(k,k);c.drawImage(grayscale(base.a,w,h),0,0);
+  c.fillStyle=m.samples[0].outer?'#fc8136':'#00bc8a';
+  const unit=Math.max(w,h)/180;
+  if(!sh){
+   c.save();c.fillStyle='#d36b28';
+   for(const i of m.samples[0].secondary||[])c.fillRect(i%w-unit/2,(i/w|0)-unit/2,unit+1,unit+1);
+   c.restore();
+  }
+  for(const i of (sh?.edge||m.samples[0].edge||[]))c.fillRect(i%w-unit/2,(i/w|0)-unit/2,unit+1,unit+1);
+ }
+ function maps(base,sh,m,result){
+  const {w,h,kx,ky}=base,p=sh?.pts||[],d=sh?2*Math.sqrt(sh.area/Math.PI):Math.min(w,h);
+  const bg=grayscale(base.a,w,h),edge=sh?.edge||m.samples[0].edge||[],line=sheet(w,h),lc=line.getContext('2d');
+  lc.fillStyle=m.samples[0].outer?'#ed792d':'#14a27a';
+  for(const i of edge)lc.fillRect(i%w,i/w|0,1.3,1.3);
+  if(!sh){
+   lc.fillStyle='#d36b28';for(const i of m.samples[0].secondary||[])lc.fillRect(i%w,i/w|0,1.5,1.5)
+  }
+  const colors=sheet(w,h),hc=colors.getContext('2d'),tot=new Float32Array(w*h),weights=new Float32Array(w*h),num=new Uint8Array(w*h);
+  const sectors=new Uint8Array(w*h);
+  let cached=-1,scale=result.top;
+  if(sh)for(let i=0;i<w*h;i++)sectors[i]=sh.mask[i]?Mechanics.sector(i%w-sh.cx,(i/w|0)-sh.cy):255;
+  const radius=Math.max(3,Math.min(d*.098,Math.min(w,h)*.11));
+  const adj=p.map(a=>{
+   const pool=[];
+   for(let y=Math.max(0,Math.floor(a.y-radius));y<=Math.min(h-1,a.y+radius);y++){
+    for(let x=Math.max(0,Math.floor(a.x-radius));x<=Math.min(w-1,a.x+radius);x++){
+     const idx=y*w+x,rr=((x-a.x)**2+(y-a.y)**2)/(radius*radius);
+     if(rr>1||sectors[idx]!==a.k)continue;
+     // A bright notch or second component cuts spatial support.
+     let inside=true;
+     for(let k=1;k<=4;k++)if(!sh.mask[Math.round(a.y+(y-a.y)*k/5)*w+Math.round(a.x+(x-a.x)*k/5)]){inside=false;break}
+     if(inside)pool.push(idx,(1-rr)**2/(.018+rr));
+    }
+   }
+   return new Float32Array(pool)
+  });
+  function prepare(i){
+   if(cached===i)return;cached=i;
+   hc.clearRect(0,0,w,h);
+   if(!scale||result.details[i].active.length<20)return;
+   tot.fill(0);weights.fill(0);num.fill(0);
+   for(const {j,rate} of result.details[i].active){
+    const q=adj[j];
+    for(let l=0;l<q.length;l+=2){const k=q[l];tot[k]+=q[l+1]*rate;weights[k]+=q[l+1];num[k]++}
+   }
+   const b=hc.createImageData(w,h);
+   for(let k=0;k<w*h;k++)if(weights[k]>.12&&(num[k]>=2||weights[k]>=9)){
+    const rgb=ramp[Math.max(0,Math.min(255,Math.round(255*tot[k]/weights[k]/scale)))];
+    b.data[4*k]=rgb[0];b.data[4*k+1]=rgb[1];b.data[4*k+2]=rgb[2];b.data[4*k+3]=229;
+   }
+   hc.putImageData(b,0,0);
+  }
+  const vectors=row=>row.active.length?row.active.filter(q=>q.speed):row.vel;
+  const maxSpeed=row=>Math.max(0,...vectors(row).map(q=>Math.hypot(...q.speed)));
+  const full=Math.max(...result.details.map(maxSpeed));
+  // Label the eight sectors near the frame margin, away from motion glyphs.
+  function regionalLabels(c){
+   const z=sh.cx+.5,q=sh.cy+.5,unit=Math.min(w,h)/340;
+   c.font='bold '+10.5*unit+'px sans-serif';c.lineJoin='round';c.textAlign='center';c.textBaseline='middle';
+   for(let l=0;l<8;l++){
+    const a=(l+.5)*pi/4,C=Math.cos(a),S=Math.sin(a);
+    const r=Math.min((C>0?w-15*unit-z:15*unit-z)/C,(S>0?h-12*unit-q:12*unit-q)/S);
+    if(r<.19*d)continue;
+    const x=z+r*C,y=q+r*S;
+    if(y>h*.89&&x<w*.3)continue;
+    const j=Math.round(y)*w+Math.round(x);
+    if(sh.mask[j])continue;
+    c.strokeStyle='#ffffffdf';c.lineWidth=3*unit;c.strokeText('R'+(l+1),x,y);
+    c.fillStyle='#273642';c.fillText('R'+(l+1),x,y);
+   }
+   c.textAlign='left';c.textBaseline='alphabetic'
+  }
+  // Limit visual overlap only, keep every measurement in the numerical result.
+  function thin(candidates){
+   const used=[],counts=Array(8).fill(0);
+   for(const v of candidates){
+    const a=p[v.j];
+    if(counts[a.k]===5||used.some(q=>Math.hypot(p[q.j].x-a.x,p[q.j].y-a.y)<.064*d))continue;
+    used.push(v);counts[a.k]++;
+   }
+   return used
+  }
+  function draw(c,i,axis=false,dynamic=false){
+   const data=result.details[i],u=d/330;
+   c.save();c.drawImage(bg,0,0);
+   if(sh){
+    const z=sh.cx+.5,q=sh.cy+.5;
+    for(let l=0;l<8;l++){
+     const a=pi*l/4;
+     stroke(c,z,q,z+2*(w+h)*Math.cos(a),q+2*(w+h)*Math.sin(a),'#ffffff7d',.87*u);
+    }
+    prepare(i);c.drawImage(colors,0,0);regionalLabels(c);
+    for(const {j,rate} of data.active){
+     const a=p[j],r=data.active.length<20?3.4:1.4;
+     dot(c,a.x+.5,a.y+.5,(r+.5)*u,'#292133bf');
+     dot(c,a.x+.5,a.y+.5,r*u,'rgb('+ramp[Math.round(255*rate/(scale||1))].join(',')+')');
+    }
+    if(!data.active.length)for(const {j} of data.vel)dot(c,p[j].x+.5,p[j].y+.5,1.18*u,'#edf5f7aa');
+    c.lineCap='round';
+    if(axis){
+     for(const {j,axis:a} of thin(data.active.filter(q=>finite(q.axis)))){
+      const {x,y}=p[j],dx=.022*d*Math.cos(a),dy=.022*d*Math.sin(a)*kx/ky;
+      for(const [col,width] of [['#fffffff2',4.4],['#15111c',2.6]])stroke(c,x-dx+.5,y-dy+.5,x+dx+.5,y+dy+.5,col,width*u)
+     }
+    }else{
+     const peak=dynamic?full:maxSpeed(data);
+     if(peak>.0001)for(const {j,speed} of thin(vectors(data).filter(v=>Math.hypot(...v.speed)>.0001).sort((a,b)=>Math.hypot(...b.speed)-Math.hypot(...a.speed)))){
+      const x=p[j].x+.5,y=p[j].y+.5,dx=.072*d*speed[0]/peak,dy=.072*d*speed[1]/peak*kx/ky;
+      const a=Math.atan2(dy,dx),r=Math.min(5*u,Math.hypot(dx,dy)*.5);
+      for(const [col,width] of [['#12273b',3.1],['#67d3ff',1.7]]){
+       stroke(c,x,y,x+dx,y+dy,col,width*u);
+       if(r>1.3*u)for(const b of [a-.5,a+.5])stroke(c,x+dx,y+dy,x+dx-r*Math.cos(b),y+dy-r*Math.sin(b),col,width*u)
+      }
+      dot(c,x,y,2.25*u,'#152936');dot(c,x,y,1.35*u,'#88ddff')
+     }
+    }
+   }
+   c.drawImage(line,0,0);
+   if(sh&&!sh.clipped&&!m.samples[0].outer){
+    const x=.04*w,y=.955*h;
+    c.lineCap='butt';c.font='600 '+(Math.min(w,h)*.028)+'px sans-serif';c.lineJoin='round';
+    c.lineWidth=2.6*u;c.strokeStyle='#fffe';c.strokeText('0.2 D',x,y-6*u);
+    c.fillStyle='#152131';c.fillText('0.2 D',x,y-6*u);
+    stroke(c,x,y,x+.2*d,y,'#fffe',4.6*u);stroke(c,x,y,x+.2*d,y,'#121920',2.55*u)
+   }
+   c.restore()
+  }
+  function still(target,i,axis){
+   const f=1120/Math.max(w,h);target.width=Math.round(f*w);target.height=Math.round(f*h);
+   const c=target.getContext('2d');c.scale(f,f);draw(c,i,axis);
+  }
+  return {draw,still,maxSpeed}
+ }
+ function colorbar(c,x,y,w,h,top){
+  const grad=c.createLinearGradient(x,y,x+w,y);
+  palette.forEach((col,i)=>grad.addColorStop(i/8,'rgb('+col.join(',')+')'));
+  c.fillStyle=grad;c.fillRect(x,y,w,h);c.strokeStyle='#606975';c.lineWidth=1;c.strokeRect(x,y,w,h);
+  c.textAlign='center';c.fillStyle='#394653';c.font='24px sans-serif';
+  for(let a=0;a<=4;a++)c.fillText((top*a/4).toFixed(top<.1?3:2),x+w*a/4,y+h+32);
+  c.textAlign='left'
+ }
+ // Self-contained offline PDF. Rasterize browser-shaped text with installed
+ // CJK fonts. No remote font, server-side renderer or image upload.
+ function pdf(canvas){
+  const bytes=atob(canvas.toDataURL('image/jpeg',.974).split(',')[1]);
+  const img=Uint8Array.from(bytes,c=>c.charCodeAt(0)),ascii=new TextEncoder();
+  const w=595,h=+(w*canvas.height/canvas.width).toFixed(3),cmd='q '+w+' 0 0 '+h+' 0 0 cm /Im Do Q';
+  const parts=[],offsets=[];let size=0;
+  const add=a=>{const b=typeof a==='string'?ascii.encode(a):a;parts.push(b);size+=b.length};
+  function start(){offsets.push(size);add(offsets.length+' 0 obj\n')}
+  const end=()=>add('\nendobj\n');
+  add('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
+  start();add('<< /Type /Catalog /Pages 2 0 R >>');end();
+  start();add('<< /Type /Pages /Count 1 /Kids [3 0 R] >>');end();
+  start();add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+w+' '+h+'] /Resources << /XObject << /Im 4 0 R >> >> /Contents 5 0 R >>');end();
+  start();add('<< /Type /XObject /Subtype /Image /Width '+canvas.width+' /Height '+canvas.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+img.length+' >>\nstream\n');add(img);add('\nendstream');end();
+  start();add('<< /Length '+cmd.length+' >>\nstream\n'+cmd+'\nendstream');end();
+  const xref=size;add('xref\n0 6\n0000000000 65535 f \n');
+  offsets.forEach(v=>add(String(v).padStart(10,'0')+' 00000 n \n'));
+  add('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+  return new Blob(parts,{type:'application/pdf'})
+ }
+ function report(o,full){
+  const {data,m,r,rows,words,renderer,base,palette:col,reason}=o,i=full?data.rep:o.i;
+  const d=data.details[i],t=rows[i].t.toFixed(3),inc=full?510:0,lab=o.sim?'模拟样本 · 非实验数据':'本机明场录像';
+  const page=sheet(1800,full?2546:1420),c=page.getContext('2d');
+  const ink='#192834',teal='#106961',dark='#495b65',fmt=(a,n=2)=>finite(a)?a.toFixed(n):'—';
+  const text=(s,x,y,size=30,bold=false,color=ink,w=1650,align='left')=>{
+   c.font=(bold?'650 ':'400 ')+size+'px -apple-system, "PingFang SC", "Microsoft YaHei",sans-serif';
+   c.fillStyle=color;c.textAlign=align;c.fillText(s,x,y,w)
+  };
+  function paragraph(s,x,y,w,font,max=3){
+   c.font='400 '+font+'px -apple-system, "PingFang SC","Microsoft YaHei",sans-serif';
+   const lines=[];let str='';
+   for(const ch of s.match(/[A-Za-z0-9]+(?:[.][0-9]+)?(?: ?(?:%\/s|px\/s|%|个百分点))?|./gu)||[]){
+    if(c.measureText(str+ch).width>w-16&&str&&!/^[，。！？、）]$/.test(ch)){lines.push(str);str=''}
+    str+=ch
+   }
+   if(str)lines.push(str);
+   if(lines.length>max&&font>22)return paragraph(s,x,y,w,font-1,max);
+   lines.forEach((line,j)=>text(line,x,y+(font+10)*j,font,false,dark,w))
+  }
+  const rule=y=>stroke(c,72,y,1728,y,'#dce5e6',2);
+  c.fillStyle='white';c.fillRect(0,0,page.width,page.height);
+  text('CardioLab',72,78,49,true,teal);text(full?'心脏类器官明场分析报告':'心脏类器官局部力学双图',375,78,43,true);
+  text(lab,1728,77,30,true,o.sim?'#ad452f':teal,460,'right');
+  const shortName=o.name.length>44?o.name.slice(0,24)+'…'+o.name.slice(-15):o.name;
+  text(shortName,74,133,28,false,dark,770);
+  text(o.engine+'   /   '+o.clock+'   /   '+rows.length+' 个时刻   /   0 – '+fmt(rows[rows.length-1].t)+' s',1726,133,26,false,dark,855,'right');
+  rule(164);
+  if(full){
+   const first=sheet(1,1);frame(first,base,m,o.shape);
+   const f=Math.min(245/first.width,182/first.height);
+   c.drawImage(first,72,204+(182-first.height*f)/2,first.width*f,first.height*f);
+   [['成团情况',m.group,m.evidence],['主体轮廓',m.contour,m.caption],['边界完整性',m.boundary,m.boundEvidence]].forEach(([k,a,b],j)=>{
+    const x=352+j*466;text(k,x,237,26,true,teal);text(a,x,294,37,true,ink,430);
+    paragraph(b,x,341,420,26,2)
+   });
+   rule(410);
+   text('分析结论',72,465,32,true);text('类器官质量提示',931,465,32,true);
+   paragraph(words.conclusion,72,513,797,28,4);paragraph(words.advice+' '+words.limit,931,513,795,28,4);
+   rule(682);
+  }
+  const label=reason?'参考帧与轮廓复核':(i===data.rep?(data.mode==='none'?'复核帧':'自动代表帧'):'手动选帧');
+  text(reason?label+'   /   首帧':label+'   /   第 '+(i+1)+' 个采样时刻   ·   '+t+' s',72,222+inc,34,true,teal);
+  text(reason?'无单一主体的可靠轨迹':Readout.methods[data.mode]+'   ·   可读 '+d.active.length+'/'+data.points+'   ·   主轴 '+d.axes,1728,221+inc,26,false,dark,740,'right');
+  for(let j=0;j<2;j++){
+   const x=72+j*848,y=309+inc;
+   text(reason?(j?'候选轮廓复核':'明场参考帧'):(j?'主缩短轴热图':'运动方向热图'),x,281+inc,30,true);
+   const k=Math.min(805/base.w,715/base.h);
+   c.fillStyle='#f0f2f2';c.fillRect(x,y,805,715);
+   c.save();c.beginPath();c.rect(x,y,805,715);c.clip();c.translate(x+(805-k*base.w)/2,y+(715-k*base.h)/2);c.scale(k,k);
+   c.beginPath();c.rect(0,0,base.w,base.h);c.clip();
+   if(reason&&!j)c.drawImage(grayscale(base.a,base.w,base.h),0,0);else renderer.draw(c,i,j===1);
+   c.restore();
+  }
+  const peak=renderer.maxSpeed(d);
+  text(reason?'选区仅供形态复核':peak>.0001?'蓝箭头表示去刚体运动后的速度，最长 '+fmt(peak,3)+' px/s':'当前时刻没有可辨的速度箭头',72,1074+inc,26,false,dark,806);
+  text(reason?'未得到可靠轨迹，本次未绘制力学热图。':d.axes?'黑色短线表示主缩短轴，无正反之分。':'主轴证据不足，未画黑色短线。',920,1074+inc,26,false,dark,806);
+  if(d.active.length){
+   text('主缩短率（%/s）',72,1153+inc,28,true,ink,305);
+   colorbar(c,385,1129+inc,945,22,data.top);
+   text('中位数 '+fmt(d.median)+' %/s',1728,1153+inc,28,true,teal,340,'right')
+  }else text('缩短率不可判定，保留可见的图像证据。',72,1153+inc,28,true,teal);
+  const note=reason?reason:('两图共用首帧坐标。'+(o.shape.clipped||m.samples[0].outer?'外缘可能触边。':'D 为轮廓等效直径。'))+(!d.active.length?'未着色不代表静止。':d.active.length<20?'仅显示合格测点，未估计连续热图。':'未着色区域缺少可靠支持。')+(o.approx?'采样时刻近似，速率仅作参考。':'');
+  text(note,72,1244+inc,26,false,dark);
+  if(!full){
+   rule(1291);text(words.limit,72,1350,27,false,dark);return pdf(page)
+  }
+  rule(1794);
+  text(reason?'形态复核记录':'八区力学读数',72,1851,34,true);
+  text(reason?'缺少可靠轨迹，无法计算八区形变':'全片覆盖达标 '+r.usable+'/8 区   ·   共同可读 '+r.n+'/'+r.total+' 个时刻',1728,1850,27,false,teal,880,'right');
+  const entries=[['分区',col.map((_,k)=>'R'+(k+1))],['可读时刻',r.coverage.map(v=>reason?'—':v)],['缩短幅度（百分点）',r.amps.map(v=>fmt(v,3))],['代表帧主缩短率（%/s）',d.region.map(v=>fmt(v.rate))],['代表帧速度（px/s）',d.region.map(v=>finite(v.vx)?fmt(Math.hypot(v.vx,v.vy),3):'—')]];
+  const checks=[['检查项目',['单团','多团','不确定','轮廓触边','可能触边','已抽查时刻']],['时刻数',[m.one,m.many,m.n-m.one-m.many,m.clipped,m.partial,m.n]]];
+  (reason?checks:entries).forEach(([key,nums],j)=>{
+   const y=1920+j*53;
+   if(j%2===0){c.fillStyle='#f2f5f5';c.fillRect(72,y-37,1656,53)}
+   text(key,90,y,26,j===0,ink,369);
+   nums.forEach((num,k)=>text(String(num),521+k*(reason?201:158),y,27,j===0,j===0?col[k]:ink,148,'center'))
+  });
+  if(reason){
+   text('下一步',72,2075,28,true);
+   paragraph(m.same==='many'?'在回放窗口选择「框选主体」，框内仅保留一个团块及其相连的浅色组织，并留出背景。随后重新分析。':'复核明场原片、选区和焦平面。确认画面内有一个完整、可追踪的主体后再试。',72,2127,1656,28)
+  }
+  paragraph(reason?'触边检查独立于成团判读，可能触边次数包含常规轮廓触边。':'局部幅度为可读区域的中位数。代表帧每区至少需要 3 个有效位置。缺少支持时用「—」标记。',72,2219,1656,26);
+  rule(2260);text('判读依据',72,2318,30,true);
+  paragraph('形态抽查 '+m.n+' 个采样时刻。在有足够对比度的区域复核三种分割阈值。幅度按共同可读时刻去趋势后取第 95 与第 5 百分位之差。主缩短率来自面内局部应变随时间的变化。速度已扣除整体平移和旋转。',72,2369,1656,27,3);
+  text('CardioLab    /    仅供科研试用',72,2490,25,false,teal);
+  text('本机计算    ·    1 / 1',1728,2490,25,false,dark,560,'right');
+  return pdf(page)
+ }
+ return {maps,frame,report,grayscale}
+})();
+</script><script>'use strict';
 const $=id=>document.getElementById(id),list=s=>Array.from(document.querySelectorAll(s)),M=Mechanics;
 const canvas=$('view'),ctx=canvas.getContext('2d'),vid=$('video'),raster=document.createElement('canvas'),pix=raster.getContext('2d',{willReadFrequently:true});
 const colors=['#287db2','#d55b48','#148878','#cb831e','#8060b8','#2394ae','#bf5082','#657084'];
 const marker=['#62bffc','#ff8371','#5adac0','#ffc55d','#bfa5ff','#65d9f7','#fa91c0','#c1cada'];
 const fmt=(n,k=2)=>Number.isFinite(n)?n.toFixed(k):'—',waitFrame=()=>new Promise(res=>requestAnimationFrame(res));
 let gpu=false,kind='demo',objectURL='',source,base,shape,box=null,rows=[],summary=null,idx=0,playing=false,ani=0,generation=0,seq=0,seconds=6,mode='regions',drag=null,selecting=false,selected=-2,busy=false,timeSource='',scaleFactor=1,engine='';
+let results=null,review='',still=0;
 const N=320,phantom=M.generate(N);
 function demoFrame(i){
  const a=i/16*2*Math.PI*1.17;
@@ -546,11 +1175,14 @@ function clearVideo(){
  if(objectURL)URL.revokeObjectURL(objectURL);objectURL='';
 }
 function clearResults(){
- rows=[];summary=null;idx=0;selected=-2;
+ rows=[];summary=null;idx=0;selected=-2;results=null;still=0;neighbours=null;
+ for(const id of ['pair','report','jumpLine','saveProblem'])$(id).hidden=true;
+ for(const id of ['outline','directionMap','axisMap'])$(id).width=1;
+ for(const id of ['cursorFrame','verdict','quickRate','group','contour','boundary','evidence','caption','boundEvidence','conclusion','advice','limit','pairInfo','mapReading','dirNote','axisNote','regionsTable','rateSummary','ticks'])$(id).replaceChildren();
  $('summary').hidden=$('traces').hidden=true;$('setup').hidden=false;
  $('metrics').replaceChildren();$('bars').replaceChildren();$('series').replaceChildren();$('chart').width=$('chart').width;
  $('quality').textContent=$('reading').textContent=$('timeInfo').textContent='';
- for(const b of list('[data-view]'))b.disabled=['motion','field','space'].includes(b.dataset.view);
+ for(const b of list('[data-view]'))b.disabled=['motion','field','rate','space'].includes(b.dataset.view);
 }
 function setView(name){
  mode=name;spin=null;canvas.style.cursor=mode==='space'?'grab':'default';canvas.style.touchAction=mode==='space'?'none':'auto';
@@ -597,13 +1229,14 @@ function loadPreview(rect){
  base={x,y,nw:w,nh:h,w:W,h:H,kx:w/W,ky:h/H};
  raster.width=W;raster.height=H;
  pix.drawImage(full,x,y,w,h,0,0,W,H);base.a=readGray();
- try{shape=M.segment(base.a,W,H);shape.layer=regionColors()}catch(e){shape=null;status(e.message)}
- $('run').disabled=!shape;
+ review='';
+ try{shape=M.segment(base.a,W,H);shape.layer=regionColors()}catch(e){shape=null;review=e.message;status(e.message+' 也可先运行形态复核。')}
+ $('run').disabled=false;
  $('resetCrop').hidden=!box;$('kind').textContent=kind==='demo'?'模拟样本':'本机录像';$('kind').classList.toggle('actual',kind==='user');
  $('stamp').textContent=kind==='demo'?'模拟纹理 · 非实验数据':(box?'已框选 · ':'')+w+' × '+h+' px';
  $('clear').hidden=kind==='demo';
  $('choose').textContent=kind==='demo'?'选择本机录像':'更换录像';
- $('startLabel').textContent=kind==='demo'?'试跑模拟样本':'开始本机分析';
+ $('startLabel').textContent=review?'运行形态复核':kind==='demo'?'试跑模拟样本':'开始本机分析';
  $('run').classList.toggle('filled',kind==='user');
  $('play').disabled=$('seek').disabled=kind!=='demo'||!!box;$('seek').max=kind==='demo'?95:0;$('seek').value=0;
  $('end').textContent=kind==='demo'?'5.94 s':fmt(source.duration)+' s';
@@ -611,13 +1244,14 @@ function loadPreview(rect){
  $('filehint').textContent=kind==='demo'?'推荐 MP4 格式，一次分析一个主体':source.w+' × '+source.h+' px · '+fmt(source.duration)+' 秒';
  $('label').textContent=kind==='demo'?'明场视野':source.name;
  $('back').hidden=kind==='demo';$('crop').disabled=false;
- setView('regions')
+ setView(shape?'regions':'raw')
 }
 function readGray(){
  const {w,h}=base,raw=pix.getImageData(0,0,w,h).data,y=new Uint8Array(w*h);
  for(let i=0;i<y.length;i++)y[i]=(raw[i*4]*77+raw[i*4+1]*150+raw[i*4+2]*29+128)>>8;return y;
 }
 function demo(){
+ if(busy&&cancelFrames)cancelFrames();
  generation++;seq++;pause();clearVideo();changeBusy(false);kind='demo';$('file').value='';
  source={w:N,h:N,duration:6,name:'模拟样本'};full=document.createElement('canvas');full.width=full.height=N;
  const c=full.getContext('2d'),im=c.createImageData(N,N);
@@ -669,8 +1303,8 @@ function prepareCrop(){
  if(summary){$('again').click()}
  if(box)loadPreview(null);pause();idx=0;setView('raw');
  selecting=!selecting;$('tip').hidden=!selecting;canvas.style.touchAction=selecting?'none':'auto';canvas.style.cursor=selecting?'crosshair':'default';
- $('crop').textContent=selecting?'取消框选':'框选主体';$('run').disabled=selecting||!shape;
- if(!selecting)setView('regions')
+ $('crop').textContent=selecting?'取消框选':'框选主体';$('run').disabled=selecting;
+ if(!selecting)setView(shape?'regions':'raw')
 }
 $('crop').onclick=prepareCrop;$('resetCrop').onclick=()=>loadPreview(null);
 function point(e){
@@ -737,6 +1371,17 @@ function drawSpace(row){
 function paint(){
  if(!base||!canvas.width||!canvas.height)return;
  const row=rows[idx],{w,h}=base,{left,top,z}=bounds(),W=canvas.width,H=canvas.height;
+ if(row&&results){
+  $('cursorFrame').textContent='采样 '+(idx+1)+' / '+rows.length;
+  if(mode==='rate'){
+   const d=results.data.details[idx];
+   ctx.save();ctx.fillStyle='#202d36';ctx.fillRect(0,0,W,H);ctx.translate(left,top);ctx.scale(z,z);
+   ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();results.renderer.draw(ctx,idx,false,true);ctx.restore();
+   $('clock').textContent=fmt(row.t)+' s';$('seek').value=idx;
+   $('key').textContent=(d.active.length?'主缩短率中位数 '+fmt(d.median)+' %/s · '+d.active.length+' 个测点':'该时刻无可靠主缩短率')+' · 参考帧上叠加局部速度';
+   chart();return
+  }
+ }
  if(mode==='space'&&row){
   ctx.save();drawSpace(row);ctx.restore();$('clock').textContent=fmt(row.t)+' s';$('seek').value=idx;if(summary)chart();return
  }
@@ -909,19 +1554,19 @@ async function readVideo(process,limit,token){
  }
 }
 async function run(){
- if(busy||!shape||selecting)return;
+ if(busy||!base||selecting)return;
  pause();const ticket=++generation,active=()=>ticket===generation;changeBusy(true);progress(0);status();clearResults();paint();
  let track;const useCPU=()=>{track?.release?.();track=M.cpu(base.a,base.w,base.h,shape.pts);engine='本机 CPU';$('phase').textContent='CPU · 八区跟踪'};
- if(gpu){
+ if(!shape){engine='本机 CPU';$('phase').textContent='检查各时刻的轮廓'}else if(gpu){
   try{track=Acceleration.tracker(base.a,base.w,base.h,shape.pts);engine='本机 GPU';$('phase').textContent='GPU · 八区跟踪'}
   catch(e){useCPU()}
  }else useCPU();
  const limit=kind==='demo'?seconds:Math.min(seconds,source.duration);
  function frame(t,image){
   let tracks;
-  try{tracks=track(image)}catch(e){useCPU();tracks=track(image)}
-  const m=M.metrics(shape.pts,tracks,base.kx,base.ky);
-  rows.push({...m,t,image});idx=rows.length-1;progress(96*t/limit);
+  if(!shape)tracks=[];else try{tracks=track(image)}catch(e){useCPU();tracks=track(image)}
+  const m=M.metrics(shape?.pts||[],tracks,base.kx,base.ky);
+  rows.push({...m,t,image});idx=rows.length-1;progress(80*t/limit);
   if(idx%4===0)paint()
  }
  try{
@@ -934,8 +1579,18 @@ async function run(){
   }else await readVideo(frame,limit,ticket);
   if(!active())return;
   if(rows.length<2)throw Error('解码得到的时刻不足，请尝试其他短片。');
-  $('phase').textContent='核对共同可读时刻';progress(99);await waitFrame();if(!active())return;
-  summary=M.compare(rows);fieldScale();progress(100);complete();
+  $('phase').textContent='复核成团和边界';progress(81);await waitFrame();if(!active())return;
+  const morph=Readout.morphology(rows,base);
+  const comparison=M.compare(rows);if(shape)fieldScale();
+  $('phase').textContent='计算局部缩短率与主轴';progress(85);await waitFrame();if(!active())return;
+  const data=await Readout.measure(rows,shape,base,async f=>{if(!active())return false;progress(85+12*f);await waitFrame();return active()});
+  if(!active()||!data)return;
+  $('phase').textContent='绘制双图与报告';progress(98);await waitFrame();if(!active())return;
+  const words=Readout.narrative(comparison,morph,data,review,timeSource==='近似定位采样');
+  const renderer=Panels.maps(base,shape,morph,data);
+  results={m:morph,data,r:comparison,words,renderer,base,shape,rows,name:source.name,engine,clock:timeSource,
+    sim:kind==='demo',approx:timeSource==='近似定位采样',palette:colors,reason:review};
+  summary=comparison;progress(100);complete();
  }catch(e){
   if(active()){changeBusy(false);clearResults();loadPreview(box);status(e.message||'分析中断，请在系统浏览器重试。')}
  }finally{track?.release?.()}
@@ -963,9 +1618,13 @@ function complete(){
  });
  const readable=r.amps.filter(Number.isFinite);
  let text=r.local===null?'共同可读时刻不足，暂不比较幅度。可查看可读曲线，或调整选区后再试。':Math.max(...readable)-Math.min(...readable)<.001?'各区缩短幅度接近。':'当前片段中，R'+(r.amps.indexOf(Math.max(...readable))+1)+' 的缩短幅度最大。局部幅度取达标区域的中位数。';
- if(shape.clipped)text+=' 主体触边，建议扩大选区。';
+ if(shape?.clipped)text+=' 主体触边，建议扩大选区。';
  if(timeSource==='近似定位采样')text+=' 时间为浏览器近似定位，可能重复取帧，不适合精确时差分析。';
- $('reading').textContent=text;
+ $('reading').textContent=shape?text:review;
+ $('reading').hidden=false;
+ $('traces').hidden=!shape;$('goChart').hidden=!shape;
+ $('bars').hidden=$('bars').previousElementSibling.hidden=$('metrics').hidden=!shape;
+ $('quality').textContent=shape?$('quality').textContent:engine+' · 仅形态复核 · '+r.total+' 个采样时刻';
  $('timeInfo').textContent=(sim?'模拟样本 · ':'')+timeSource+' · '+r.total+' 个时刻';
  for(let k=-1;k<8;k++){
   const b=document.createElement('button'),dot=document.createElement('i');
@@ -974,9 +1633,8 @@ function complete(){
   $('series').append(b)
  }
  $('seek').max=rows.length-1;$('end').textContent=fmt(rows[rows.length-1].t)+' s';$('play').disabled=$('seek').disabled=false;
- for(const b of list('[data-view]'))b.disabled=false;
- idx=0;setView('motion');
- if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)toggle();
+ for(const b of list('[data-view]'))b.disabled=!shape&&b.dataset.view!=='raw';
+ showReport();jump(results.data.rep,false);
  if(window.innerWidth<750)$('summary').scrollIntoView({block:'start',behavior:'smooth'})
 }
 function chart(){
@@ -1008,30 +1666,128 @@ $('chart').onclick=e=>{
  if(!summary)return;pause();const b=$('chart').getBoundingClientRect();
  idx=nearest((e.clientX-b.left-55)/(b.width-75)*rows[rows.length-1].t);paint()
 };
-function save(blob,ext){
- if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='CardioLab-'+(kind==='demo'?'simulation':'video')+'-'+Date.now()+'.'+ext;
+function save(blob,ext,tag=''){
+ if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='CardioLab-'+(tag?tag+'-':'')+(kind==='demo'?'simulation':'video')+'-'+Date.now()+'.'+ext;
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)
 }
 $('csv').onclick=()=>{
  if(!summary)return;
  const fields=['source','compute','clock','time_s','whole_pp',...colors.map((_,i)=>'R'+(i+1)+'_pp'),'tracked_points',...colors.map((_,i)=>'R'+(i+1)+'_points')];
- const data=rows.map(r=>[kind==='demo'?'simulation':'video',engine,timeSource,r.t,r.all,...r.v,r.n,...r.counts].join(','));
+ fields.push('sample_index','representative','method','local_rate_median_pct_s','rate_n','axis_n','morphology','border','shape_review',...colors.flatMap((_,i)=>['rate_pct_s','velocity_x_px_s','velocity_y_px_s','rate_n','axis_n'].map(k=>'R'+(i+1)+'_'+k)));
+ const data=rows.map((r,i)=>{
+  const d=results.data.details[i],obs=results.m.samples.find(a=>a.i===i);
+  return [kind==='demo'?'simulation':'video',engine,timeSource,r.t,r.all,...r.v,r.n,...r.counts,i+1,Number(i===results.data.rep),results.data.mode,d.median,d.active.length,d.axes,obs?.code,obs?.outer===undefined?'':Number(!!obs.outer),review?'review':'',...d.region.flatMap(a=>[a.rate,a.vx,a.vy,a.count,a.axisCount])].join(',')
+ });
  save(new Blob(['\ufeff'+[fields.join(','),...data].join('\r\n')],{type:'text/csv;charset=utf-8'}),'csv');
 };
 $('png').onclick=()=>{
  if(!summary)return;
  pause();const a=document.createElement('canvas');a.width=1440;const h=Math.round(1440*canvas.height/canvas.width);
- a.height=h+580;
+ a.height=h+(shape?580:160);
  const c=a.getContext('2d');c.fillStyle='white';c.fillRect(0,0,a.width,a.height);c.fillStyle='#202832';c.font='bold 32px sans-serif';
  c.fillText('CardioLab    '+(kind==='demo'?'模拟样本 · 非实验数据':'本机明场录像')+'    '+$('clock').textContent+'    '+document.querySelector('[data-view][aria-pressed=true]').textContent,32,50);
  c.drawImage(canvas,0,76,1440,h);c.font='21px sans-serif';
  c.fillText($('key').textContent,32,h+119,1370);
+ if(!shape){a.toBlob(b=>save(b,'png'),'image/png');return}
  c.fillText('相对缩短量（百分点）   '+timeSource,32,h+165);
  for(let k=-1;k<8;k++){c.fillStyle=k<0?'#202832':colors[k];c.fillText(k<0?'整体':'R'+(k+1),540+(k+1)*96,h+165)}
  c.drawImage($('chart'),4,h+183,1400,365);a.toBlob(b=>save(b,'png'),'image/png')
 };
-window.addEventListener('resize',size);window.addEventListener('pagehide',()=>{pause();vid.pause();generation++;clearVideo();clearResults();source=shape=base=full=null;canvas.width=canvas.width});
+window.addEventListener('resize',size);
+if('ResizeObserver' in window)new ResizeObserver(size).observe($('stage'));window.addEventListener('pagehide',()=>{pause();vid.pause();generation++;clearVideo();clearResults();source=shape=base=full=null;canvas.width=canvas.width});
 window.addEventListener('pageshow',e=>{if(e.persisted)demo()});
+
+function moveTo(id){
+ $(id).scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+}
+function jump(i,scroll=true){
+ if(!results)return;
+ pause();idx=i;setView(!shape?'raw':results.data.details[i].active.length?'rate':'regions');
+ if(scroll)moveTo('player');
+}
+function updatePair(i){
+ if(!results)return;
+ const {data,renderer}=results,entry=data.details[i],t=fmt(rows[i].t,3);
+ still=i;const auto=i===data.rep;
+ $('pairInfo').textContent=!shape?'首帧 · 仅形态复核':(auto?(data.mode==='none'?'复核帧':'代表帧'):'手动选帧')+' · 采样 '+(i+1)+' · '+t+' s · '+Readout.methods[data.mode]+(results.approx?' · 近似时间':'');
+ $('restore').hidden=auto;$('rateTable').hidden=!shape;
+ $('pairTitle').textContent=shape?'静态双图':'静态双图 · 轮廓复核';
+ $('pairSave').lastChild.textContent='双图 PDF';
+ $('dirTitle').textContent=shape?'运动方向热图':'明场参考帧';
+ $('axisTitle').textContent=shape?'主缩短轴热图':'主体轮廓复核';
+ $('directionMap').setAttribute('aria-label',shape?'蓝色箭头为去刚体运动后的速度，底色为主缩短率':'明场参考帧，未得到单一主体');
+ $('axisMap').setAttribute('aria-label',shape?'黑色短线为无向主缩短轴，证据不足时不画线':'主体轮廓候选');
+ renderer.still($('axisMap'),i,true);
+ if(shape)renderer.still($('directionMap'),i,false);
+ else{
+  const target=$('directionMap');target.width=$('axisMap').width;target.height=$('axisMap').height;
+  target.getContext('2d').drawImage(Panels.grayscale(base.a,base.w,base.h),0,0,target.width,target.height)
+ }
+ const peak=renderer.maxSpeed(entry);
+ $('dirNote').textContent=!shape?'展示首帧供复核。':peak>.0001?'蓝点为起点，箭头越长速度越大。最长箭头 '+fmt(peak,3)+' px/s。':'当前时刻没有可辨的速度箭头。';
+ $('axisNote').textContent=!shape?review:entry.axes?'黑色短线表示主缩短轴，'+entry.axes+' 个位置通过方向检查。':'没有可靠的主缩短轴，未绘制短线。';
+ $('scale').hidden=!entry.active.length;
+ $('ticks').replaceChildren();
+ for(let k=0;k<5;k++){const tick=document.createElement('span');tick.textContent=fmt(data.top*k/4,data.top<.1?3:2);$('ticks').append(tick)}
+ const info=!entry.active.length?'主缩短率暂不可判定，未着色不能判作静止。':entry.active.length<20?'仅标出通过检查的测点，未补全连续热区。':'颜色仅覆盖可靠测点及同区邻近位置。灰底不能判作静止。';
+ $('mapReading').textContent=!shape?'未获得单一主体的有效轨迹，未生成力学热图。请复核选区后重试。':
+   '两图叠加在同一首帧。'+(shape.clipped||results.m.samples[0].outer?'轮廓可能触边。':'D 为主体等效直径。')+info;
+ $('rateSummary').textContent=entry.active.length?'主缩短率中位数 '+fmt(entry.median)+' %/s · '+entry.active.length+'/'+data.points+' 个测点可读':'仅显示有跟踪支持的读数';
+ const table=$('regionsTable');table.replaceChildren();
+ const add=(name,values,header=false)=>{
+  const tr=document.createElement('tr'),th=document.createElement('th');th.scope='row';th.textContent=name;tr.append(th);
+  values.forEach((value,k)=>{
+   const cell=document.createElement(header?'th':'td');
+   if(header){cell.scope='col';cell.style.borderTop='3px solid '+colors[k]}
+   if(value instanceof Node)cell.append(value);else cell.textContent=value;
+   tr.append(cell)
+  });
+  table.append(tr)
+ };
+ add('分区',colors.map((_,k)=>'R'+(k+1)),true);
+ add('主缩短率 (%/s)',entry.region.map(a=>fmt(a.rate)));
+ add('速度 (px/s)',entry.region.map(a=>a.vx===null?'—':fmt(Math.hypot(a.vx,a.vy),3)));
+ add('运动方向',entry.region.map(a=>{
+  if(a.vx===null)return '—';
+  if(Math.hypot(a.vx,a.vy)<.0001)return '·';
+  const e=document.createElement('span'),angle=Math.atan2(a.vy,a.vx);
+  e.className='vec';e.style.transform='rotate('+angle+'rad)';e.textContent='→';
+  const txt='从右向顺时针 '+Math.round((angle*180/Math.PI+360)%360)+'°';
+  e.setAttribute('role','img');e.setAttribute('aria-label',txt);e.title=txt;return e
+ }));
+ add('速率测点数',entry.region.map(a=>a.count));
+}
+function showReport(){
+ const {m,words,data}=results,i=data.rep,d=data.details[i];
+ $('report').hidden=$('pair').hidden=$('jumpLine').hidden=false;
+ $('locate').textContent=(data.mode==='none'?'定位复核帧':'定位代表帧')+' '+fmt(rows[i].t,3)+' s';
+ $('setStill').hidden=!shape;$('pairJump').hidden=!shape;
+ $('verdict').textContent=words.verdict;$('verdictBox').classList.toggle('caution',!m.complete);
+ $('quickRate').textContent=d.active.length?'代表帧主缩短率中位数 '+fmt(d.median)+' %/s · '+Readout.methods[data.mode]:'主缩短率与主轴证据不足';
+ for(const id of ['group','evidence','contour','caption','boundary','boundEvidence'])$(id).textContent=m[id];
+ for(const id of ['conclusion','advice','limit'])$(id).textContent=words[id];
+ Panels.frame($('outline'),base,m,shape);
+ updatePair(i);
+}
+$('goReport').onclick=()=>moveTo('report');
+$('goPair').onclick=()=>moveTo('pair');
+$('goChart').onclick=()=>moveTo('traces');
+$('locate').onclick=()=>jump(results.data.rep,false);
+$('pairJump').onclick=()=>jump(still);
+$('setStill').onclick=()=>{pause();updatePair(idx);moveTo('pair')};
+$('restore').onclick=()=>updatePair(results.data.rep);
+function downloadReport(full){
+ if(!results)return;
+ const error=$('saveProblem');error.hidden=true;
+ try{
+  const file=Panels.report({...results,i:still},full);
+  save(file,'pdf',full?'report':'maps');
+ }catch(e){
+  error.hidden=false;error.textContent='本设备未能生成 PDF。请使用电脑浏览器重试，或保存回放图和 CSV。';moveTo('report')
+ }
+}
+$('pdf').onclick=()=>downloadReport(true);
+$('pairSave').onclick=()=>downloadReport(false);
 demo();size();requestAnimationFrame(noteDevice);
 </script>
 </body></html>
