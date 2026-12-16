@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oVBs2JPaHxpbSq3IbtTZUdG7NSCMkLXdvbThNUIg1nQ=' 'sha256-wRsn4c0zbLoMX4It550YTmV1hYY5E7CVxMt+GAwrKBo=' 'sha256-jYdV2L+iQb432/VCbOYhRrJGbOY3qDgTV7u9AaEdEBQ=' 'sha256-2abVBJnh2auO7MxStoyLdcQF0+1t1Ifk0k9qsSc44KM=' 'sha256-tStwNBN+injb+TX4GrhS1necFj2h+0T4TUrbsGO1QVM=' 'sha256-4KfRc2FGl4n709mtGvOCjHHWOQiQVzs+SsBNQI8VtV4=' 'sha256-lf5vhzr0pidCRGH0E5w0MbOukTBozA72dIkNWvxuGNw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pnHEtQzt5O6ylx51AeFcMXxGJGiSDYJApmuoEjbN908=' 'wasm-unsafe-eval'; worker-src blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/ https://unpkg.com/@ffmpeg/core@0.12.10/dist/umd/ https://registry.npmmirror.com/@ffmpeg/core/0.12.10/files/dist/umd/; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f5f6f8">
 <meta name="description" content="在这台设备上分析明场录像，查看心脏类器官八区的运动和缩短量。视频和结果均在本机处理。">
@@ -110,8 +110,8 @@ header{position:sticky;top:0;z-index:8;box-shadow:0 2px 8px #17203105}
 #uploadNext{display:flex;width:100%;padding:12px 8px;font-weight:650;gap:8px;color:#a33725;background:#fff6f2;border:1px solid #efc6b8;margin-bottom:14px}
 #uploadNext span{font-size:.84rem;font-weight:400;color:#70534d;margin-left:4px}
 #uploadNext:hover,#uploadNext.drag,#uploadTop.drag{border-color:var(--accent);box-shadow:0 0 0 2px #c54a3433}
-#fileNotice{padding:10px 15px;margin-top:14px;border-radius:10px;background:var(--soft);color:var(--teal)}
-#fileNotice.issue{color:#873c1e;background:#ffecdc}
+#importBox{padding:10px 15px;margin-top:14px;border-radius:10px;background:var(--soft);color:var(--teal)}
+#importBox.issue{color:#873c1e;background:#ffecdc}
 @media(max-width:750px){
  html{scroll-padding-top:62px}
  .right #uploadTop{padding:8px 10px;gap:5px;font-size:.88rem;min-height:38px}
@@ -181,6 +181,12 @@ header{position:sticky;top:0;z-index:8;box-shadow:0 2px 8px #17203105}
 #dotRead #dotLoad{background:#e9f4f2;border-color:#e0f0ec}
 #dotMessage:not(:empty){margin-top:10px;color:#835125}
 @media(max-width:600px){#dotTabs{width:100%}#dotTabs button{padding:6px 3px;flex:1;white-space:nowrap;font-size:.8rem}#dotScreen .transport{gap:6px;padding:5px 8px;flex-wrap:wrap}#dotSeek{order:-1;flex-basis:100%}#dotScreen button{font-size:.8rem;padding:5px 12px}#dotClock{font-size:.75rem}#dotNames{font-size:.76rem}#dotRead .tools button{font-size:.83rem}}
+
+#importBox .split{gap:12px}#fileNotice{overflow-wrap:anywhere;font-size:.96rem}
+#importBox button{flex:none;font-weight:650;color:inherit;border:1px solid currentColor;padding:5px 11px;font-size:.9rem}
+#importProgress{width:100%;height:8px;margin-top:8px;display:block;accent-color:var(--teal)}
+#decodeInfo{margin:-5px 0 12px;color:var(--teal);font-size:.87rem}
+#filehint{white-space:pre-line;overflow-wrap:anywhere}
 </style><style>.fp-panel{--fp:#126860;--fp-tint:#edf6f3;--fp-border:#dce5e3;--fp-sub:#5a696d;overflow-wrap:anywhere;min-width:0;color:#202d33;line-height:1.5;font-size:15px;scroll-margin:16px}
 .fp-panel.fp-review{--fp:#905029;--fp-tint:#faf2e8}
 .fp-panel *{box-sizing:border-box}
@@ -266,6 +272,10 @@ header{position:sticky;top:0;z-index:8;box-shadow:0 2px 8px #17203105}
 </style>
 </head>
 <body>
+<section id="gate" class="wrap" style="max-width:490px;margin:18vh auto 0;padding:30px" role="status">
+<strong style="color:var(--teal)">CardioLab</strong><h1 style="font-size:1.45rem;margin:9px 0">正在确认试用时间</h1>
+<p>请保持网络连接并启用浏览器脚本。</p><button class="primary pick" hidden>重新连接</button></section>
+<div id="workspace" inert hidden>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
 <symbol id="upload" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
 <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
@@ -282,15 +292,19 @@ header{position:sticky;top:0;z-index:8;box-shadow:0 2px 8px #17203105}
 </svg>
 <header><div class="wrap head">
  <div class="logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSI+PGcgc3Ryb2tlPSIjZGY2NTRmIiBzdHJva2Utd2lkdGg9IjIuMiI+PGVsbGlwc2UgY3g9IjIwIiBjeT0iMjAiIHJ4PSI3IiByeT0iMTciIHRyYW5zZm9ybT0icm90YXRlKDM1IDIwIDIwKSIvPjxlbGxpcHNlIGN4PSIyMCIgY3k9IjIwIiByeD0iNyIgcnk9IjE3IiB0cmFuc2Zvcm09InJvdGF0ZSg5NSAyMCAyMCkiLz48ZWxsaXBzZSBjeD0iMjAiIGN5PSIyMCIgcng9IjciIHJ5PSIxNyIgdHJhbnNmb3JtPSJyb3RhdGUoMTU1IDIwIDIwKSIvPjwvZz48Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIzLjMiIGZpbGw9IiNkNDUwM2QiLz48L3N2Zz4K" width="36" height="36" alt="">CardioLab</div>
- <span class="version">浏览器试用版</span>
+ <span class="version">今日试用 · 北京时间 24:00 截止</span>
  <div class="right"><button id="device" title="查看本机计算校验"><svg><use href="#chip"/></svg><span id="mode">检测设备</span></button>
  <button id="methods" aria-label="分析说明"><svg><use href="#help"/></svg><span>分析说明</span></button>
  <button id="uploadTop" class="primary" type="button" title="选择本机录像，仅在本机处理"><svg><use href="#upload"/></svg>上传样本</button>
  </div>
 </div></header>
-<main class="wrap">
- <input type="file" accept="video/*,.mp4,.m4v,.mov,.webm,.avi" id="file" hidden aria-label="选择本机视频文件">
- <div id="fileNotice" role="status" aria-live="polite" hidden></div>
+<main class="wrap"><div id="deadline" role="status" hidden style="padding:10px 12px;margin-top:12px;background:#ffecdc;border-radius:10px;color:#873c1e"></div>
+ <input type="file" accept="video/*,.mp4,.m4v,.mov,.webm,.avi,.mkv,.mpg,.mpeg,.wmv,.asf,.3gp,.mts,.m2ts,.ts,.flv,.mjpeg,.mjpg,.h264,.h265,.hevc,.ogv,.vob,.divx" id="file" hidden aria-label="选择本机视频文件">
+ <div id="importBox" hidden>
+  <div class="split"><span role="status" aria-live="polite" id="fileNotice"></span>
+   <button id="abortImport" hidden>取消读取</button><button id="repeatImport" hidden>重新读取</button></div>
+  <progress id="importProgress" max="100" aria-label="本机导入进度" hidden></progress>
+ </div>
  <div class="intro"><div><h1>心脏类器官运动分析</h1><p>检查成团形态、整体与八区运动，查看功能表型和实验建议。</p></div>
  <button id="clear" hidden>清除本次数据</button></div>
  <div class="layout">
@@ -315,7 +329,7 @@ header{position:sticky;top:0;z-index:8;box-shadow:0 2px 8px #17203105}
     <div id="drop">
      <div class="fileicon"><svg><use href="#film"/></svg></div>
      <strong id="filetitle">将明场录像拖到这里</strong>
-     <p id="filehint">推荐 MP4 格式，一次分析一个主体</p>
+     <p id="filehint">MP4、AVI、MOV、MKV 等 · 自动识别编码</p>
      <button id="uploadCard" class="primary pick" type="button"><svg><use href="#plus"/></svg><span id="choose">选择本机录像</span></button>
     </div>
     <div id="prepInfo" hidden role="status"></div>
@@ -333,6 +347,7 @@ header{position:sticky;top:0;z-index:8;box-shadow:0 2px 8px #17203105}
      <p id="fnDetail"></p><div id="fnWindows" hidden></div><p id="fnNext"></p><button id="goProfile" type="button">查看综合判读与实验建议</button>
     </div>
     <p id="quality"></p>
+    <p id="decodeInfo" hidden></p>
     <button type="button" id="uploadNext"><svg><use href="#upload"/></svg>上传新样本<span>或将录像拖到这里</span></button>
     <div id="verdictBox"><strong id="verdict"></strong><span id="quickRate"></span></div>
     <div class="metrics" id="metrics"></div>
@@ -343,7 +358,7 @@ header{position:sticky;top:0;z-index:8;box-shadow:0 2px 8px #17203105}
     <div class="actions quick"><button id="goReport">形态与报告</button><button id="goPair">静态双图</button><button id="goChart">八区曲线</button></div>
     <div class="actions"><button id="csv">导出 CSV</button><button id="png">保存回放图</button><button id="again">重新分析</button></div>
    </section>
-   <div class="privacy"><svg><use href="#lock"/></svg><div><strong>仅在你的设备上运行</strong><p>录像和结果不上传。关闭页面后不保留记录，需要留存时请先导出。</p></div></div>
+   <div class="privacy"><svg><use href="#lock"/></svg><div><strong>仅在你的设备上运行</strong><p>录像和结果不上传。试用至北京时间 12 月 16 日 24:00，请提前导出结果。</p></div></div>
   </aside>
  </div>
  <section class="block" id="profile" hidden aria-label="功能评估"></section>
@@ -404,7 +419,7 @@ header{position:sticky;top:0;z-index:8;box-shadow:0 2px 8px #17203105}
 <dialog id="info">
  <div class="split"><h2>分析说明</h2><button id="dismiss" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
  <h3>本机计算</h3><p id="testInfo"></p>
- <h3>怎样选择录像</h3><p>选一个轮廓清楚、背景较亮的主体。多个组织同框时，先点「框选主体」再拖动。手机上如无法选择或解码文件，可在系统浏览器打开，试用 H.264 编码的 MP4 文件。</p>
+ <h3>怎样选择录像</h3><p>选一个轮廓清楚、背景较亮的主体。多个组织同框时，先点「框选主体」再拖动。Windows 建议用新版 Edge 或 Chrome。选择显微镜原始录像后会识别编码，直接读取失败会自动重试，必要时在本机转码。显微镜专用图像堆栈请先导出为单视野录像。</p>
  <h3>运动怎样测量</h3><p>以选中的参考帧分割主体，固定八个 45° 分区，每区选取至多 30 个纹理点。以双向光流追踪，保留局部相关不低于 0.80、往返偏差不超过 0.35 个分析像素的点。整体和分区分别作加权仿射拟合，缩短量为 100 × (1 − 两个主伸长比的均值)。刚体平移和旋转不会产生理论缩短量。</p>
  <p>每区至少需要 6 个有效点并通过空间覆盖与形变检查。区域覆盖需达到 80%，整体与至少三区的共同可读时刻也需达到 80% 且不少于 20 个。幅度取共同时间点去线性趋势后的第 95 与第 5 百分位之差。局部取各区幅度中位数，变异系数为样本标准差除以均值，区域相关取两两相关系数中位数。</p>
  <h3>功能判断怎样得出</h3>
@@ -423,11 +438,93 @@ header{position:sticky;top:0;z-index:8;box-shadow:0 2px 8px #17203105}
  <h3>主缩短率与主缩短轴</h3><p>双图的周期拟合针对单个位置。局部能拟合到周期成分时，整体仍可能缺少稳定节律。在同一区域内选最多 10 个连线不出组织的邻近点，用加权仿射拟合得到形变梯度。按实际采样时间计算格林应变张量的变化率。最小特征值的负值取正部并乘 100，得到主缩短率（%/s）。主轴没有箭头。蓝箭头用五点时间窗求去刚体运动后的速度，长度正比于速度。两图定位在同一参考帧轮廓上。</p>
  <p>至少 96 个有效时刻才做去趋势周期拟合，拟合优度需达到 0.20。主轴另需偏应变拟合达标、至少 92 个可求导时刻和轴向集中度 ≥ 0.30。若周期覆盖不足，改用 5 与 7 个时刻双窗复核，缩短率须连续三次通过噪声和一致性检查，轴间夹角不超过 15°，各向异性不低于 0.30。</p>
  <h3>代表帧</h3><p>从中间 80% 采样时刻中选择。周期拟合取至少 20 个有效位置且中位主缩短率最高的时刻。短时或稀疏读数取覆盖最多的时刻，均无读数时仅定位便于复核的时刻。编号按分析实际取样顺序排列。两图只在同区邻近的受支持位置着色。手动切换双图不改变自动报告。</p>
+ <h3>本机兼容转码</h3><p>首次遇到不兼容的编码时，联网载入并校验约 31 MB 的解码组件。录像留在本机。仅转换开头最多 15 秒，保留画面时间戳，不插帧。兼容副本会压缩，最长边限制为 1920 像素，颜色与高位深灰度会转换为 8 位。定量研究请用原片复核。</p>
  <h3>结果范围</h3><p>浏览器按解码时刻取样，最长分析开头 15 秒，图像长边最多 448 像素。方向箭头表示扣除整体平移和旋转后的面内位移。形变色图和三维高度图编码同区邻近点距的缩短中位数。</p>
  <h3>点云回放</h3><p>浏览器预览用主体轮廓沿深度方向镜像补全，按局部轨迹插值显示面内运动。深度未经标定。可从本机 Agent 保存回放包，选择相同原片和选区，再导入对应的 CS-4DGS 训练结果。回放包含原片画面，请妥善保管。此页不执行完整训练、SURD 预测或培养结局判定。</p>
 </dialog>
 <noscript>请启用浏览器脚本以在本机分析录像。</noscript>
-<script>'use strict';
+</div>
+<script>// Applies to the public build only. Dates are fixed instants in Asia/Shanghai.
+// Changing the cache-busting URL or winding back the PC clock cannot renew it.
+(()=>{
+ 'use strict';
+ const FROM=Date.parse('2026-12-16T00:00:00+08:00');
+ const UNTIL=Date.parse('2026-12-17T00:00:00+08:00');
+ const gate=document.getElementById('gate'),head=gate.querySelector('h1'),msg=gate.querySelector('p'),again=gate.querySelector('button');
+ const root=document.getElementById('workspace');
+ let grant=0,wall=0,tick=0,started=false,closed=false,alarm;
+ function closeTrial(){
+  if(closed)return;
+  closed=true;
+  clearTimeout(alarm);
+  if(started){
+   document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+   window.dispatchEvent(new Event('pagehide'));
+   root.hidden=true;root.inert=true;
+   root.querySelectorAll('button,input').forEach(b=>b.disabled=true);
+  }else root.replaceChildren();
+  head.textContent='本次试用已结束';
+  msg.textContent='试用已于北京时间 2026 年 12 月 16 日 24:00 结束。';
+  again.hidden=true;gate.hidden=false;window.scrollTo(0,0);
+ }
+ function remaining(){
+  // Honor time spent in background, including suspended laptops.
+  return grant-Math.max(0,performance.now()-tick,Date.now()-wall);
+ }
+ function enforce(event){
+  if(!started)return;
+  if(closed||remaining()<=0){
+   if(event?.cancelable)event.preventDefault();
+   event?.stopImmediatePropagation();closeTrial()
+  }
+ }
+ function arm(){
+  if(closed)return;
+  clearTimeout(alarm);
+  const ms=remaining();
+  if(ms<=0){closeTrial();return}
+  if(ms<=600000){
+   const b=document.getElementById('deadline');
+   b.hidden=false;b.textContent='试用将在 '+Math.ceil(ms/60000)+' 分钟内结束，请及时导出结果。';
+  }
+  alarm=setTimeout(arm,Math.min(60000,Math.ceil(ms)))
+ }
+ async function time(){
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),9000);
+  try{
+   const ref=new URL('./index.html',location.href);
+   ref.searchParams.set('check',crypto.getRandomValues(new Uint32Array(2)).join(''));
+   const rsp=await fetch(ref,{method:'HEAD',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:ctl.signal});
+   const stamp=Date.parse(rsp.headers.get('Date'));
+   if(!rsp.ok||!Number.isFinite(stamp))throw Error('Clock unavailable');
+   return stamp
+  }finally{clearTimeout(timer)}
+ }
+ async function verify(){
+  if(started||closed)return;
+  again.hidden=true;head.textContent='正在确认试用时间';msg.textContent='请保持网络连接。';
+  let now;
+  for(let i=0;i<2;i++){
+   try{now=await time();break}catch{}
+  }
+  if(!Number.isFinite(now)){
+   head.textContent='暂时无法确认试用时间';
+   msg.textContent='请检查网络后重试，或使用 Edge、Chrome 打开。';
+   again.hidden=false;return
+  }
+  if(now>=UNTIL){closeTrial();return}
+  if(now<FROM){head.textContent='试用尚未开放';msg.textContent='仅在北京时间 2026 年 12 月 16 日开放。';return}
+  grant=UNTIL-now;wall=Date.now();tick=performance.now();started=true;
+  gate.hidden=true;root.hidden=false;root.inert=false;
+  for(const type of ['visibilitychange','focus','pageshow','pointerdown','keydown','click','drop','change','submit'])
+   window.addEventListener(type,enforce,true);
+  arm();
+  if(!closed)launch()
+ }
+ again.onclick=verify;
+ verify();
+ function launch(){
+ 'use strict';
 const Mechanics=(()=>{
  const PI=Math.PI, clamp=(x,l,h)=>Math.max(l,Math.min(h,x)), mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
  const quant=(a,q=.5)=>{const b=a.slice().sort((x,y)=>x-y),i=(b.length-1)*q,j=Math.floor(i);return b[j]+(b[Math.ceil(i)]-b[j])*(i-j)};
@@ -751,7 +848,9 @@ const Mechanics=(()=>{
  return {generate,deform,segment,outline,adaptiveImages,affine,cpu,metrics,compare,sector,quant}
 })();
 if(typeof module!=='undefined')module.exports=Mechanics;
-</script><script>'use strict';
+
+;
+'use strict';
 // Each output pixel corresponds to one feature. Features run in parallel on the device.
 const Acceleration=(()=>{
  const vertex=`#version 300 es
@@ -880,7 +979,9 @@ const Acceleration=(()=>{
  }
  return {test,tracker};
 })();
-</script><script>'use strict';
+
+;
+'use strict';
 // All coordinates in the measurement routines are image plane coordinates.
 // Rates use elapsed seconds at sampled timestamps, never a nominal frame count.
 const Readout=((M)=>{
@@ -1528,7 +1629,9 @@ const Readout=((M)=>{
  return {assess,assessClip,localActivity,measure,methods,narrative,morphology,frameShape,chooseReference,eig};
 })(typeof Mechanics!=='undefined'?Mechanics:require('./mechanics.js'));
 if(typeof module!=='undefined')module.exports=Readout;
-</script><script>'use strict';
+
+;
+'use strict';
 // Shared image-space renderer for playback, paired panels and report.
 // Measurements are never resampled to fill holes in the tissue mask.
 const Panels=(()=>{
@@ -1859,7 +1962,9 @@ const Panels=(()=>{
  }
  return {maps,frame,report,grayscale}
 })();
-</script><script>'use strict';
+
+;
+'use strict';
 // Single-video screening. Input is the measured plane, never the visual replay or its gain.
 const FunctionalProfile=((M,D)=>{
  const num=Number.isFinite, median=a=>a.length?M.quant(a):null, mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
@@ -2018,7 +2123,9 @@ const FunctionalProfile=((M,D)=>{
  return {make,compare,firstSix,unpack,timing}
 })(typeof Mechanics!=='undefined'?Mechanics:require('./mechanics.js'),typeof Readout!=='undefined'?Readout:require('./readout.js'));
 if(typeof module!=='undefined')module.exports=FunctionalProfile;
-</script><script>'use strict';
+
+;
+'use strict';
 const ProfileView=(()=>{
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const eyeNames={unknown:'未记录',absent:'未见明显搏动',visible:'可见搏动',unclear:'看不清'};
@@ -2079,7 +2186,199 @@ const ProfileView=(()=>{
  }
  return {panel,eyeLabel,localTitle}
 })();
-</script><script>'use strict';
+
+;
+'use strict';
+// Standard videos never need the decoder download. Only known static assets
+// are fetched. File bytes are read on this device in a disposable worker.
+const VideoImport=(()=>{
+ const coreMirrors=[
+  'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/',
+  'https://registry.npmmirror.com/@ffmpeg/core/0.12.10/files/dist/umd/',
+  'https://unpkg.com/@ffmpeg/core@0.12.10/dist/umd/'
+ ];
+ const pin={js:'b266ab5b952555881dd6310663986994a182acb2b7ff25cf10a25f7a37ac2b21',
+  wasm:'9f57947a5bd530d8f00c5b3f2cb2a3492faa7e5d823315342d6a8656d0a6b7b7'};
+ const describe=code=>({
+  avc1:'H.264',avc3:'H.264',h264:'H.264',x264:'H.264',avc:'H.264',hvc1:'H.265',hev1:'H.265',hevc:'H.265',h265:'H.265',
+  mjpg:'MJPEG',jpeg:'MJPEG',mjpa:'MJPEG',mjpb:'MJPEG',mjpeg:'MJPEG',ffv1:'FFV1',vp80:'VP8',vp90:'VP9',vp09:'VP9',
+  vp8:'VP8',vp9:'VP9',av01:'AV1',av1:'AV1',mp4v:'MPEG-4',mpeg4:'MPEG-4',xvid:'Xvid',divx:'DivX',
+  'dib ':'未压缩',rawvideo:'未压缩','raw ':'未压缩','y800':'灰度 Y800','y16 ':'灰度 Y16',yuy2:'YUY2',
+  'rle ':'RLE',png:'PNG',apcn:'ProRes',apch:'ProRes',apcs:'ProRes',apco:'ProRes'
+ })[String(code).toLowerCase()]||'';
+ const ascii=new TextDecoder('latin1');
+ const read=async(file,start,end)=>new Uint8Array(await file.slice(start,end).arrayBuffer());
+ // Follow the actual MOV/MP4 box sizes. A trailing moov may be many GB
+ // away from the first frame. Do not scan or load the intervening mdat.
+ async function movieCodec(file){
+  let budget=256;
+  async function walk(start,end,depth){
+   for(let p=start;p+8<=end&&--budget>=0;){
+    const arr=await read(file,p,p+32),dv=new DataView(arr.buffer);
+    let size=dv.getUint32(0),skip=8;
+    const type=ascii.decode(arr.subarray(4,8));
+    if(size===1&&arr.length>=16){size=dv.getUint32(8)*4294967296+dv.getUint32(12);skip=16}
+    if(size===0)size=end-p;
+    if(size<skip||size>end-p)break;
+    if(type==='stsd'&&size>=skip+16){
+     const code=ascii.decode(arr.subarray(skip+12,skip+16));
+     if(describe(code))return describe(code)
+    }else if(['moov','trak','mdia','minf','stbl'].includes(type)&&depth<6){
+     const sub=await walk(p+skip,p+size,depth+1);
+     if(sub)return sub
+    }
+    p+=size;
+   }
+  }
+  return walk(0,file.size,0)
+ }
+ async function identify(file){
+  if(!file.size)throw Error('文件大小为 0。请先把完整录像保存到本机。');
+  let data;
+  try{data=await read(file,0,65536)}catch{throw Error('无法读取本机文件。请确认录像已下载、硬盘仍连接，再重新选择。')}
+  const s=ascii.decode(data),dv=new DataView(data.buffer);
+  let format='',codec='',mime='';
+  if(s.startsWith('RIFF')&&s.slice(8,12)==='AVI '){
+   format='AVI';mime='video/x-msvideo';
+   const pos=s.indexOf('vids'),fmt=s.indexOf('strf',Math.max(0,pos));
+   // ImageJ may write a generic DIB handler even when biCompression is MJPG.
+   if(fmt>=0&&fmt+28<=s.length){
+    codec=dv.getUint32(fmt+24,true)===0?'未压缩':describe(s.slice(fmt+24,fmt+28))
+   }
+   if(!codec&&pos!==-1)codec=describe(s.slice(pos+4,pos+8));
+  }else if(['ftyp','moov','mdat','wide','free'].includes(s.slice(4,8))){
+   const qt=s.slice(8,12)==='qt  '||(!s.startsWith('ftyp',4)&&/\.mov$/i.test(file.name));
+   format=qt?'MOV':'MP4';mime=qt?'video/quicktime':'video/mp4';
+   try{codec=await movieCodec(file)||''}catch{/* Let the media decoder inspect unusual boxes. */}
+  }else if(data.length>4&&dv.getUint32(0)===0x1a45dfa3){
+   const web=s.slice(0,100).includes('webm');
+   format=web?'WebM':'MKV';mime=web?'video/webm':'video/x-matroska';
+   const match=s.match(/V_(MPEG4\/ISO\/AVC|MPEGH\/ISO\/HEVC|VP[89]|AV1|FFV1|MJPEG)/);
+   if(match)codec=describe(match[1].split('/').pop());
+   if(!codec&&s.includes('FFV1'))codec='FFV1'
+  }else if(s.startsWith('FLV')){format='FLV';mime='video/x-flv'}
+  else if(data.length>4&&dv.getUint32(0)===0x3026b275){format='ASF / WMV';mime='video/x-ms-wmv'}
+  else if(s.startsWith('OggS')){format='Ogg';mime='video/ogg'}
+  else if(data.length>376&&data[0]===71&&data[188]===71&&data[376]===71){format='MPEG-TS';mime='video/mp2t'}
+  else if((s.startsWith('II*')||s.startsWith('MM\x00*'))||/\.(czi|nd2|lif|vsi|tiff?|lsm|oir|oib|ims)$/i.test(file.name))
+   throw Error('这是显微镜专用图像或堆栈。请在采集软件中按原帧率导出单通道、单焦平面的时间序列 AVI 或 MP4。');
+  if(file.size<48)throw Error('文件太短，缺少完整视频数据。请检查原录像是否已复制完成。');
+  return {format:format||'视频',codec,mime:mime||file.type||''}
+ }
+ const tag=m=>[m.format,m.codec].filter(Boolean).join(' · ');
+ const aborted=()=>new DOMException('已取消','AbortError');
+ const check=signal=>{if(signal.aborted)throw aborted()};
+ let savedCore=null;
+ async function download(base,ext,signal,notify){
+  const url=base+'ffmpeg-core.'+ext;
+  const res=await fetch(url,{signal,mode:'cors',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'});
+  if(!res.ok)throw Error('下载失败');
+  const size=ext==='wasm'?32232419:150000,buf=new Uint8Array(size);
+  const reader=res.body.getReader();let bytes=0,last=-1;
+  for(;;){
+   const {done,value}=await reader.read();if(done)break;
+   if(bytes+value.length>size){await reader.cancel();throw Error('组件大小不符')}
+   buf.set(value,bytes);bytes+=value.length;
+   const pct=Math.floor(100*bytes/size);
+   if(ext==='wasm'&&last!==pct){last=pct;notify('首次载入本机转码组件',pct)}
+  }
+  const exact=buf.subarray(0,bytes),hash=await crypto.subtle.digest('SHA-256',exact);
+  if(Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')!==pin[ext])throw Error('组件校验失败');
+  return exact
+ }
+ async function core(signal,notify){
+  check(signal);
+  if(savedCore)return savedCore;
+  if(!globalThis.crypto?.subtle||!globalThis.WebAssembly||!globalThis.Worker)
+   throw Error('当前浏览器未提供本机转码所需的组件。请用新版 Edge 或 Chrome 直接打开此链接。');
+  for(let i=0;i<coreMirrors.length;i++){
+   const ctl=new AbortController(),abort=()=>ctl.abort();
+   signal.addEventListener('abort',abort,{once:true});
+   const timer=setTimeout(abort,55000);
+   try{
+    notify(i?'正在从备用地址载入转码组件':'正在载入本机转码组件（约 31 MB）');
+    const js=await download(coreMirrors[i],'js',ctl.signal,notify);
+    const wasm=await download(coreMirrors[i],'wasm',ctl.signal,notify);
+    check(signal);savedCore={js,wasm};return savedCore
+   }catch{check(signal)}
+   finally{clearTimeout(timer);signal.removeEventListener('abort',abort);abort()}
+  }
+  throw Error('转码组件下载或校验失败。请检查网络后点「重新读取」，或换用系统浏览器。')
+ }
+ // Serialized into a classic worker with the verified single-thread UMD.
+ // WORKERFS does range reads without copying a multi-GB AVI into the heap.
+ function decodeWorker(){
+  self.onmessage=async({data:{file,wasm,webm}})=>{
+   let err='decoder';
+   try{
+    const ff=await createFFmpegCore({wasmBinary:wasm});
+    ff.FS.mkdir('/source');
+    ff.FS.mount(ff.FS.filesystems.WORKERFS,{blobs:[{name:'movie',data:file}]},'/source');
+    let video=false,codec='',last=0,duration=15,dimensions=null;
+    ff.setLogger(({message})=>{
+     const d=message.match(/Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)/);
+     if(d&&!video)duration=Math.min(15,Number(d[1])*3600+Number(d[2])*60+Number(d[3]))||15;
+     if(!video&&message.includes('Video:')){
+      video=true;codec=(message.match(/Video:\s*([A-Za-z0-9_]+)/)||[])[1]||'';
+      const m=message.match(/,\s*(\d+)x(\d+)(?=[ ,\[])/);if(m)dimensions=[+m[1],+m[2]];
+      self.postMessage({codec,dimensions})
+     }
+     if(/Invalid data found|moov atom not found|Invalid NAL|could not find codec parameters/i.test(message))err='invalid';
+     if(/decoder .*not found|Unknown decoder|unsupported codec/i.test(message))err='codec';
+     if(/Cannot allocate memory|out of memory/i.test(message))err='memory';
+    });
+    ff.setProgress(({time})=>{
+     const progress=Math.min(99,Math.max(0,Math.floor(time/10000/duration)));
+     if(progress>last){last=progress;self.postMessage({progress})}
+    });
+    // Use the timestamps on the original video. Never assume a camera
+    // frame rate, even for FFV1/Matroska with a 1 kHz stream timebase.
+    const dest=webm?'clip.webm':'clip.mp4';
+    const encoder=webm?['-c:v','libvpx','-deadline','realtime','-cpu-used','6','-b:v','12M','-crf','8','-auto-alt-ref','0']:
+     ['-c:v','libx264','-preset','ultrafast','-crf','11','-bf','0','-profile:v','baseline','-video_track_timescale','1000000'];
+    const rc=ff.exec('-hide_banner','-nostats','-loglevel','info','-protocol_whitelist','file','-threads','1','-i','/source/movie',
+     '-map','0:v:0','-an','-sn','-dn','-map_metadata','-1','-t','15','-vsync','0','-enc_time_base',webm?'1:1000':'1:1000000',
+     '-vf',"scale=w='min(iw,1920)':h='min(ih,1920)':force_original_aspect_ratio=decrease:force_divisible_by=2:flags=area,setsar=1,format=yuv420p",
+     '-threads','1','-g','24',...encoder,dest);
+    if(rc!==0||!video){self.postMessage({err:video?err:err==='decoder'?'invalid':err});return}
+    const data=ff.FS.readFile(dest);
+    if(data.length<128){self.postMessage({err:'invalid'});return}
+    self.postMessage({data,dimensions,codec},[data.buffer])
+   }catch(e){self.postMessage({err:/memory|bounds|allocation/i.test(e.message)?'memory':err})}
+  }
+ }
+ async function convert(file,meta,signal,notify,webm){
+  const {js,wasm}=await core(signal,notify);
+  check(signal);notify('正在启动本机转码');
+  const script=new Blob([js,'\n;(',decodeWorker.toString(),')();'],{type:'text/javascript'});
+  const url=URL.createObjectURL(script);
+  let worker;
+  try{
+   worker=new Worker(url);
+   return await new Promise((resolve,reject)=>{
+    const timeout=setTimeout(()=>finish(Error('本机转码超时。请使用较短的原始片段或在电脑上重试。')),240000);
+    const abort=()=>finish(aborted());
+    function finish(e,v){clearTimeout(timeout);signal.removeEventListener('abort',abort);e?reject(e):resolve(v)}
+    signal.addEventListener('abort',abort,{once:true});
+    worker.onerror=e=>{e.preventDefault();finish(Error('本机转码进程启动失败，请用最新版 Edge 或 Chrome 重试。'))};
+    worker.onmessage=({data:d})=>{
+     if(d.codec&&!meta.codec)meta.codec=describe(d.codec)||d.codec;
+     if(d.err){
+      const errors={invalid:'无法解析视频轨道。请检查文件是否完整，或从显微镜软件重新导出录像。',codec:'未能解码这种视频编码。请从采集软件导出未压缩 AVI 或 H.264 MP4。',memory:'本机可用内存不足。请关闭其他标签页后重试，或选取较短的片段。',decoder:'该录像无法在本机转码。请检查编码及文件完整性。'};
+      finish(Error(errors[d.err]||errors.decoder))
+     }else if(d.data){
+      finish(null,{blob:new Blob([d.data],{type:webm?'video/webm':'video/mp4'}),dimensions:d.dimensions,output:webm?'WebM':'MP4'})
+     }else notify(tag(meta)+' · 正在本机转码，最多前 15 秒',d.progress||0)
+    };
+    worker.postMessage({wasm,file,webm})
+   })
+  }finally{worker?.terminate();URL.revokeObjectURL(url)}
+ }
+ return {identify,tag,convert,check}
+})();
+
+;
+'use strict';
 const $=id=>document.getElementById(id),list=s=>Array.from(document.querySelectorAll(s)),M=Mechanics;
 const canvas=$('view'),ctx=canvas.getContext('2d'),raster=document.createElement('canvas'),pix=raster.getContext('2d',{willReadFrequently:true});
 const colors=['#287db2','#d55b48','#148878','#cb831e','#8060b8','#2394ae','#bf5082','#657084'];
@@ -2228,9 +2527,11 @@ function loadPreview(rect){
  pix.drawImage(full,x,y,w,h,0,0,W,H);base.a=readGray();
  review='';
  const preview=Readout.frameShape(base.a,W,H),tips=[];
+ if(source.output&&source.original&&Math.max(...source.original)>1920)tips.push('本机转码已缩小画面。测量中的像素单位以兼容副本为准。');
+ if(source.output&&source.meta.format==='视频')tips.push('请核对显微镜实际采集帧率。无可靠时间戳时，请勿采用频率或速率读数。');
  if(rect?.auto)tips.push('已自动放大小主体，点「全视野」可还原。');
  if(source.previewTime>0)tips.push('开头轮廓不清，预览已换到约 '+fmt(source.previewTime)+' 秒。');
- if(preview.area&&preview.method!=='plain')tips.push('已增强轮廓，运动仍用原始灰度计算。');
+ if(preview.area&&preview.method!=='plain')tips.push('已增强轮廓，运动仍用未增强灰度计算。');
  try{
   if(preview.code==='uncertain')throw Error(preview.reason);
   shape=M.segment(base.a,W,H,preview);shape.layer=regionColors()
@@ -2251,7 +2552,7 @@ function loadPreview(rect){
  $('play').disabled=$('seek').disabled=kind!=='demo'||!!box;$('seek').max=kind==='demo'?95:0;$('seek').value=0;
  $('end').textContent=kind==='demo'?'5.94 s':fmt(source.duration)+' s';
  $('filetitle').textContent=kind==='demo'?(matchMedia('(max-width: 750px)').matches?'选择一段明场录像':'将明场录像拖到这里'):source.name;
- $('filehint').textContent=kind==='demo'?'推荐 MP4 格式，一次分析一个主体':source.w+' × '+source.h+' px · '+fmt(source.duration)+' 秒';
+ $('filehint').textContent=kind==='demo'?'MP4、AVI、MOV、MKV 等 · 自动识别编码':decodeText()+'\n'+source.w+' × '+source.h+' px · '+fmt(source.duration)+' 秒';
  $('label').textContent=kind==='demo'?'明场视野':source.name;
  $('back').hidden=kind==='demo';$('crop').disabled=false;
  setView(shape?'regions':'raw')
@@ -2262,7 +2563,7 @@ function readGray(){
 }
 function demo(){
  if(busy&&cancelFrames)cancelFrames();
- generation++;seq++;opening=false;notice();pause();clearVideo();changeBusy(false);kind='demo';$('file').value='';
+ generation++;seq++;endImport();pause();clearVideo();changeBusy(false);kind='demo';$('file').value='';
  setDuration(6);source={w:N,h:N,duration:6,name:'模拟样本'};full=document.createElement('canvas');full.width=full.height=N;
  const c=full.getContext('2d'),im=c.createImageData(N,N);
  for(let i=0;i<N*N;i++){const k=i*4;im.data[k]=im.data[k+1]=im.data[k+2]=phantom[i];im.data[k+3]=255}
@@ -2274,10 +2575,16 @@ function toGray(frame){
  for(let i=0;i<frame.length;i++){let k=4*i;b.data[k]=b.data[k+1]=b.data[k+2]=frame[i];b.data[k+3]=255}
  pix.putImageData(b,0,0)
 }
-function notice(message='',error=false){
- const el=$('fileNotice');el.textContent=message;el.hidden=!message;el.classList.toggle('issue',error)
+function notice(message='',error=false,progress){
+ $('fileNotice').textContent=message;
+ const box=$('importBox');box.hidden=!message;box.classList.toggle('issue',error);
+ $('abortImport').hidden=!opening;$('repeatImport').hidden=!error||!retryFile;
+ const bar=$('importProgress');bar.hidden=!opening||!message;
+ if(Number.isFinite(progress))bar.value=progress;else bar.removeAttribute('value')
 }
 function pickerState(){
+ $('run').disabled=opening||selecting;
+ $('run').setAttribute('aria-busy',String(opening));
  for(const id of ['file','uploadTop','uploadNext','uploadCard'])$(id).disabled=busy||opening;
 }
 function pickSample(){
@@ -2330,41 +2637,107 @@ async function inspectPreview(video,fullFrame,ticket){
  }
  return out
 }
-// Stage a new local video until it has a decodable frame. Cancelling the
-// chooser or selecting a broken video must not clear a completed analysis.
+// A new file is staged until it produces a valid picture. Cancelling or
+// failing never replaces a previous sample, its results, or its identity.
+let importTask=null,retryFile=null;
+function endImport(){
+ importTask?.abort();importTask=null;retryFile=null;
+ opening=false;notice();pickerState()
+}
+$('abortImport').onclick=()=>{seq++;endImport()};
+$('repeatImport').onclick=()=>{if(retryFile)openVideo(retryFile)};
+function releaseVideo(v,url){
+ v.pause();v.removeAttribute('src');v.load();URL.revokeObjectURL(url)
+}
+async function decodeBlob(blob,timeout,signal){
+ VideoImport.check(signal);
+ const v=vid.cloneNode(false),url=URL.createObjectURL(blob);
+ v.removeAttribute('src');v.muted=true;v.playsInline=true;v.preload='auto';
+ try{
+  const ready=onVideo('loadeddata',timeout,v,signal);v.src=url;v.load();await ready;
+  VideoImport.check(signal);
+  const w=v.videoWidth,h=v.videoHeight;
+  if(!Number.isFinite(v.duration)||v.duration<=0||w*h>24000000)throw Error('无法读取有效的录像时长或尺寸。');
+  if(Math.min(w,h)<40||Math.max(w,h)>12*Math.min(w,h))
+   throw Object.assign(Error('画面尺寸不适合分析。短边至少需要 40 像素，请检查选区。'),{size:true});
+  const frame=document.createElement('canvas');frame.width=w;frame.height=h;
+  frame.getContext('2d').drawImage(v,0,0,w,h);
+  return {v,url,frame,w,h}
+ }catch(e){releaseVideo(v,url);throw e}
+}
+async function transcodeVideo(file,meta,signal,progress){
+ const canMP4=vid.canPlayType('video/mp4; codecs="avc1.42E01E"');
+ const canWebM=vid.canPlayType('video/webm; codecs="vp8"');
+ const outputs=(!canMP4&&canWebM)?[true,false]:[false,true];
+ for(const webm of outputs){
+  const converted=await VideoImport.convert(file,meta,signal,progress,webm);
+  VideoImport.check(signal);progress('正在验证 '+converted.output+' 兼容副本');
+  try{
+   const clip=await decodeBlob(converted.blob,15000,signal);
+   return {...clip,output:converted.output,original:converted.dimensions}
+  }catch(e){
+   VideoImport.check(signal);if(e.size)throw e
+  }
+ }
+ throw Error('已转码，但浏览器仍无法播放。请用新版 Edge 或 Chrome 打开，并检查 Windows 的媒体功能。')
+}
+async function stageVideo(file,meta,signal,progress){
+ for(let i=0;i<2;i++){
+  VideoImport.check(signal);
+  progress(VideoImport.tag(meta)+(i?' · 正在自动重试读取':' · 正在读取画面'));
+  const blob=i?file.slice(0,file.size,meta.mime):file;
+  try{return await decodeBlob(blob,i?18000:8500,signal)}
+  catch(e){
+   VideoImport.check(signal);if(e.size)throw e;
+   if(!i)await new Promise(done=>setTimeout(done,200))
+  }
+ }
+ return transcodeVideo(file,meta,signal,progress)
+}
+function useVideo(clip,file,meta,previewTime){
+ clearVideo();vid.replaceWith(clip.v);vid=clip.v;objectURL=clip.url;full=clip.frame;
+ source={name:file.name,file,meta,output:clip.output,original:clip.original,w:clip.w,h:clip.h,duration:vid.duration,previewTime};
+ kind='user'
+}
+function decodeText(){
+ if(!source?.meta)return '';
+ return VideoImport.tag(source.meta)+(source.output?' · 已在本机转为 '+source.output+' 兼容副本':' · 直接读取')
+}
 async function openVideo(file){
  if(!file||busy||opening)return;
- const ticket=++seq;pause();opening=true;pickerState();$('file').value='';
- notice('正在本机读取录像…');window.scrollTo(0,0);
- const next=vid.cloneNode(false),url=URL.createObjectURL(file);
- let nextFrame,w,h,preview={time:0,rect:null};
- next.muted=true;next.playsInline=true;
+ const ticket=++seq,ctl=importTask=new AbortController();
+ pause();opening=true;retryFile=null;pickerState();$('file').value='';
+ const note=(s,n)=>{if(ticket===seq)notice(s,false,n)};
+ note('正在识别文件格式与编码…');window.scrollTo(0,0);
+ let clip,meta,preview={time:0,rect:null},error='';
  try{
-  const ready=onVideo('loadeddata',12000,next);next.src=url;next.load();await ready;
-  if(ticket!==seq)return;
-  w=next.videoWidth;h=next.videoHeight;
-  if(!Number.isFinite(next.duration)||next.duration<=0||Math.min(w,h)<40||w*h>24000000)throw Error('视频尺寸或时长不受支持');
-  nextFrame=document.createElement('canvas');nextFrame.width=w;nextFrame.height=h;
-  nextFrame.getContext('2d').drawImage(next,0,0,w,h);
-  try{preview=await inspectPreview(next,nextFrame,ticket)}catch{ /* Native review remains available. */ }
-  if(ticket!==seq)return;
+  meta=await VideoImport.identify(file);VideoImport.check(ctl.signal);
+  clip=await stageVideo(file,meta,ctl.signal,note);
+  VideoImport.check(ctl.signal);
+  try{preview=await inspectPreview(clip.v,clip.frame,ticket)}catch{ /* Manual selection remains available. */ }
+  VideoImport.check(ctl.signal)
  }catch(e){
-  nextFrame=null;if(ticket===seq)notice('未能打开新录像，原样本已保留。请尝试 H.264 编码的 MP4 文件。',true);
-  return
+  error=(meta?VideoImport.tag(meta)+' · ':'')+(e.message||'本机读取失败，请重新选择文件。')
  }finally{
-  if(ticket!==seq||!nextFrame){next.removeAttribute('src');next.load();URL.revokeObjectURL(url)}
-  if(ticket===seq){opening=false;pickerState()}
+  if(clip&&(error||ticket!==seq))releaseVideo(clip.v,clip.url);
+  if(ticket===seq){opening=false;importTask=null;pickerState()}
  }
- generation++;clearVideo();vid.replaceWith(next);vid=next;objectURL=url;full=nextFrame;
- source={name:file.name,file,w,h,duration:vid.duration,previewTime:preview.time};kind='user';setDuration(vid.duration>6?15:6);notice();loadPreview(preview.rect);
- // A picker on the report may be several screens below the viewer.
- $('player').scrollIntoView({block:'start'});
+ if(ticket!==seq)return;
+ if(error){
+  retryFile=file;
+  notice(error+(kind==='user'||summary?' 上一份样本已保留。':''),true);
+  return
+ }
+ generation++;useVideo(clip,file,meta,preview.time);setDuration(vid.duration>6?15:6);
+ notice();loadPreview(preview.rect);
+ $('player').scrollIntoView({block:'start'})
 }
-function onVideo(type,ms,el=vid){
+function onVideo(type,ms,el=vid,signal){
  return new Promise((resolve,reject)=>{
-  const stop=()=>{clearTimeout(timer);el.removeEventListener(type,done);el.removeEventListener('error',failed)};
+  const stop=()=>{clearTimeout(timer);el.removeEventListener(type,done);el.removeEventListener('error',failed);signal?.removeEventListener('abort',failed)};
   const done=()=>{stop();resolve()},failed=()=>{stop();reject(Error('无法读取视频画面'))};
   const timer=setTimeout(failed,ms);el.addEventListener(type,done);el.addEventListener('error',failed);
+  signal?.addEventListener('abort',failed,{once:true})
  })
 }
 for(const id of ['uploadTop','uploadCard','uploadNext'])$(id).onclick=pickSample;
@@ -2378,7 +2751,7 @@ for(const target of [$('drop'),$('uploadNext'),$('uploadTop')]){
 function setDuration(value){seconds=value;list('[data-s]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.s===value)))}
 list('[data-s]').forEach(b=>b.onclick=()=>setDuration(+b.dataset.s));
 function prepareCrop(){
- if(!base||busy)return;
+ if(!base||busy||opening)return;
  if(summary){$('again').click()}
  if(box)loadPreview(null);pause();idx=0;setView('raw');
  selecting=!selecting;$('tip').hidden=!selecting;canvas.style.touchAction=selecting?'none':'auto';canvas.style.cursor=selecting?'crosshair':'default';
@@ -2583,7 +2956,7 @@ function progress(n){
 }
 let cancelFrames=null;
 function cancel(){
- generation++;vid.pause();if(cancelFrames)cancelFrames();pause();changeBusy(false);
+ generation++;vid.pause();if(cancelFrames)cancelFrames();cancelFrames=null;pause();changeBusy(false);
  if(base){rows=[];idx=0;loadPreview(box)}
 }
 $('stop').onclick=cancel;
@@ -2632,10 +3005,39 @@ async function readVideo(process,limit,token){
   take(t);
  }
 }
+// A decodable first frame is not enough. If playback AND seek sampling
+// fail, retry from the original file, never mixing two sample clocks.
+async function sampleVideo(frame,limit,ticket){
+ const active=()=>ticket===generation;
+ try{
+  await readVideo(frame,limit,ticket);
+  if(!active()||rows.length>=2)return
+ }catch(e){if(!active())return;if(source.output)throw e}
+ if(source.output||!active())return;
+ const ctl=new AbortController();cancelFrames=()=>ctl.abort();
+ try{
+  rows=[];idx=0;progress(0);
+  const note=(s,n)=>{if(active()){$('phase').textContent=s;progress(Number.isFinite(n)?n*.5:0)}};
+  note('视频解码中断，正在切换本机转码');
+  const clip=await transcodeVideo(source.file,source.meta,ctl.signal,note);
+  if(!active()){releaseVideo(clip.v,clip.url);return}
+  const sx=clip.w/source.w,sy=clip.h/source.h;
+  const roi=box?{x:Math.floor(box.x*sx),y:Math.floor(box.y*sy),w:Math.floor(box.w*sx),h:Math.floor(box.h*sy),auto:box.auto}:null;
+  if(roi&&Math.min(roi.w,roi.h)<40){
+   releaseVideo(clip.v,clip.url);throw Error('兼容副本中的选区太小，请扩大框选范围。')
+  }
+  useVideo(clip,source.file,source.meta,0);
+  loadPreview(roi);changeBusy(true);$('prepInfo').hidden=true;shape=null;setView('raw');
+  $('phase').textContent='重新读取兼容副本';progress(0);
+  cancelFrames=null;
+  await readVideo(frame,Math.min(seconds,vid.duration),ticket)
+ }finally{if(active())cancelFrames=null}
+}
 async function run(){
  if(busy||opening||!base||selecting)return;
+ retryFile=null;notice();
  pause();const ticket=++generation,active=()=>ticket===generation;changeBusy(true);progress(0);status();clearResults();
- $('prepInfo').hidden=true;shape=null;setView('raw');$('phase').textContent='读取原始画面';
+ $('prepInfo').hidden=true;shape=null;setView('raw');$('phase').textContent=source.output?'读取兼容副本':'读取原始画面';
  for(const b of list('[data-view]'))b.disabled=b.dataset.view!=='raw';
  let track;const useCPU=()=>{track?.release?.();track=M.cpu(base.a,base.w,base.h,shape.pts);engine='本机 CPU';$('phase').textContent='CPU · 八区跟踪'};
  const limit=kind==='demo'?seconds:Math.min(seconds,source.duration);
@@ -2650,7 +3052,7 @@ async function run(){
     if(!active())return;
     frame(i/16,demoAt(i));if(i%3===0)await waitFrame();
    }
-  }else await readVideo(frame,limit,ticket);
+  }else await sampleVideo(frame,limit,ticket);
   if(!active())return;
   if(rows.length<2)throw Error('解码得到的时刻不足，请尝试其他短片。');
   $('phase').textContent='多帧分割与参考帧选择';progress(55);await waitFrame();if(!active())return;
@@ -2686,7 +3088,7 @@ async function run(){
   $('phase').textContent='复核功能表型与参考条件';progress(99);
   const sha=await clipDigest(source.file);if(!active())return;
   const renderer=Panels.maps(base,shape,morph,data);
-  results={sha,m:morph,data,r:comparison,words,assessment,renderer,base,shape,rows,name:source.name,engine,clock:timeSource,
+  results={sha,m:morph,data,r:comparison,words,assessment,renderer,base,shape,rows,name:source.name,engine,clock:timeSource+(source.output?' · 兼容转码':''),
     sim:kind==='demo',approx:timeSource==='近似定位采样',palette:colors,reason:review};
   summary=comparison;progress(100);complete();
  }catch(e){
@@ -2699,6 +3101,7 @@ $('again').onclick=()=>{loadPreview(box);$('setup').scrollIntoView({block:'neare
 function complete(){
  changeBusy(false);$('setup').hidden=true;$('summary').hidden=$('traces').hidden=false;
  const sim=kind==='demo',badge=$('resultKind');
+ $('decodeInfo').hidden=sim;$('decodeInfo').textContent=decodeText();
  badge.textContent=sim?'模拟样本':'本机录像';badge.classList.toggle('actual',!sim);
  const r=summary;
  $('quality').textContent=engine+' · '+fmt(rows[r.total-1].t,1)+' 秒 · '+r.usable+'/8 区 · '+r.n+'/'+r.total+' 时刻可读';
@@ -2786,12 +3189,13 @@ $('csv').onclick=()=>{
  fields.push('visual_observation','whole_activity_status','local_repeat_regions','local_fluctuation_regions','window_whole_status','window_repeat_regions','window_fluctuation_regions','same_regions_across_windows','review_anchor_regions');
  const cells=(s,kind)=>s?.regions.filter(r=>r.kind===kind).map(r=>'R'+r.region).join('|')||'';
  const checks=fp?.activity?.checks||[],whole=checks[0];
+ fields.push('input_container','input_codec','transcoded_to','analysis_input_width','analysis_input_height');
  const data=rows.map((r,i)=>{
   const local=checks.length===3?checks[i<checks[2].index?1:2]:whole;
   const focus=[fp?.eye,whole?.whole,cells(whole,'repeat'),cells(whole,'change'),local?.whole,cells(local,'repeat'),cells(local,'change'),fp?.activity?.matched.map(r=>'R'+r.region).join('|'),[...new Set(checks.flatMap(c=>c.regions.filter(t=>t.frame===i+1).map(t=>'R'+t.region)))].join('|')];
   const d=results.data.details[i],obs=results.m.samples.find(a=>a.i===i);
   const win=a.windows.length?a.windows[i<a.windows[1].index?0:1]:null;
-  return [kind==='demo'?'simulation':'video',engine,timeSource,r.t,r.all,...r.v,r.n,...r.counts,i+1,Number(i===results.data.rep),results.data.mode,d.median,d.active.length,d.axes,obs?.code,obs?.outer===undefined?'':Number(!!obs.outer),review?'review':'',...d.region.flatMap(a=>[a.rate,a.vx,a.vy,a.count,a.axisCount]),...clip,a.title,a.scope,win?.span,win?.code,win?.wholeBpm,win?.regionalBpm,win?.R,win?.pairs,win?.separated,Number(i===base.refIndex),base.refTime,base.method,obs?.method,box?.auto?'auto':box?'manual':'full',base.x,base.y,base.nw,base.nh,...more,...focus].join(',')
+  return [kind==='demo'?'simulation':'video',engine,timeSource,r.t,r.all,...r.v,r.n,...r.counts,i+1,Number(i===results.data.rep),results.data.mode,d.median,d.active.length,d.axes,obs?.code,obs?.outer===undefined?'':Number(!!obs.outer),review?'review':'',...d.region.flatMap(a=>[a.rate,a.vx,a.vy,a.count,a.axisCount]),...clip,a.title,a.scope,win?.span,win?.code,win?.wholeBpm,win?.regionalBpm,win?.R,win?.pairs,win?.separated,Number(i===base.refIndex),base.refTime,base.method,obs?.method,box?.auto?'auto':box?'manual':'full',base.x,base.y,base.nw,base.nh,...more,...focus,source.meta?.format,source.meta?.codec,source.output,source.w,source.h].join(',')
  });
  save(new Blob(['\ufeff'+[fields.join(','),...data].join('\r\n')],{type:'text/csv;charset=utf-8'}),'csv');
 };
@@ -2809,7 +3213,7 @@ $('png').onclick=()=>{
  c.drawImage($('chart'),4,h+183,1400,365);a.toBlob(b=>save(b,'png'),'image/png')
 };
 window.addEventListener('resize',size);
-if('ResizeObserver' in window)new ResizeObserver(size).observe($('stage'));window.addEventListener('pagehide',()=>{pause();vid.pause();generation++;seq++;resetComparison();clearVideo();clearResults();source=shape=base=full=null;canvas.width=canvas.width});
+if('ResizeObserver' in window)new ResizeObserver(size).observe($('stage'));window.addEventListener('pagehide',()=>{pause();vid.pause();generation++;seq++;endImport();cancelFrames?.();resetComparison();clearVideo();clearResults();source=shape=base=full=null;canvas.width=canvas.width});
 window.addEventListener('pageshow',e=>{if(e.persisted)demo()});
 
 function moveTo(id){
@@ -3182,5 +3586,8 @@ const replayDots=(()=>{
 })();
 
 demo();size();requestAnimationFrame(noteDevice);
+
+ }
+})();
 </script>
 </body></html>
