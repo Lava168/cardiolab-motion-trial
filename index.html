@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pnHEtQzt5O6ylx51AeFcMXxGJGiSDYJApmuoEjbN908=' 'wasm-unsafe-eval'; worker-src blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/ https://unpkg.com/@ffmpeg/core@0.12.10/dist/umd/ https://registry.npmmirror.com/@ffmpeg/core/0.12.10/files/dist/umd/; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/9QMRciPIbdarPPJHPdfCWy59b53uNlX+xHGSkGmm+E=' 'wasm-unsafe-eval'; worker-src blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/ https://unpkg.com/@ffmpeg/core@0.12.10/dist/umd/ https://registry.npmmirror.com/@ffmpeg/core/0.12.10/files/dist/umd/; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f5f6f8">
 <meta name="description" content="在这台设备上分析明场录像，查看心脏类器官八区的运动和缩短量。视频和结果均在本机处理。">
@@ -432,6 +432,7 @@ header{position:sticky;top:0;z-index:8;box-shadow:0 2px 8px #17203105}
  <p>参考比较固定使用开头 6 秒，要求至少 24 个采样时刻，整体与至少三区共同覆盖达到 80%。每个体的重复读数先平均。百分位按低于本次的个体数加一半相等数计算。默认混合条件，可按有记录的日龄或处理范围查看。不同时间窗的幅度不能直接相减。自选对照在本页内存中保留到撤下、清除或关闭页面。</p>
  <p>整体周期可靠时，以拟合峰附近的实测峰谷估计收缩达峰时间。半恢复时间取峰后至首次回落到峰和后谷中点的时间。只统计可连续追踪的完整搏动，至少两次取中位数。搏间期变异系数至少需要三个相邻有效间期。</p>
  <h3>怎样找主体</h3><p>先检查灰度和轮廓。低对比度或照明不均时，在定位用的副本上校正亮度梯度，用两种范围估计局部背景，再按图像灰度分布分割。多个预览时刻确认同一个小主体时，保留周围背景并从原录像放大选区。可点「全视野」还原或手动框选。</p>
+ <p>主体边缘的小团块若有短而连续的浅色连接，会先纳入预览。正式分析要求在至少 60% 的抽查时刻（至少两次）看到对应位置与主体相连。轮廓内仍需有可靠的跟踪点才显示局部缩短率。</p>
  <p>正式分析最多抽查 12 个时刻，用轮廓位置、面积的一致性及原始纹理的分布选择参考帧。首帧质量接近最佳时优先保留。所有取样时刻按原时间顺序保留。若开头有不可读帧，从首次得到缩短读数的时刻开始核对周期，覆盖率仍按完整分析时段计算。增强图只用于定位，跟踪使用未增强的灰度画面。参考帧确定分区坐标，代表帧展示选定时刻的力学读数，两者可以不同。</p>
  <h3>形态与边界</h3><p>均匀抽查最多 12 个时刻，将灰度阈值上下各调整对比范围的 6%。主团占前景至少 82%、无较大次团为单团候选。至少两个主要团块且主团占比不超过 72% 为多团候选。三种阈值需一致，主体掩膜交并比至少 0.80，时刻一致率至少 80%。面积指填孔后的二维轮廓占选区比例。边界检查包含浅色外缘。</p>
  <h3>主缩短率与主缩短轴</h3><p>双图的周期拟合针对单个位置。局部能拟合到周期成分时，整体仍可能缺少稳定节律。在同一区域内选最多 10 个连线不出组织的邻近点，用加权仿射拟合得到形变梯度。按实际采样时间计算格林应变张量的变化率。最小特征值的负值取正部并乘 100，得到主缩短率（%/s）。主轴没有箭头。蓝箭头用五点时间窗求去刚体运动后的速度，长度正比于速度。两图定位在同一参考帧轮廓上。</p>
@@ -572,7 +573,7 @@ const Mechanics=(()=>{
   }
   return gray
  }
- function outline(a,w,h,bias=0,minArea=.04){
+ function outline(a,w,h,bias=0,minArea=.04,collect=false){
   const n=w*h,gray=soften(a,w,h),hist=new Uint32Array(256),border=[];
   let tot=0;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
@@ -587,7 +588,8 @@ const Mechanics=(()=>{
    if(score>max){max=score;threshold=i}
   }
   if(max<9*n*n||threshold<0)throw Error('画面对比度不足，试试更清晰的明场片段。');
-  if(quant(border)<threshold+5)throw Error('未能分离背景，请在单个主体周围留出一圈浅色背景。');
+  const backgroundLevel=quant(border);
+  if(backgroundLevel<threshold+5)throw Error('未能分离背景，请在单个主体周围留出一圈浅色背景。');
   let lo=0,hi=255,bottom=0,top=0;
   while(lo<255&&(bottom+=hist[lo])<Math.min(.02,minArea*.6)*n)lo++;
   while(hi>0&&(top+=hist[hi])<.05*n)hi--;
@@ -604,9 +606,10 @@ const Mechanics=(()=>{
    }
    return tail
   }
-  let cnt=0,main=0,size=0,next=0,total=0;const parts=[],ids=[];
+  let cnt=0,main=0,size=0,next=0,total=0;const parts=[],ids=[],smaller=[];
   for(let i=0;i<n;i++)if(gray[i]<=threshold&&!visit[i]){
    const num=flood(i,++cnt,false);
+   if(collect&&num>=32)smaller.push([cnt,num]);
    if(num>=.0025*n){total+=num;parts.push(num);ids.push(cnt)}
    if(num>size){next=size;size=num;main=cnt}else if(num>next)next=num;
   }
@@ -617,6 +620,13 @@ const Mechanics=(()=>{
    const v=visit[k];if(!marks.has(v))continue;
    if(k%w===0||k%w===w-1||k<w||k>=n-w||visit[k-1]!==v||visit[k+1]!==v||visit[k-w]!==v||visit[k+w]!==v)secondary.push(k);
   }
+  // Preserve small, well-defined cores separately from the component count
+  // used for morphology. A small core alone is never evidence of attachment.
+  const cores=new Map();
+  if(next<.15*size)for(const [id,num] of smaller){
+   if(id!==main&&num>=.007*size&&num<=.10*size)cores.set(id,[]);
+  }
+  if(cores.size)for(let k=0;k<n;k++)cores.get(visit[k])?.push(k);
   for(let k=0;k<n;k++)visit[k]=visit[k]===main?2:0;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
    const i=y*w+x;if((!x||!y||x===w-1||y===h-1)&&!visit[i])flood(i,1,true)
@@ -629,7 +639,63 @@ const Mechanics=(()=>{
   }
   cx/=area;cy/=area;
   const major=parts.filter(v=>v>=.15*size).length;
-  return {w,h,cx,cy,edge,secondary,area,mask,clipped,share:size/total,major,multiple:next>.15*size,gray,contrast:hi-lo};
+  return {w,h,cx,cy,edge,secondary,area,mask,clipped,share:size/total,major,multiple:next>.15*size,gray,contrast:hi-lo,cores,threshold,backgroundLevel};
+ }
+ // Seek a short, broad, low-contrast neck. Limit growth to the core and
+ // geodesic paths to the existing contour. Never dilate the whole subject.
+ function attachedLobes(s){
+  const {w,h,cores,area,mask,edge,threshold,contrast,gray,backgroundLevel}=s;
+  if(!cores.size)return null;
+  const n=w*h,D=Math.sqrt(4*area/PI),limit=Math.ceil(.105*D),slack=Math.max(3,Math.round(.025*D));
+  const weak=threshold+Math.round(Math.min(.15*contrast,.55*(backgroundLevel-threshold)));
+  const valid=new Uint8Array(n),dirs=[-w,w,-1,1],q=new Int32Array(n);
+  for(let y=2;y<h-2;y++)for(let k=y*w+2;k<(y+1)*w-2;k++){
+   if(gray[k]<=weak&&gray[k-1]<=weak&&gray[k+1]<=weak&&gray[k-w]<=weak&&gray[k+w]<=weak)valid[k]=1;
+  }
+  function distances(seeds,max){
+   const d=new Int16Array(n);d.fill(-1);
+   let read=0,write=0;
+   for(const k of seeds)if(valid[k]||mask[k]){q[write++]=k;d[k]=0}
+   while(read<write){
+    const k=q[read++];if(d[k]>=max)continue;
+    for(const j of dirs){
+     const z=k+j;if(!valid[z]||mask[z]||d[z]>=0)continue;
+     d[z]=d[k]+1;q[write++]=z;
+    }
+   }
+   return {d,count:write};
+  }
+  const from=distances(edge,limit+slack).d,added=new Set(),lobes=[];
+  for(const pixels of cores.values()){
+   let gap=Infinity,support=0,x=0,y=0,skip=false;
+   for(const k of pixels){
+    const u=k%w,v=k/w|0;
+    if(mask[k]||u<3||v<3||u>=w-3||v>=h-3){skip=true;break}
+    if(from[k]>0){gap=Math.min(gap,from[k]);support++}
+    x+=u;y+=v;
+   }
+   if(skip||gap>limit||support<Math.max(6,.025*pixels.length))continue;
+   const {d,count}=distances(pixels,gap+slack);
+   const rim=Math.max(1,Math.min(4,Math.round(.014*D)));
+   const extra=new Set(pixels);
+   for(let i=0;i<count;i++){
+    const k=q[i];
+    if(d[k]>rim&&(from[k]<0||from[k]+d[k]>gap+slack))continue;
+    extra.add(k);
+    for(const j of dirs)if(!mask[k+j]&&valid[k+j]&&d[k+j]>=0)extra.add(k+j);
+   }
+   if(extra.size+added.size>.14*area)continue;
+   for(const k of extra)added.add(k);
+   lobes.push({x:x/pixels.length,y:y/pixels.length,size:pixels.length});
+  }
+  if(!added.size)return null;
+  let sx=s.cx*area,sy=s.cy*area;
+  const out=mask.slice(),a=area+added.size;
+  for(const k of added){out[k]=1;sx+=k%w;sy+=k/w|0}
+  const cx=sx/a,cy=sy/a;
+  if(!out[Math.round(cy)*w+Math.round(cx)])return null;
+  const rim=k=>!(k%w)||k%w===w-1||k<w||k>=n-w||!out[k-1]||!out[k+1]||!out[k-w]||!out[k+w];
+  return {area:a,mask:out,cx,cy,edge:edge.filter(rim).concat([...added].filter(rim)),lobes};
  }
  // A sliding maximum/minimum in two passes. Its radius is in analysis pixels.
  function extrema(a,w,h,r,sgn){
@@ -844,7 +910,7 @@ const Mechanics=(()=>{
   if(pairs.length>=3)out.rho=quant(pairs);
   return out
  }
- return {generate,deform,segment,outline,adaptiveImages,affine,cpu,metrics,compare,sector,quant}
+ return {generate,deform,segment,outline,attachedLobes,adaptiveImages,affine,cpu,metrics,compare,sector,quant}
 })();
 if(typeof module!=='undefined')module.exports=Mechanics;
 
@@ -991,7 +1057,7 @@ const Readout=((M)=>{
  function probeShape(im,w,h,method='plain'){
   let main;
   const minArea=method==='plain' ? .04 : .0025;
-  try{main=M.outline(im,w,h,0,minArea)}catch(e){return {reason:e.message,code:'uncertain',method}}
+  try{main=M.outline(im,w,h,0,minArea,method==='plain')}catch(e){return {reason:e.message,code:'uncertain',method}}
   const {contrast,edge,gray,share,major,area}=main;
   const variants=[main];let unstable=false;
   if(contrast>=20)for(const bias of [-.06,.06]){
@@ -1024,8 +1090,10 @@ const Readout=((M)=>{
   else if(sharp<.042){code='uncertain';reason='轮廓较模糊，请核对焦平面'}
   if(edgeFlag||outer)reason=edgeFlag?'主体轮廓接触选区边缘':'纳入浅色边缘时可能触边';
   // The area is the enclosed projected footprint, not tissue density or viability.
-  return {code,reason,edgeFlag,outer,share,major,area,edge,secondary:main.secondary,contrast,sharp,method,
+  const raw={code,reason,edgeFlag,outer,share,major,area,edge,secondary:main.secondary,contrast,sharp,method,
    mask:main.mask,cx:main.cx,cy:main.cy,clipped:main.clipped,multiple:main.multiple};
+  const extension=code==='one'&&method==='plain'&&M.attachedLobes(main);
+  return extension?{...raw,...extension,unextended:raw}:raw;
  }
  function frameShape(im,w,h){
   const raw=probeShape(im,w,h);
@@ -1050,7 +1118,23 @@ const Readout=((M)=>{
  function morphology(rows,base,prepared=null){
   const {w,h}=base,m=Math.min(rows.length,12);
   const checkpoints=indices(m).map(j=>Math.round((rows.length-1)*j/Math.max(1,m-1)));
-  const samples=prepared||checkpoints.map(i=>({...frameShape(rows[i].image,w,h),i}));
+  const proposed=prepared||checkpoints.map(i=>({...frameShape(rows[i].image,w,h),i}));
+  // Confirm the neck or direct inclusion at the same body-relative position
+  // over time. A single transient contact cannot seed the tracks.
+  const samples=proposed.map(s=>{
+   if(!s.lobes)return s;
+   const stable=s.lobes.every(lobe=>{
+    const votes=proposed.filter(v=>{
+     if(v.code!=='one'||v.multiple)return false;
+     const a=s.unextended,b=v.unextended||v;
+     const x=Math.round(lobe.x+b.cx-a.cx),y=Math.round(lobe.y+b.cy-a.cy);
+     if(x<0||y<0||x>=w||y>=h)return false;
+     return b.mask[y*w+x]||v.lobes?.some(t=>Math.hypot(t.x-x,t.y-y)<.065*Math.sqrt(a.area)&&t.size>=.4*lobe.size&&t.size<=2.5*lobe.size);
+    }).length;
+    return votes>=Math.max(2,Math.ceil(.6*proposed.length));
+   });
+   return stable?s:{...s.unextended,i:s.i};
+  });
   const n=samples.length,one=samples.filter(a=>a.code==='one').length,many=samples.filter(a=>a.code==='many').length;
   const same=one>=.8*n?'one':many>=.8*n?'many':'uncertain';
   const found=samples.filter(a=>a.area), clipped=samples.filter(a=>a.edgeFlag).length, partial=samples.filter(a=>a.outer).length;
